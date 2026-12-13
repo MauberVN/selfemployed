@@ -43,6 +43,20 @@ class Order(models.Model):
         verbose_name = "заказ"
         verbose_name_plural = "заказы"
         ordering = ["-accepted_at"]
+        indexes = [
+            # list of current orders by deadline (the index holds only active orders)
+            models.Index(
+                fields=["planned_at"],
+                name="orders_active_planned_idx",
+                condition=Q(status="accepted"),
+            ),
+            # statistics over completed orders for a period
+            models.Index(
+                fields=["completed_at"],
+                name="orders_completed_at_idx",
+                condition=Q(status="completed"),
+            ),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=Q(status__in=["accepted", "completed", "canceled"]),
@@ -137,6 +151,18 @@ class ArchivedOrder(models.Model):
         verbose_name = "архивный заказ"
         verbose_name_plural = "архивные заказы"
         ordering = ["-accepted_at"]
+        indexes = [
+            models.Index(
+                fields=["completed_at"],
+                name="archived_completed_at_idx",
+                condition=Q(completed_at__isnull=False),
+            ),
+            models.Index(
+                fields=["canceled_at"],
+                name="archived_canceled_at_idx",
+                condition=Q(canceled_at__isnull=False),
+            ),
+        ]
         constraints = [
             # exactly one of the two closing dates is filled
             models.CheckConstraint(
@@ -180,6 +206,10 @@ class ArchivedOrderItem(models.Model):
         db_table = "archived_order_items"
         verbose_name = "позиция архивного заказа"
         verbose_name_plural = "позиции архивных заказов"
+        indexes = [
+            # top services in statistics
+            models.Index(fields=["service_name"], name="archived_items_name_idx"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=Q(quantity__gt=0), name="archived_order_items_quantity_positive"

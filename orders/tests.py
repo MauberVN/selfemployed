@@ -1,7 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
@@ -31,8 +31,21 @@ class OrderTestBase(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.make_order(**kwargs)
 
+    def disable_order_trigger(self):
+        """Switch the orders trigger off (rolled back with the test transaction).
+
+        The CHECK constraints are the last line of defence behind the trigger; to test them on
+        their own the trigger must not repair the data first.
+        """
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE orders DISABLE TRIGGER trg_orders_before_write")
+
 
 class OrderConstraintTests(OrderTestBase):
+    def setUp(self):
+        super().setUp()
+        self.disable_order_trigger()
+
     def test_valid_orders_for_every_status(self):
         self.make_order()
         self.make_order(status="completed", completed_at=self.t0 + timedelta(days=1))
@@ -46,8 +59,6 @@ class OrderConstraintTests(OrderTestBase):
 
     def test_database_default_for_accepted_at(self):
         with transaction.atomic():
-            from django.db import connection
-
             with connection.cursor() as cursor:
                 cursor.execute(
                     "INSERT INTO orders (client_id, description, status, planned_at) "
