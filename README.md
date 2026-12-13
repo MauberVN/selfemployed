@@ -4,9 +4,9 @@ Order management for a self-employed person: clients, services, orders with dead
 an archive without personal data and income statistics.
 A web application built with Django and PostgreSQL; all data is stored locally.
 
-> Course project for the "Databases" discipline. **Status: step 1 of the MVP** —
-> database schema (models, constraints, migrations) and tests. The user interface,
-> database triggers, deletion/archiving logic and statistics are added in the next steps.
+> Course project for the "Databases" discipline. **Status: step 2 of the MVP** —
+> database schema (models, constraints, partial indexes, triggers), the order services layer
+> (create / delete / archive) and tests. The user interface and statistics are added in the next steps.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ selfemployed/   project settings and URLs
 accounts/       first launch, password login (step 3)
 clients/        Client model
 catalog/        Service model
-orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem
+orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic)
 stats/          statistics (step 5)
 templates/      shared templates
 static/         static files
@@ -74,3 +74,13 @@ scripts/        helper scripts (database creation)
 
 Integrity rules are enforced by the database (`CHECK`, `UNIQUE`, foreign keys); see the tests in
 `clients/tests.py`, `catalog/tests.py` and `orders/tests.py`.
+
+Database triggers (migration `orders/migrations/0003_order_triggers.py`):
+
+- `completed_at` / `canceled_at` are filled in when the status changes (and cleared when it changes back);
+- `planned_at` = `accepted_at` + sum of (service duration × quantity); it is recalculated when the
+  items of an order or its `accepted_at` change. Dates can still be edited by hand.
+
+Business logic (`orders/services.py`): `create_order`, `delete_order(order, archive)`,
+`delete_client(client, archive_orders)`. Only completed and canceled orders can be archived; the archive
+holds no personal data.
