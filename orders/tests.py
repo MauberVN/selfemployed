@@ -14,7 +14,7 @@ from .models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
 
 class OrderTestBase(TestCase):
     def setUp(self):
-        self.client_obj = Client.objects.create(phone="375291234567", name="Иван")
+        self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
         self.service = Service.objects.create(name="Логотип", price=Decimal("150.00"))
         self.t0 = timezone.now()
 

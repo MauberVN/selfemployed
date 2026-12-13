@@ -6,7 +6,7 @@ A web application built with Django and PostgreSQL; all data is stored locally.
 
 > Course project for the "Databases" discipline. **Status: step 2 of the MVP** —
 > database schema (models, constraints, partial indexes, triggers), the order services layer
-> (create / delete / archive) and tests. The user interface and statistics are added in the next steps.
+> (create / delete / archive, stored procedures) and tests. The user interface and statistics are added in the next steps.
 
 ## Requirements
 
@@ -65,7 +65,7 @@ scripts/        helper scripts (database creation)
 
 | Table | Purpose |
 |---|---|
-| `clients` | clients; `phone` is required and unique (`375XXXXXXXXX`) |
+| `clients` | clients; `phone` is required and unique (`+375XXXXXXXXX`) |
 | `services` | services with price and estimated duration; can be deactivated |
 | `orders` | orders with status `accepted` / `completed` / `canceled` and dates |
 | `order_items` | services in an order; `unit_price` is a copy of the price at the moment of adding |
@@ -81,6 +81,10 @@ Database triggers (migration `orders/migrations/0003_order_triggers.py`):
 - `planned_at` = `accepted_at` + sum of (service duration × quantity); it is recalculated when the
   items of an order or its `accepted_at` change. Dates can still be edited by hand.
 
+Stored procedures (migration `orders/migrations/0004_delete_procedures.py`): `sp_delete_order` and
+`sp_delete_client` delete an order / a client with all their orders, optionally copying closed orders to
+the archive first (statistics only, no personal data). Only completed and canceled orders can be archived.
+
 Business logic (`orders/services.py`): `create_order`, `delete_order(order, archive)`,
-`delete_client(client, archive_orders)`. Only completed and canceled orders can be archived; the archive
-holds no personal data.
+`delete_client(client, archive_orders)`; the delete functions call the stored procedures and turn
+database errors into Python exceptions.

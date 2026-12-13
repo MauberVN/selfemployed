@@ -2,9 +2,7 @@
 
 from datetime import timedelta
 from decimal import Decimal
-from unittest import mock
-
-from django.db import connection
+from django.db import DatabaseError, connection
 from django.test import TestCase
 
 from catalog.models import Service
@@ -15,9 +13,22 @@ from .models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
 from .services import OrderItemData
 
 
+def break_deleting_from(table):
+    """Make every DELETE on `table` fail (rolled back together with the test transaction)."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "CREATE FUNCTION fail_delete() RETURNS trigger AS $$ "
+            "BEGIN RAISE EXCEPTION 'simulated failure'; END; $$ LANGUAGE plpgsql"
+        )
+        cursor.execute(
+            f"CREATE TRIGGER trg_fail_delete BEFORE DELETE ON {table} "
+            "FOR EACH ROW EXECUTE FUNCTION fail_delete()"
+        )
+
+
 class ServicesTestBase(TestCase):
     def setUp(self):
-        self.client_obj = Client.objects.create(phone="375291234567", name="Иван")
+        self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
         self.site = Service.objects.create(
             name="Сайт", price=Decimal("100.00"), estimated_duration=timedelta(hours=2)
         )
@@ -135,7 +146,7 @@ class DeleteOrderTests(ServicesTestBase):
         )
         self.assertNotIn("Иван", repr(list(connection_dump())))
         self.assertNotIn("Секретное описание", repr(list(connection_dump())))
-        self.assertNotIn("375291234567", repr(list(connection_dump())))
+        self.assertNotIn("+375291234567", repr(list(connection_dump())))
 
     def test_canceled_order_is_archived_as_canceled(self):
         order = self.new_order(status=Order.Status.CANCELED)
@@ -159,14 +170,27 @@ class DeleteOrderTests(ServicesTestBase):
 
     def test_failure_while_archiving_rolls_everything_back(self):
         order = self.new_order(status=Order.Status.COMPLETED)
-        with mock.patch.object(
-            ArchivedOrderItem.objects, "bulk_create", side_effect=RuntimeError("boom")
-        ):
-            with self.assertRaises(RuntimeError):
-                services.delete_order(order, archive=True)
+        break_deleting_from("orders")  # the last step of the procedure fails
+        with self.assertRaises(DatabaseError):
+            services.delete_order(order, archive=True)
         self.assertTrue(Order.objects.filter(pk=order.pk).exists())
         self.assertEqual(order.items.count(), 2)
         self.assertFalse(ArchivedOrder.objects.exists())
+        self.assertFalse(ArchivedOrderItem.objects.exists())
+
+    def test_unknown_order_raises_not_found(self):
+        order = self.new_order()
+        order.delete()
+        with self.assertRaises(services.NotFoundError):
+            services.delete_order(order, archive=False)
+
+    def test_procedure_can_be_called_directly_from_sql(self):
+        order = self.new_order(status=Order.Status.COMPLETED)
+        with connection.cursor() as cursor:
+            cursor.execute("CALL sp_delete_order(%s::bigint, true, NULL)", [order.pk])
+            (archived_id,) = cursor.fetchone()
+        self.assertEqual(ArchivedOrder.objects.get(pk=archived_id).status, "completed")
+        self.assertFalse(Order.objects.exists())
 
 
 def connection_dump():
@@ -216,7 +240,7 @@ class DeleteClientTests(ServicesTestBase):
         self.assertFalse(ArchivedOrder.objects.exists())
 
     def test_other_clients_are_not_affected(self):
-        other = Client.objects.create(phone="375441112233")
+        other = Client.objects.create(phone="+375441112233")
         self.new_order(client=other, status=Order.Status.COMPLETED)
         self.new_order(status=Order.Status.COMPLETED)
         services.delete_client(self.client_obj, archive_orders=True)
@@ -224,24 +248,31 @@ class DeleteClientTests(ServicesTestBase):
         self.assertEqual(Order.objects.filter(client=other).count(), 1)
         self.assertEqual(ArchivedOrder.objects.count(), 1)
 
-    def test_failure_in_the_middle_rolls_everything_back(self):
+    def test_failure_at_the_last_step_rolls_everything_back(self):
         self.new_order(status=Order.Status.COMPLETED)
         self.new_order(status=Order.Status.CANCELED)
-        real = services.delete_order
-        calls = []
-
-        def flaky(order, archive):
-            calls.append(order.pk)
-            if len(calls) == 2:
-                raise RuntimeError("boom")
-            return real(order, archive)
-
-        with mock.patch.object(services, "delete_order", side_effect=flaky):
-            with self.assertRaises(RuntimeError):
-                services.delete_client(self.client_obj, archive_orders=True)
+        break_deleting_from("clients")  # orders are archived first, then deleting the client fails
+        with self.assertRaises(DatabaseError):
+            services.delete_client(self.client_obj, archive_orders=True)
         self.assertTrue(Client.objects.exists())
         self.assertEqual(Order.objects.count(), 2)
         self.assertFalse(ArchivedOrder.objects.exists())
+        self.assertFalse(ArchivedOrderItem.objects.exists())
+
+    def test_unknown_client_raises_not_found(self):
+        self.client_obj.delete()
+        with self.assertRaises(services.NotFoundError):
+            services.delete_client(self.client_obj, archive_orders=True)
+
+    def test_procedure_returns_counts_when_called_from_sql(self):
+        self.new_order(status=Order.Status.COMPLETED)
+        self.new_order()  # accepted: cannot be archived, so it is deleted
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "CALL sp_delete_client(%s::bigint, false, NULL, NULL)", [self.client_obj.pk]
+            )
+            archived, deleted = cursor.fetchone()
+        self.assertEqual((archived, deleted), (0, 2))
 
     def test_protect_still_guards_direct_deletion(self):
         from django.db.models import ProtectedError

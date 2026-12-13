@@ -15,7 +15,7 @@ from .models import Order, OrderItem
 
 class TriggerTestBase(TestCase):
     def setUp(self):
-        self.client_obj = Client.objects.create(phone="375291234567", name="Иван")
+        self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
         # 2 hours per piece and 30 minutes per piece
         self.long = Service.objects.create(
             name="Сайт", price=Decimal("100"), estimated_duration=timedelta(hours=2)
