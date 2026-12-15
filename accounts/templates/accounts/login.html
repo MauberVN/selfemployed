@@ -7,6 +7,8 @@
   <form method="post" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
+    {# Visually hidden (not "hidden") username: lets password managers pair the password with the account. #}
+    <input type="text" name="username" value="{{ owner_username }}" autocomplete="username" class="visually-hidden" tabindex="-1" readonly aria-hidden="true">
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.password %}
     <div class="form-actions">

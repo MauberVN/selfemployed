@@ -41,7 +41,7 @@
   border-radius: 0.5rem;
 }
 a:focus-visible, button:focus-visible, .form-check-input:focus-visible, summary:focus-visible {
-  outline: 3px solid rgba(30, 64, 175, 0.55);
+  outline: 3px solid var(--se-primary);
   outline-offset: 2px;
 }
 
@@ -77,14 +77,24 @@ a:focus-visible, button:focus-visible, .form-check-input:focus-visible, summary:
   border-bottom-color: var(--se-border);
 }
 .table > :not(caption) > * > * { border-bottom-color: var(--se-border); vertical-align: middle; }
-.table .row-title { font-weight: 500; color: var(--se-text); text-decoration: none; }
-.table .row-title:hover { color: var(--se-primary); text-decoration: underline; }
+.table .row-title {
+  font-weight: 500;
+  color: var(--se-text);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.table .row-title:hover { color: var(--se-primary); text-decoration-thickness: 2px; }
 .table .col-actions { width: 1%; white-space: nowrap; text-align: right; }
 .text-muted-se { color: var(--se-text-muted); }
 tr.is-inactive td { color: var(--se-text-muted); }
 
 /* ---------- Формы ---------- */
-.field-error { margin-top: 0.25rem; font-size: 0.875rem; color: #B91C1C; }
+.field-error { display: flex; gap: 0.375rem; align-items: flex-start; margin-top: 0.25rem; font-size: 0.875rem; color: var(--se-danger); }
+.field-error .bi { margin-top: 0.2em; }
+.field-error ul { margin: 0; padding-left: 1.1rem; }
+.input-group-text { border-color: var(--se-field-border); color: var(--se-text-muted); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 .form-text { color: var(--se-text-muted); }
 .duration-row { display: flex; gap: 0.75rem; }
@@ -92,19 +102,33 @@ tr.is-inactive td { color: var(--se-text-muted); }
 
 /* ---------- Карточки и пустые состояния ---------- */
 .empty-state { padding: 2.5rem 1rem; text-align: center; }
-.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0; }
+.detail-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.5rem; margin: 0; }
 .detail-list dt { font-weight: 500; color: var(--se-text-muted); }
-.detail-list dd { margin: 0; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ---------- Диалог удаления ---------- */
 .choice-card {
-  display: block;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.625rem;
+  align-items: start;
   padding: 0.875rem 1rem;
   background: var(--se-surface);
   border: 1px solid var(--se-field-border);
   border-radius: 0.5rem;
 }
+/* the radio sits beside both lines, so wrapped text keeps its indent */
+.choice-card .form-check-input { grid-row: 1 / span 2; margin-top: 0.3rem; }
+.choice-card > :not(.form-check-input) { grid-column: 2; }
 .choice-card:has(input:checked) { border-color: var(--se-primary); box-shadow: inset 0 0 0 1px var(--se-primary); }
-.choice-card:has(input:disabled) { border-color: var(--se-border); color: var(--se-text-muted); }
-.choice-card .form-check-input { margin-top: 0.3rem; }
-.consequence-list { margin: 0; padding-left: 1.25rem; }
+.choice-card:focus-within { border-color: var(--se-primary); outline: 3px solid var(--se-primary); outline-offset: 2px; }
+.choice-card:has(input:disabled) { border-color: var(--se-border); color: var(--se-text-muted); cursor: default; }
+
+/* ---------- Заголовки и пагинация ---------- */
+h1, h2, h3 { text-wrap: balance; }
+.pagination .page-status .page-link {
+  color: var(--se-text-muted);
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}

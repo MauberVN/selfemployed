@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+from core.templatetags.ui import display_name
 from orders.models import Order
 from orders.services import ArchiveNotAllowedError, NotFoundError, delete_client
 
@@ -70,7 +71,7 @@ def client_create(request):
     form = ClientForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         client = form.save()
-        messages.success(request, _("Клиент добавлен: %(name)s.") % {"name": client})
+        messages.success(request, _("Клиент добавлен: %(name)s.") % {"name": display_name(client)})
         return redirect("clients:detail", pk=client.pk)
     return render(request, "clients/form.html", {"form": form, "client": None})
 
@@ -112,10 +113,16 @@ def client_delete(request, pk):
     canceled = counts.get(Order.Status.CANCELED, 0)
     has_orders = bool(accepted + completed + canceled)
     archive_allowed = has_orders and accepted == 0
-    default_mode = MODE_ARCHIVE if archive_allowed else MODE_DISCARD
+    # "Save to statistics" is preselected when possible; otherwise nothing is preselected and an
+    # explicit choice is required (deleting orders without saving must never happen by default).
+    default_mode = MODE_ARCHIVE if archive_allowed else None
+    mode_error = False
 
     if request.method == "POST":
-        mode = request.POST.get("mode", default_mode) if has_orders else MODE_DISCARD
+        mode = request.POST.get("mode") if has_orders else MODE_DISCARD
+        if mode not in (MODE_ARCHIVE, MODE_DISCARD):
+            mode_error = True
+    if request.method == "POST" and not mode_error:
         try:
             result = delete_client(client, archive_orders=(mode == MODE_ARCHIVE))
         except ArchiveNotAllowedError:
@@ -147,6 +154,8 @@ def client_delete(request, pk):
         request,
         "clients/delete.html",
         {
+            "mode_error": mode_error,
+            "orders_total": accepted + completed + canceled,
             "client": client,
             "accepted": accepted,
             "completed": completed,

@@ -11,15 +11,15 @@ class ServiceForm(forms.ModelForm):
     # The duration is entered as days / hours / minutes and stored as one interval.
     days = forms.IntegerField(
         label=_("Дней"), min_value=0, max_value=3650, required=False, initial=0,
-        widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
     )
     hours = forms.IntegerField(
         label=_("Часов"), min_value=0, max_value=23, required=False, initial=0,
-        widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
     )
     minutes = forms.IntegerField(
         label=_("Минут"), min_value=0, max_value=59, required=False, initial=0,
-        widget=forms.NumberInput(attrs={"inputmode": "numeric"}),
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
     )
 
     class Meta:

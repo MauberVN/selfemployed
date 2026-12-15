@@ -4,7 +4,7 @@
 {% block content %}
   <div class="page-header">
     <h1 class="h3 mb-0">{% trans "Услуги" %}</h1>
-    <a class="btn btn-primary" href="{% url 'catalog:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить услугу" %}</a>
+    {% if total_count %}<a class="btn btn-primary" href="{% url 'catalog:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить услугу" %}</a>{% endif %}
   </div>
 
   {% if total_count %}
@@ -27,27 +27,27 @@
   {% endif %}
 
   {% if page_obj.object_list %}
-    <div class="table-surface">
+    {% trans "Список услуг" as table_label %}<div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
       <table class="table table-sm table-hover align-middle">
         <caption class="visually-hidden">{% trans "Список услуг" %}</caption>
         <thead>
           <tr>
             <th scope="col">{% trans "Название" %}</th>
             <th scope="col" class="num">{% trans "Цена" %}</th>
-            <th scope="col" class="num">{% trans "Длительность" %}</th>
-            <th scope="col" class="num">{% trans "В заказах" %}</th>
-            <th scope="col">{% trans "Состояние" %}</th>
+            <th scope="col" class="num d-none d-sm-table-cell">{% trans "Длительность" %}</th>
+            <th scope="col" class="num d-none d-sm-table-cell">{% trans "В заказах" %}</th>
+            <th scope="col" class="d-none d-sm-table-cell">{% trans "Состояние" %}</th>
             <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
           </tr>
         </thead>
         <tbody>
           {% for service in page_obj %}
             <tr{% if not service.is_active %} class="is-inactive"{% endif %}>
-              <td><a class="row-title" href="{% url 'catalog:edit' service.pk %}">{{ service.name }}</a></td>
+              <td><a class="row-title" href="{% url 'catalog:edit' service.pk %}">{{ service.name }}</a>{% if not service.is_active %}<span class="d-block d-sm-none text-muted-se small">{% trans "Неактивна" %}</span>{% endif %}</td>
               <td class="num">{{ service.price|money }}</td>
-              <td class="num">{{ service.estimated_duration|duration }}</td>
-              <td class="num">{{ service.used_in }}</td>
-              <td>{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
+              <td class="num d-none d-sm-table-cell">{% if service.estimated_duration %}{{ service.estimated_duration|duration }}{% else %}<span class="text-muted-se">{% trans "не задана" %}</span>{% endif %}</td>
+              <td class="num d-none d-sm-table-cell">{{ service.used_in }}</td>
+              <td class="d-none d-sm-table-cell">{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
               <td class="col-actions">
                 <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:edit' service.pk %}" aria-label="{% blocktrans with name=service.name %}Изменить услугу {{ name }}{% endblocktrans %}">{% icon "pencil" %}<span class="d-none d-md-inline ms-1">{% trans "Изменить" %}</span></a>
               </td>

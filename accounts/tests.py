@@ -68,10 +68,13 @@ class LoginTests(TestCase):
             response, f"{reverse('accounts:login')}?next=/clients/", fetch_redirect_response=False
         )
 
-    def test_login_form_has_only_a_password_field(self):
+    def test_login_form_asks_only_for_a_password(self):
         response = self.client.get(reverse("accounts:login"))
         self.assertContains(response, 'name="password"')
-        self.assertNotContains(response, 'name="username"')
+        self.assertContains(response, 'autocomplete="current-password"')
+        # the username is not asked: it is a visually hidden field for password managers
+        self.assertContains(response, 'name="username" value="owner" autocomplete="username" class="visually-hidden"')
+        self.assertNotContains(response, 'type="hidden" name="username"')
 
     def test_wrong_password(self):
         response = self.client.post(reverse("accounts:login"), {"password": "wrong-password"})

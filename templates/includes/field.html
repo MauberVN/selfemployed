@@ -1,6 +1,6 @@
-{% load i18n %}
-{% load ui %}
+{% load i18n ui %}
 {# One form field: label above, hint, widget, error text below (not only colour). #}
+{# Optional parameters: suffix (text after the input, e.g. a currency), error_link_url + error_link_text (a link inside the error message). #}
 <div class="mb-3">
   {% if field.field.widget.input_type == "checkbox" %}
     <div class="form-check">
@@ -9,10 +9,20 @@
     </div>
   {% else %}
     <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span>{% endif %}</label>
-    {{ field|bs }}
+    {% if suffix %}
+      <div class="input-group">{{ field|bs }}<span class="input-group-text">{{ suffix }}</span></div>
+    {% else %}
+      {{ field|bs }}
+    {% endif %}
   {% endif %}
   {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_help">{{ field.help_text }}</div>{% endif %}
   {% if field.errors %}
-    <div class="field-error" id="{{ field.auto_id }}_error">{% icon "exclamation-circle" %} {{ field.errors|join:" " }}</div>
+    <div class="field-error" id="{{ field.auto_id }}_error" role="alert">
+      {% icon "exclamation-circle" %}
+      <div>
+        {% if field.errors|length == 1 %}{{ field.errors.0 }}{% else %}<ul>{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        {% if error_link_url %}<a class="d-block" href="{{ error_link_url }}">{{ error_link_text }}</a>{% endif %}
+      </div>
+    </div>
   {% endif %}
 </div>

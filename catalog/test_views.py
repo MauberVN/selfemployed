@@ -112,7 +112,7 @@ class ServiceCrudTests(LoggedInTestCase):
         service = Service.objects.create(name="Сайт", price=1)
         create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(service, 1)])
         url = reverse("catalog:delete", args=[service.pk])
-        self.assertContains(self.client.get(url), "удалить её нельзя")
+        self.assertContains(self.client.get(url), "Позиций заказов с этой услугой: 1")
         self.client.post(url)
         self.assertTrue(Service.objects.exists())
 

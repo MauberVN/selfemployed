@@ -10,7 +10,7 @@ class ClientForm(forms.ModelForm):
         label=_("Телефон"),
         max_length=40,
         widget=forms.TextInput(
-            attrs={"type": "tel", "autocomplete": "off", "placeholder": "+375 29 123-45-67"}
+            attrs={"type": "tel", "autocomplete": "off", "placeholder": "+375 29 123-45-67…"}
         ),
         help_text=_("Можно в любом виде: +375 29 123-45-67, 8 029 123-45-67."),
     )

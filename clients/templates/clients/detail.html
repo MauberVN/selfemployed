@@ -1,14 +1,11 @@
 {% extends "base.html" %}
 {% load i18n ui %}
-{% block title %}{{ client }}{% endblock %}
+{% block title %}{{ client|display_name }}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'clients:list' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку клиентов" %}</a>
   <div class="page-header">
-    <h1 class="h3 mb-0">{{ client }}</h1>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-primary" href="{% url 'clients:edit' client.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
-      <a class="btn btn-danger" href="{% url 'clients:delete' client.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить клиента" %}</a>
-    </div>
+    <h1 class="h3 mb-0">{{ client|display_name }}</h1>
+    <a class="btn btn-primary" href="{% url 'clients:edit' client.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
   </div>
 
   <div class="card mb-4">
@@ -22,14 +19,14 @@
 
   <h2 class="h5 mb-2">{% trans "Заказы клиента" %}</h2>
   {% if orders %}
-    <div class="table-surface">
+    {% trans "Заказы клиента" as table_label %}<div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
       <table class="table table-sm align-middle">
         <caption class="visually-hidden">{% trans "Заказы клиента" %}</caption>
         <thead>
           <tr>
             <th scope="col">{% trans "Заказ" %}</th>
             <th scope="col">{% trans "Статус" %}</th>
-            <th scope="col">{% trans "Принят" %}</th>
+            <th scope="col" class="d-none d-sm-table-cell">{% trans "Принят" %}</th>
             <th scope="col">{% trans "Плановая дата" %}</th>
             <th scope="col" class="num">{% trans "Сумма" %}</th>
           </tr>
@@ -39,8 +36,8 @@
             <tr>
               <td>№{{ order.pk }}</td>
               <td>{{ order|status_pill }}</td>
-              <td class="text-nowrap">{{ order.accepted_at|date:"d.m.Y H:i" }}</td>
-              <td class="text-nowrap">{{ order.planned_at|date:"d.m.Y H:i" }}</td>
+              <td class="text-nowrap d-none d-sm-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="text-nowrap"><time datetime="{{ order.planned_at|date:"c" }}">{{ order.planned_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
               <td class="num">{{ order.total|money }}</td>
             </tr>
           {% endfor %}
@@ -53,4 +50,10 @@
       <p class="mb-0 text-secondary">{% trans "У этого клиента пока нет заказов." %}</p>
     </div></div>
   {% endif %}
+
+  <hr class="my-4">
+  <h2 class="h6">{% trans "Другие действия" %}</h2>
+  <div class="mt-2">
+    <a class="btn btn-danger" href="{% url 'clients:delete' client.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить клиента" %}</a>
+  </div>
 {% endblock %}

@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import PasswordLoginForm, SetupForm
-from .owner import owner_exists
+from .owner import OWNER_USERNAME, get_owner, owner_exists
 
 
 @require_http_methods(["GET", "POST"])
@@ -21,7 +21,7 @@ def setup(request):
         login(request, user)
         messages.success(request, _("Пароль задан. Добро пожаловать!"))
         return redirect("orders:index")
-    return render(request, "accounts/setup.html", {"form": form})
+    return render(request, "accounts/setup.html", {"form": form, "owner_username": OWNER_USERNAME})
 
 
 @require_http_methods(["GET", "POST"])
@@ -34,7 +34,12 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         login(request, form.user)
         return redirect(_safe_next(request))
-    return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")})
+    owner = get_owner()
+    return render(
+        request,
+        "accounts/login.html",
+        {"form": form, "next": request.GET.get("next", ""), "owner_username": owner.username},
+    )
 
 
 @require_POST

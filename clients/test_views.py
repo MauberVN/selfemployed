@@ -178,13 +178,42 @@ class ClientDeleteTests(LoggedInTestCase):
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
         self.assertFalse(response.context["archive_allowed"])
-        self.assertEqual(response.context["default_mode"], "discard")
+        self.assertIsNone(response.context["default_mode"])  # nothing is preselected
         self.assertContains(response, "Недоступно")
         # a forged request still cannot archive: the database refuses and nothing is changed
         blocked = self.client.post(url, {"mode": "archive"})
         self.assertRedirects(blocked, url)
         self.assertTrue(Client.objects.exists())
         self.assertTrue(Order.objects.exists())
+
+    def test_explicit_choice_is_required_when_the_client_has_orders(self):
+        create_order(self.client_obj, [OrderItemData(self.service, 1)])
+        url = reverse("clients:delete", args=[self.client_obj.pk])
+        for data in ({}, {"mode": "whatever"}):
+            with self.subTest(data=data):
+                response = self.client.post(url, data)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Выберите, что сделать с заказами клиента.")
+                self.assertContains(response, 'role="alert"')
+                self.assertTrue(Client.objects.exists())
+                self.assertTrue(Order.objects.exists())
+
+    def test_discard_card_names_the_consequence_and_the_button(self):
+        self.closed_order("completed")
+        response = self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
+        self.assertContains(response, "будут удалены навсегда")
+        self.assertContains(response, 'data-submit-label="Удалить клиента и заказы"')
+        self.assertContains(response, "alert alert-danger")
+
+    def test_cancel_comes_before_the_destructive_button_in_the_page(self):
+        self.closed_order("completed")
+        html = self.client.get(reverse("clients:delete", args=[self.client_obj.pk])).content.decode()
+        self.assertLess(html.index("Отмена"), html.index('id="delete-submit"'))
+
+    def test_unavailable_archive_reason_is_linked_to_the_group(self):
+        create_order(self.client_obj, [OrderItemData(self.service, 1)])
+        response = self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
+        self.assertContains(response, '<fieldset class="d-grid gap-2 mb-3" aria-describedby="mode-archive-help">')
 
     def test_get_does_not_delete(self):
         self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))

@@ -47,6 +47,19 @@ def phone(value):
 
 
 @register.filter
+def display_name(client):
+    """The name of a client, or the formatted phone number when there is no name."""
+    name = getattr(client, "name", "")
+    return name or phone(getattr(client, "phone", ""))
+
+
+@register.simple_tag
+def currency():
+    """The currency sign shown next to amounts."""
+    return settings.CURRENCY_SYMBOL
+
+
+@register.filter
 def duration(value):
     """timedelta -> "1 д 2 ч 30 мин"; zero or empty -> "—"."""
     if not value:

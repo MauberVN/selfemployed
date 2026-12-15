@@ -1,0 +1,2 @@
+{# One item of the main navigation. aria-current="page" only on the section's own page (list/index), "true" on nested pages (form, delete). #}
+<li class="nav-item"><a class="nav-link{% if section == key %} active{% endif %}" href="{{ href }}"{% if section == key %} aria-current="{% if url_name == 'list' or url_name == 'index' %}page{% else %}true{% endif %}"{% endif %}>{{ label }}</a></li>

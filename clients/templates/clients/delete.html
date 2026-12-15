@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load i18n ui %}
+{% load static i18n ui %}
 {% block title %}{% trans "Удалить клиента" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'clients:detail' client.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К карточке клиента" %}</a>
-  <h1 class="h3 mb-3">{% blocktrans with name=client %}Удалить клиента «{{ name }}»?{% endblocktrans %}</h1>
+  <h1 class="h3 mb-3">{% blocktrans with name=client|display_name %}Удалить клиента «{{ name }}»?{% endblocktrans %}</h1>
 
   <form method="post" class="form-narrow">
     {% csrf_token %}
@@ -11,21 +11,21 @@
     {% if not has_orders %}
       <p>{% trans "У клиента нет заказов. Будет удалена только его карточка." %}</p>
     {% else %}
-      <p>{% blocktrans with total=accepted|add:closed %}Заказов у клиента: {{ total }}.{% endblocktrans %}
+      <p>{% blocktrans with total=orders_total %}Заказов у клиента: {{ total }}.{% endblocktrans %}
         {% if accepted %}{% blocktrans %}Принято: {{ accepted }}.{% endblocktrans %}{% endif %}
         {% if completed %}{% blocktrans %}Завершено: {{ completed }}.{% endblocktrans %}{% endif %}
         {% if canceled %}{% blocktrans %}Отменено: {{ canceled }}.{% endblocktrans %}{% endif %}
       </p>
 
-      <fieldset class="d-grid gap-2 mb-3">
+      <fieldset class="d-grid gap-2 mb-3"{% if not archive_allowed %} aria-describedby="mode-archive-help"{% endif %}>
         <legend class="h6">{% trans "Что сделать с заказами клиента" %}</legend>
 
         <label class="choice-card" for="mode-archive">
-          <input class="form-check-input me-2" type="radio" name="mode" id="mode-archive" value="archive"
+          <input class="form-check-input{% if mode_error and archive_allowed %} is-invalid{% endif %}" type="radio" name="mode" id="mode-archive" value="archive"
                  {% if default_mode == "archive" %}checked{% endif %}{% if not archive_allowed %} disabled{% endif %}
-                 aria-describedby="mode-archive-help">
+                 data-submit-label="{% trans 'Удалить клиента' %}" aria-describedby="mode-archive-help" required>
           <span class="fw-medium">{% trans "Удалить и сохранить в статистике" %}</span>
-          <span class="d-block form-text" id="mode-archive-help">
+          <span class="form-text" id="mode-archive-help">
             {% if archive_allowed %}
               {% blocktrans %}Заказы перейдут в архив без имени, телефона и описаний: останутся только даты, названия услуг, количество и цены. Доход по ним сохранится в статистике.{% endblocktrans %}
             {% else %}
@@ -35,20 +35,29 @@
         </label>
 
         <label class="choice-card" for="mode-discard">
-          <input class="form-check-input me-2" type="radio" name="mode" id="mode-discard" value="discard"
-                 {% if default_mode == "discard" %}checked{% endif %} aria-describedby="mode-discard-help">
+          <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-discard" value="discard"
+                 data-submit-label="{% trans 'Удалить клиента и заказы' %}" aria-describedby="mode-discard-help" required>
           <span class="fw-medium">{% trans "Удалить без сохранения" %}</span>
-          <span class="d-block form-text" id="mode-discard-help">
-            {% blocktrans %}Клиент и все его заказы будут удалены полностью. Доход по ним исчезнет из статистики.{% endblocktrans %}
+          <span class="form-text" id="mode-discard-help">
+            {% blocktrans with total=orders_total %}Клиент и его заказы (всего: {{ total }}) будут удалены навсегда. Доход по ним исчезнет из статистики.{% endblocktrans %}
           </span>
         </label>
+
+        {% if mode_error %}
+          <div class="field-error" id="mode-error" role="alert">{% icon "exclamation-circle" %}<div>{% trans "Выберите, что сделать с заказами клиента." %}</div></div>
+        {% endif %}
       </fieldset>
     {% endif %}
 
-    <p class="text-secondary">{% trans "Это действие нельзя отменить." %}</p>
+    <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
+      {% icon "exclamation-triangle-fill" "mt-1" %}
+      <div>{% trans "Это действие нельзя отменить." %}</div>
+    </div>
+
     <div class="form-actions">
-      <button type="submit" class="btn btn-danger">{% trans "Удалить клиента" %}</button>
-      <a class="btn btn-outline-primary" href="{% url 'clients:detail' client.pk %}">{% trans "Отмена" %}</a>
+      <a class="btn btn-outline-primary order-2" href="{% url 'clients:detail' client.pk %}">{% trans "Отмена" %}</a>
+      <button type="submit" class="btn btn-danger order-1" id="delete-submit">{% trans "Удалить клиента" %}</button>
     </div>
   </form>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/delete-dialog.js' %}" defer></script>{% endblock %}

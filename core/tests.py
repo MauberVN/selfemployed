@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from django.test import SimpleTestCase
 from django.utils import timezone
 
-from core.templatetags.ui import duration, icon, money, phone, status_pill
+from core.templatetags.ui import currency, display_name, duration, icon, money, phone, status_pill
 
 NBSP = "\u00a0"
 
@@ -69,3 +69,18 @@ class IconTests(SimpleTestCase):
         html = str(icon("pencil"))
         self.assertIn("vendor/bootstrap-icons/bootstrap-icons.svg#pencil", html)
         self.assertIn('aria-hidden="true"', html)
+
+
+class DisplayNameTests(SimpleTestCase):
+    def test_name_wins(self):
+        self.assertEqual(display_name(SimpleNamespace(name="Иван", phone="+375291234567")), "Иван")
+
+    def test_formatted_phone_instead_of_an_empty_name(self):
+        self.assertEqual(
+            display_name(SimpleNamespace(name="", phone="+375291234567")), f"+375{NBSP}29{NBSP}123-45-67"
+        )
+
+
+class CurrencyTagTests(SimpleTestCase):
+    def test_currency_sign(self):
+        self.assertEqual(currency(), "Br")

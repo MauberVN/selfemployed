@@ -7,6 +7,6 @@
 --      psql -U postgres -f scripts/create_database.sql
 --    In pgAdmin (Query Tool) run them ONE AT A TIME: select a statement and press F5.
 
-CREATE ROLE selfemployed LOGIN PASSWORD '30102025Mauber_VN' CREATEDB;
+CREATE ROLE selfemployed LOGIN PASSWORD 'REPLACE_WITH_A_STRONG_PASSWORD' CREATEDB;
 
 CREATE DATABASE selfemployed OWNER selfemployed ENCODING 'UTF8';
