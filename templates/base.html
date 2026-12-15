@@ -1,0 +1,49 @@
+{% load static i18n ui %}<!doctype html>
+<html lang="ru" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — {% trans "Учёт заказов" %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="visually-hidden-focusable skip-link" href="#content">{% trans "Перейти к содержимому" %}</a>
+
+  {% block navbar %}
+  <nav class="navbar navbar-expand-md app-navbar" aria-label="{% trans 'Основная навигация' %}">
+    <div class="container-app">
+      <a class="navbar-brand" href="{% url 'orders:index' %}">{% icon "journal-check" "me-2" %}{% trans "Учёт заказов" %}</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="{% trans 'Показать меню' %}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        {% with section=request.resolver_match.app_name %}
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link{% if section == 'orders' %} active{% endif %}" href="{% url 'orders:index' %}"{% if section == 'orders' %} aria-current="page"{% endif %}>{% trans "Заказы" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if section == 'clients' %} active{% endif %}" href="{% url 'clients:list' %}"{% if section == 'clients' %} aria-current="page"{% endif %}>{% trans "Клиенты" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if section == 'catalog' %} active{% endif %}" href="{% url 'catalog:list' %}"{% if section == 'catalog' %} aria-current="page"{% endif %}>{% trans "Услуги" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if section == 'stats' %} active{% endif %}" href="{% url 'stats:index' %}"{% if section == 'stats' %} aria-current="page"{% endif %}>{% trans "Статистика" %}</a></li>
+        </ul>
+        {% endwith %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="d-flex">
+          {% csrf_token %}
+          <button type="submit" class="nav-link nav-logout">{% icon "box-arrow-right" "me-1" %}{% trans "Выход" %}</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  {% endblock %}
+
+  <main id="content" class="container-app py-4">
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

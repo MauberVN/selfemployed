@@ -1,0 +1,115 @@
+"""Template filters and tags shared by all pages (see docs/design.md).
+
+Load with ``{% load ui %}``.
+"""
+
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+from django import template
+from django.conf import settings
+from django.forms import CheckboxInput, RadioSelect, Select, SelectMultiple
+from django.templatetags.static import static
+from django.utils import timezone
+from django.utils.html import format_html
+from django.utils.translation import gettext as _
+
+register = template.Library()
+
+NBSP = "\u00a0"
+
+
+@register.filter
+def money(value):
+    """1250 -> "1 250,00 Br": non-breaking spaces, decimal comma, currency sign after the sum."""
+    if value is None or value == "":
+        return "—"
+    try:
+        amount = Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    except (InvalidOperation, TypeError, ValueError):
+        return "—"
+    sign = "−" if amount < 0 else ""
+    whole, _sep, cents = f"{abs(amount):.2f}".partition(".")
+    groups = []
+    while whole:
+        groups.insert(0, whole[-3:])
+        whole = whole[:-3]
+    return f"{sign}{NBSP.join(groups)},{cents}{NBSP}{settings.CURRENCY_SYMBOL}"
+
+
+@register.filter
+def phone(value):
+    """+375291234567 -> "+375 29 123-45-67"; anything unexpected is returned unchanged."""
+    text = str(value or "")
+    if len(text) == 13 and text.startswith("+375") and text[1:].isdigit():
+        return f"+375{NBSP}{text[4:6]}{NBSP}{text[6:9]}-{text[9:11]}-{text[11:13]}"
+    return text
+
+
+@register.filter
+def duration(value):
+    """timedelta -> "1 д 2 ч 30 мин"; zero or empty -> "—"."""
+    if not value:
+        return "—"
+    total_minutes = int(value.total_seconds() // 60)
+    days, rest = divmod(total_minutes, 24 * 60)
+    hours, minutes = divmod(rest, 60)
+    parts = []
+    if days:
+        parts.append(f"{days}{NBSP}{_('д')}")
+    if hours:
+        parts.append(f"{hours}{NBSP}{_('ч')}")
+    if minutes:
+        parts.append(f"{minutes}{NBSP}{_('мин')}")
+    return " ".join(parts) or "—"
+
+
+@register.filter
+def status_pill(order):
+    """A coloured pill with the status of an order (the text always carries the meaning).
+
+    "Просрочен" is not a status in the database: it is an accepted order whose planned date
+    has already passed.
+    """
+    status = order.status
+    css = f"status-{status}"
+    label = order.get_status_display()
+    planned = getattr(order, "planned_at", None)
+    if status == "accepted" and planned is not None and planned < timezone.now():
+        css, label = "status-overdue", _("Просрочен")
+    return format_html('<span class="status {}">{}</span>', css, label)
+
+
+@register.simple_tag
+def icon(name, extra_class=""):
+    """Inline SVG icon from the local copy of Bootstrap Icons."""
+    return format_html(
+        '<svg class="bi {}" aria-hidden="true" focusable="false"><use href="{}#{}"></use></svg>',
+        extra_class,
+        static("vendor/bootstrap-icons/bootstrap-icons.svg"),
+        name,
+    )
+
+
+@register.filter
+def bs(bound_field):
+    """Render a form widget with Bootstrap classes and accessible error attributes."""
+    widget = bound_field.field.widget
+    if isinstance(widget, CheckboxInput):
+        css = "form-check-input"
+    elif isinstance(widget, (Select, SelectMultiple)) and not isinstance(widget, RadioSelect):
+        css = "form-select"
+    else:
+        css = "form-control"
+    existing = widget.attrs.get("class", "")
+    attrs = {"class": f"{existing} {css}".strip()}
+    described_by = []
+    if bound_field.help_text:
+        described_by.append(f"{bound_field.auto_id}_help")
+    if bound_field.errors:
+        attrs["class"] += " is-invalid"
+        attrs["aria-invalid"] = "true"
+        described_by.append(f"{bound_field.auto_id}_error")
+    if described_by:
+        attrs["aria-describedby"] = " ".join(described_by)
+    return bound_field.as_widget(attrs=attrs)

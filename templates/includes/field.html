@@ -1,0 +1,18 @@
+{% load i18n %}
+{% load ui %}
+{# One form field: label above, hint, widget, error text below (not only colour). #}
+<div class="mb-3">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <div class="form-check">
+      {{ field|bs }}
+      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span>{% endif %}</label>
+    {{ field|bs }}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_help">{{ field.help_text }}</div>{% endif %}
+  {% if field.errors %}
+    <div class="field-error" id="{{ field.auto_id }}_error">{% icon "exclamation-circle" %} {{ field.errors|join:" " }}</div>
+  {% endif %}
+</div>

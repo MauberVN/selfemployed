@@ -1,0 +1,158 @@
+/*
+  Тема проекта поверх локального Bootstrap 5.3.
+  Подключать ПОСЛЕ bootstrap.min.css. Спецификация: docs/design.md.
+  Шрифты: static/fonts/fira-sans-{latin,cyrillic}-{400,500,600}-normal.woff2
+*/
+
+/* ---------- Шрифты (локально) ---------- */
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/fira-sans-cyrillic-400-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/fira-sans-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/fira-sans-cyrillic-500-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/fira-sans-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/fira-sans-cyrillic-600-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/fira-sans-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+/* ---------- Токены ---------- */
+:root {
+  --se-primary: #1E40AF;
+  --se-primary-hover: #1A3799;
+  --se-primary-active: #172F85;
+  --se-secondary: #3B82F6;
+  --se-accent: #D97706;
+  --se-danger: #DC2626;
+  --se-danger-hover: #C21F1F;
+  --se-bg: #F8FAFC;
+  --se-surface: #FFFFFF;
+  --se-text: #0F172A;
+  --se-text-muted: #475569;
+  --se-border: #DBEAFE;
+  --se-field-border: #64748B;
+}
+
+/* ---------- Переопределение переменных Bootstrap ---------- */
+:root, [data-bs-theme="light"] {
+  --bs-primary: #1E40AF;
+  --bs-primary-rgb: 30, 64, 175;
+  --bs-danger: #DC2626;
+  --bs-danger-rgb: 220, 38, 38;
+
+  --bs-body-bg: #F8FAFC;
+  --bs-body-bg-rgb: 248, 250, 252;
+  --bs-body-color: #0F172A;
+  --bs-body-color-rgb: 15, 23, 42;
+  --bs-secondary-color: #475569;
+  --bs-border-color: #DBEAFE;
+
+  --bs-link-color: #1E40AF;
+  --bs-link-color-rgb: 30, 64, 175;
+  --bs-link-hover-color: #172F85;
+  --bs-link-hover-color-rgb: 23, 47, 133;
+
+  --bs-focus-ring-color: rgba(30, 64, 175, 0.35);
+  --bs-border-radius: 0.5rem;
+  --bs-body-font-family: "Fira Sans", system-ui, "Segoe UI", sans-serif;
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.5;
+}
+
+/* Кнопки Bootstrap 5.3 берут цвет из своих локальных переменных,
+   поэтому одной --bs-primary недостаточно. */
+.btn-primary {
+  --bs-btn-bg: #1E40AF;
+  --bs-btn-border-color: #1E40AF;
+  --bs-btn-hover-bg: #1A3799;
+  --bs-btn-hover-border-color: #1A3799;
+  --bs-btn-active-bg: #172F85;
+  --bs-btn-active-border-color: #172F85;
+  --bs-btn-disabled-bg: #1E40AF;
+  --bs-btn-disabled-border-color: #1E40AF;
+  --bs-btn-focus-shadow-rgb: 30, 64, 175;
+}
+.btn-outline-primary {
+  --bs-btn-color: #1E40AF;
+  --bs-btn-border-color: #1E40AF;
+  --bs-btn-hover-bg: #1E40AF;
+  --bs-btn-hover-border-color: #1E40AF;
+  --bs-btn-active-bg: #172F85;
+  --bs-btn-active-border-color: #172F85;
+  --bs-btn-disabled-color: #1E40AF;
+  --bs-btn-disabled-border-color: #1E40AF;
+  --bs-btn-focus-shadow-rgb: 30, 64, 175;
+}
+.btn-danger {
+  --bs-btn-bg: #DC2626;
+  --bs-btn-border-color: #DC2626;
+  --bs-btn-hover-bg: #C21F1F;
+  --bs-btn-hover-border-color: #C21F1F;
+  --bs-btn-active-bg: #A91B1B;
+  --bs-btn-active-border-color: #A91B1B;
+  --bs-btn-focus-shadow-rgb: 220, 38, 38;
+}
+.btn { font-weight: 500; }
+
+/* ---------- Типографика ---------- */
+body { font-feature-settings: "kern", "liga"; }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
+.table { font-size: 0.9375rem; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* ---------- Поверхности ---------- */
+.card {
+  --bs-card-bg: #FFFFFF;
+  --bs-card-border-color: #DBEAFE;
+  --bs-card-border-radius: 0.5rem;
+  box-shadow: none;
+}
+.table { --bs-table-bg: transparent; }
+.modal-content { box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); border-radius: 0.75rem; }
+
+/* ---------- Поля форм: рамка контрастна (≥ 3:1) ---------- */
+.form-control, .form-select { border-color: #64748B; }
+.form-control:focus, .form-select:focus {
+  border-color: #1E40AF;
+  box-shadow: 0 0 0 0.2rem rgba(30, 64, 175, 0.25);
+}
+.form-check-input { border-color: #64748B; }
+.form-check-input:checked { background-color: #1E40AF; border-color: #1E40AF; }
+
+/* ---------- Навигация ---------- */
+.navbar .nav-link { color: #475569; font-weight: 500; }
+.navbar .nav-link:hover { color: #1E40AF; }
+.navbar .nav-link.active { color: #1E40AF; box-shadow: inset 0 -2px 0 #1E40AF; }
+
+/* ---------- Статусы заказа ---------- */
+.status {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.status-accepted  { background: #DBEAFE; color: #1E3A8A; }
+.status-completed { background: #DCFCE7; color: #166534; }
+.status-canceled  { background: #E2E8F0; color: #334155; }
+.status-overdue   { background: #FEF3C7; color: #92400E; }
+
+/* ---------- Курсор только у кликабельного ---------- */
+a, button, [role="button"], summary, label[for] { cursor: pointer; }
+
+/* ---------- Движение ---------- */
+.btn, .nav-link, .form-control, .form-select { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

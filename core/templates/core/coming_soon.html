@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{{ title }}</h1>
+  </div>
+  <div class="card">
+    <div class="card-body empty-state">
+      {% icon "hourglass-split" "empty-icon" %}
+      <p class="mb-1 fw-medium">{{ message }}</p>
+      <p class="text-secondary mb-0">{% trans "Пока можно работать с клиентами и услугами." %}</p>
+    </div>
+  </div>
+{% endblock %}

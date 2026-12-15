@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block navbar %}{% endblock %}
+{% block content %}
+  <div class="auth-wrap">
+    <h1 class="h3 mb-1">{% block auth_title %}{% endblock %}</h1>
+    <p class="text-secondary mb-4">{% block auth_lead %}{% endblock %}</p>
+    {% block auth_body %}{% endblock %}
+  </div>
+{% endblock %}

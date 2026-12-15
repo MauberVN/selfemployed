@@ -1,0 +1,110 @@
+/*
+  Дополнения раскладки поверх theme.css (цвета и шрифты — только в theme.css).
+  Подключается после theme.css. Спецификация: docs/design.md.
+*/
+
+/* ---------- Контейнеры ---------- */
+.container-app {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+}
+.form-narrow { max-width: 640px; }
+.auth-wrap { max-width: 420px; margin: 8vh auto 0; }
+
+/* ---------- Иконки ---------- */
+.bi {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+.empty-icon { width: 2rem; height: 2rem; color: var(--se-text-muted); margin-bottom: 0.75rem; }
+
+/* ---------- Навигация ---------- */
+.app-navbar {
+  background: var(--se-surface);
+  border-bottom: 1px solid var(--se-border);
+}
+.app-navbar .navbar-brand { font-weight: 600; color: var(--se-text); }
+.nav-logout { background: none; border: 0; }
+.skip-link:focus {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.5rem 0.75rem;
+  background: var(--se-surface);
+  border: 2px solid var(--se-primary);
+  border-radius: 0.5rem;
+}
+a:focus-visible, button:focus-visible, .form-check-input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(30, 64, 175, 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------- Заголовок страницы ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.breadcrumb-back { display: inline-block; margin-bottom: 0.5rem; color: var(--se-text-muted); text-decoration: none; }
+.breadcrumb-back:hover { color: var(--se-primary); }
+
+/* ---------- Фильтры ---------- */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin-bottom: 1rem; }
+.filter-bar .search-field { flex: 1 1 14rem; min-width: 0; }
+.filter-bar .filter-field { flex: 0 1 14rem; }
+
+/* ---------- Таблицы ---------- */
+.table-surface {
+  background: var(--se-surface);
+  border: 1px solid var(--se-border);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+.table-surface .table { margin-bottom: 0; }
+.table > thead > tr > th {
+  color: var(--se-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom-color: var(--se-border);
+}
+.table > :not(caption) > * > * { border-bottom-color: var(--se-border); vertical-align: middle; }
+.table .row-title { font-weight: 500; color: var(--se-text); text-decoration: none; }
+.table .row-title:hover { color: var(--se-primary); text-decoration: underline; }
+.table .col-actions { width: 1%; white-space: nowrap; text-align: right; }
+.text-muted-se { color: var(--se-text-muted); }
+tr.is-inactive td { color: var(--se-text-muted); }
+
+/* ---------- Формы ---------- */
+.field-error { margin-top: 0.25rem; font-size: 0.875rem; color: #B91C1C; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.form-text { color: var(--se-text-muted); }
+.duration-row { display: flex; gap: 0.75rem; }
+.duration-row > div { flex: 1 1 0; min-width: 0; }
+
+/* ---------- Карточки и пустые состояния ---------- */
+.empty-state { padding: 2.5rem 1rem; text-align: center; }
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0; }
+.detail-list dt { font-weight: 500; color: var(--se-text-muted); }
+.detail-list dd { margin: 0; }
+
+/* ---------- Диалог удаления ---------- */
+.choice-card {
+  display: block;
+  padding: 0.875rem 1rem;
+  background: var(--se-surface);
+  border: 1px solid var(--se-field-border);
+  border-radius: 0.5rem;
+}
+.choice-card:has(input:checked) { border-color: var(--se-primary); box-shadow: inset 0 0 0 1px var(--se-primary); }
+.choice-card:has(input:disabled) { border-color: var(--se-border); color: var(--se-text-muted); }
+.choice-card .form-check-input { margin-top: 0.3rem; }
+.consequence-list { margin: 0; padding-left: 1.25rem; }
