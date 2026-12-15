@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Клиенты" %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% trans "Клиенты" %}</h1>
+    <a class="btn btn-primary" href="{% url 'clients:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить клиента" %}</a>
+  </div>
+
+  {% if total_count %}
+    <form method="get" class="filter-bar" role="search">
+      <div class="search-field">
+        <label class="form-label" for="q">{% trans "Поиск по имени или телефону" %}</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="f">{% trans "Показать" %}</label>
+        <select class="form-select" id="f" name="f">
+          <option value="all"{% if filter == "all" %} selected{% endif %}>{% trans "Всех клиентов" %}</option>
+          <option value="active"{% if filter == "active" %} selected{% endif %}>{% trans "С заказами «Принят»" %}</option>
+          <option value="none"{% if filter == "none" %} selected{% endif %}>{% trans "Без заказов" %}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
+      {% if is_filtered %}<a class="btn btn-link" href="{% url 'clients:list' %}">{% trans "Сбросить" %}</a>{% endif %}
+    </form>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+    <div class="table-surface">
+      <table class="table table-sm table-hover align-middle">
+        <caption class="visually-hidden">{% trans "Список клиентов" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Клиент" %}</th>
+            <th scope="col">{% trans "Телефон" %}</th>
+            <th scope="col" class="num">{% trans "Заказов" %}</th>
+            <th scope="col" class="num">{% trans "Принято" %}</th>
+            <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in page_obj %}
+            <tr>
+              <td><a class="row-title" href="{% url 'clients:detail' client.pk %}">{{ client.display|default:client.phone }}</a></td>
+              <td class="text-nowrap">{{ client.phone|phone }}</td>
+              <td class="num">{{ client.orders_total }}</td>
+              <td class="num">{{ client.orders_accepted }}</td>
+              <td class="col-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'clients:edit' client.pk %}" aria-label="{% blocktrans with name=client %}Изменить клиента {{ name }}{% endblocktrans %}">{% icon "pencil" %}<span class="d-none d-md-inline ms-1">{% trans "Изменить" %}</span></a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  {% elif is_filtered %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "search" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Никого не нашли." %}</p>
+      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
+    </div></div>
+  {% else %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "people" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Клиентов пока нет." %}</p>
+      <p class="text-secondary">{% trans "Добавьте первого клиента: нужен только телефон." %}</p>
+      <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Добавить клиента" %}</a>
+    </div></div>
+  {% endif %}
+{% endblock %}

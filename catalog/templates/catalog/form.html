@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% url 'catalog:list' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку услуг" %}</a>
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}</h1>
+  </div>
+
+  <form method="post" class="form-narrow" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.name %}
+    {% include "includes/field.html" with field=form.price %}
+
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">{% trans "Оценочная длительность одной единицы" %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span></legend>
+      <div class="duration-row">
+        {% for field in form.visible_fields %}{% if field.name == "days" or field.name == "hours" or field.name == "minutes" %}
+          <div>
+            <label class="form-label small text-secondary" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field|bs }}
+            {% if field.errors %}<div class="field-error" id="{{ field.auto_id }}_error">{% icon "exclamation-circle" %} {{ field.errors|join:" " }}</div>{% endif %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="form-text">{% trans "По ней считается плановая дата заказа: длительность × количество. Календарное время, без учёта выходных." %}</div>
+    </fieldset>
+
+    {% include "includes/field.html" with field=form.is_active %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if service %}{% trans "Сохранить изменения" %}{% else %}{% trans "Добавить услугу" %}{% endif %}</button>
+      <a class="btn btn-outline-primary" href="{% url 'catalog:list' %}">{% trans "Отмена" %}</a>
+    </div>
+  </form>
+
+  {% if service %}
+    <hr class="my-4 form-narrow">
+    <div class="form-narrow">
+      <h2 class="h6">{% trans "Другие действия" %}</h2>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <form method="post" action="{% url 'catalog:toggle' service.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'catalog:edit' service.pk %}">
+          <button type="submit" class="btn btn-outline-primary">{% if service.is_active %}{% trans "Сделать неактивной" %}{% else %}{% trans "Сделать активной" %}{% endif %}</button>
+        </form>
+        <a class="btn btn-danger" href="{% url 'catalog:delete' service.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить услугу" %}</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

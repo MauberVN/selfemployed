@@ -1,0 +1,17 @@
+{% extends "base_auth.html" %}
+{% load i18n %}
+{% block title %}{% trans "Первый запуск" %}{% endblock %}
+{% block auth_title %}{% trans "Задайте пароль" %}{% endblock %}
+{% block auth_lead %}{% trans "Это первый запуск. Пароль защищает ваши данные: его нужно вводить при каждом входе." %}{% endblock %}
+{% block auth_body %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.password1 %}
+    {% include "includes/field.html" with field=form.password2 %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% trans "Сохранить пароль" %}</button>
+    </div>
+  </form>
+  <p class="form-text mt-4 mb-0">{% trans "Если забудете пароль, его можно сбросить командой python manage.py changepassword — см. README." %}</p>
+{% endblock %}

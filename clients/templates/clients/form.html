@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% if client %}{% url 'clients:detail' client.pk %}{% else %}{% url 'clients:list' %}{% endif %}">{% icon "arrow-left" "me-1" %}{% if client %}{% trans "К карточке клиента" %}{% else %}{% trans "К списку клиентов" %}{% endif %}</a>
+  <h1 class="h3 mb-3">{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}</h1>
+
+  <form method="post" class="form-narrow" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.phone %}
+    {% if form.existing_client %}
+      <p class="mb-3"><a href="{% url 'clients:detail' form.existing_client.pk %}">{% blocktrans with name=form.existing_client %}Открыть клиента «{{ name }}»{% endblocktrans %}</a></p>
+    {% endif %}
+    {% include "includes/field.html" with field=form.name %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if client %}{% trans "Сохранить изменения" %}{% else %}{% trans "Добавить клиента" %}{% endif %}</button>
+      <a class="btn btn-outline-primary" href="{% if client %}{% url 'clients:detail' client.pk %}{% else %}{% url 'clients:list' %}{% endif %}">{% trans "Отмена" %}</a>
+    </div>
+  </form>
+{% endblock %}

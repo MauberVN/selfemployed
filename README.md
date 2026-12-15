@@ -4,9 +4,11 @@ Order management for a self-employed person: clients, services, orders with dead
 an archive without personal data and income statistics.
 A web application built with Django and PostgreSQL; all data is stored locally.
 
-> Course project for the "Databases" discipline. **Status: step 2 of the MVP** —
+> Course project for the "Databases" discipline. **Status: step 3 of the MVP** —
 > database schema (models, constraints, partial indexes, triggers), the order services layer
-> (create / delete / archive, stored procedures) and tests. The user interface and statistics are added in the next steps.
+> (create / delete / archive, stored procedures), the page layout (local Bootstrap, design system),
+> first launch and password login, automatic logout, clients and services (create, edit, search,
+> delete). Orders and statistics are added in the next steps.
 
 ## Requirements
 
@@ -37,27 +39,37 @@ python manage.py test
 The role created by `scripts/create_database.sql` has the `CREATEDB` privilege: Django creates a
 temporary `test_selfemployed` database to run the tests.
 
-### Development server
+### Running the application
 
 ```powershell
-python manage.py createsuperuser    # only needed for the development admin site
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/admin/> to look at the data (development tool; the real
-interface and password login are added in the next steps).
+Open <http://127.0.0.1:8000/>.
+
+- **First launch:** while there is no user, every page leads to "Задайте пароль" (set a password).
+  The account is created with the service username `owner`; the login form asks for the password only.
+- **Automatic logout:** after 30 minutes without activity (`SESSION_COOKIE_AGE`, renewed on every request).
+- **Forgotten password:** `python manage.py changepassword owner`.
+- If you created an account earlier with `createsuperuser`, the first-launch page is skipped and that
+  account's password is used. To see the first-launch page, delete the user
+  (`python manage.py shell`, then `from django.contrib.auth.models import User; User.objects.all().delete()`).
+- The built-in admin site (<http://127.0.0.1:8000/admin/>) is a development tool; log in with the same account
+  (`owner` is created as a superuser).
 
 ## Project structure
 
 ```
 selfemployed/   project settings and URLs
-accounts/       first launch, password login (step 3)
-clients/        Client model
-catalog/        Service model
+core/           shared UI: template filters (money, phone, duration, status pills), icons
+accounts/       first launch, password login, access control middleware
+clients/        Client model, phone normalization, list / card / form / delete dialog
+catalog/        Service model, list / form / delete (or deactivate)
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic)
 stats/          statistics (step 5)
-templates/      shared templates
-static/         static files
+templates/      base layout and shared template parts
+static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
+docs/           design.md - the interface design system
 scripts/        helper scripts (database creation)
 ```
 
@@ -88,3 +100,18 @@ the archive first (statistics only, no personal data). Only completed and cancel
 Business logic (`orders/services.py`): `create_order`, `delete_order(order, archive)`,
 `delete_client(client, archive_orders)`; the delete functions call the stored procedures and turn
 database errors into Python exceptions.
+
+## Interface
+
+The design system is described in `docs/design.md`; `static/css/theme.css` is loaded after Bootstrap,
+`static/css/app.css` adds layout details. Everything works offline: no CDN, no web fonts, no external icons.
+
+| Library | Version | Where | License |
+|---|---|---|---|
+| Bootstrap | 5.3.9 | `static/vendor/bootstrap/` | MIT |
+| Bootstrap Icons (SVG sprite) | 1.13.2 | `static/vendor/bootstrap-icons/` | MIT |
+| Chart.js (used for statistics in step 5) | 4.6.3 | `static/vendor/chartjs/` | MIT |
+| Fira Sans (woff2, latin and cyrillic, 400/500/600) | 5.3.1 (`@fontsource/fira-sans`) | `static/fonts/` | SIL OFL 1.1 (`static/fonts/OFL.txt`) |
+
+Pages: `/orders/` and `/stats/` are placeholders until steps 4 and 5; `/clients/` and `/services/` are complete.
+Texts are wrapped in `gettext` (`{% trans %}`); the interface language is Russian.

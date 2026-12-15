@@ -1,3 +1,1 @@
-from django.contrib import admin
-
-# Register your models here.
+# The owner account is managed on the setup page and with "manage.py changepassword".

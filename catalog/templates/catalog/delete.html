@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Удалить услугу" %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% url 'catalog:edit' service.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К услуге" %}</a>
+  <h1 class="h3 mb-3">{% blocktrans with name=service.name %}Удалить услугу «{{ name }}»?{% endblocktrans %}</h1>
+
+  <div class="form-narrow">
+    {% if used_in %}
+      <div class="alert alert-warning" role="status">
+        {% blocktrans count n=used_in %}Услуга есть в {{ n }} позиции заказов, поэтому удалить её нельзя.{% plural %}Услуга есть в {{ n }} позициях заказов, поэтому удалить её нельзя.{% endblocktrans %}
+      </div>
+      <p>{% trans "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых." %}</p>
+      <div class="form-actions">
+        <form method="post" action="{% url 'catalog:toggle' service.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'catalog:list' %}">
+          <button type="submit" class="btn btn-primary"{% if not service.is_active %} disabled{% endif %}>{% if service.is_active %}{% trans "Сделать неактивной" %}{% else %}{% trans "Услуга уже неактивна" %}{% endif %}</button>
+        </form>
+        <a class="btn btn-outline-primary" href="{% url 'catalog:edit' service.pk %}">{% trans "Назад" %}</a>
+      </div>
+    {% else %}
+      <p>{% trans "Услуга не используется ни в одном заказе. Она будет удалена полностью." %}</p>
+      <p class="text-secondary">{% trans "Это действие нельзя отменить." %}</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">{% trans "Удалить услугу" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'catalog:edit' service.pk %}">{% trans "Отмена" %}</a>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

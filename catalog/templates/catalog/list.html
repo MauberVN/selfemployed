@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Услуги" %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% trans "Услуги" %}</h1>
+    <a class="btn btn-primary" href="{% url 'catalog:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить услугу" %}</a>
+  </div>
+
+  {% if total_count %}
+    <form method="get" class="filter-bar" role="search">
+      <div class="search-field">
+        <label class="form-label" for="q">{% trans "Поиск по названию" %}</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="f">{% trans "Показать" %}</label>
+        <select class="form-select" id="f" name="f">
+          <option value="all"{% if filter == "all" %} selected{% endif %}>{% trans "Все услуги" %}</option>
+          <option value="active"{% if filter == "active" %} selected{% endif %}>{% trans "Только активные" %}</option>
+          <option value="inactive"{% if filter == "inactive" %} selected{% endif %}>{% trans "Только неактивные" %}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
+      {% if is_filtered %}<a class="btn btn-link" href="{% url 'catalog:list' %}">{% trans "Сбросить" %}</a>{% endif %}
+    </form>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+    <div class="table-surface">
+      <table class="table table-sm table-hover align-middle">
+        <caption class="visually-hidden">{% trans "Список услуг" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Название" %}</th>
+            <th scope="col" class="num">{% trans "Цена" %}</th>
+            <th scope="col" class="num">{% trans "Длительность" %}</th>
+            <th scope="col" class="num">{% trans "В заказах" %}</th>
+            <th scope="col">{% trans "Состояние" %}</th>
+            <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for service in page_obj %}
+            <tr{% if not service.is_active %} class="is-inactive"{% endif %}>
+              <td><a class="row-title" href="{% url 'catalog:edit' service.pk %}">{{ service.name }}</a></td>
+              <td class="num">{{ service.price|money }}</td>
+              <td class="num">{{ service.estimated_duration|duration }}</td>
+              <td class="num">{{ service.used_in }}</td>
+              <td>{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
+              <td class="col-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:edit' service.pk %}" aria-label="{% blocktrans with name=service.name %}Изменить услугу {{ name }}{% endblocktrans %}">{% icon "pencil" %}<span class="d-none d-md-inline ms-1">{% trans "Изменить" %}</span></a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  {% elif is_filtered %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "search" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Ничего не нашли." %}</p>
+      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
+    </div></div>
+  {% else %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "tags" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Услуг пока нет." %}</p>
+      <p class="text-secondary">{% trans "Добавьте первую услугу: название, цену и, если нужно, длительность. Они понадобятся для заказов." %}</p>
+      <a class="btn btn-primary" href="{% url 'catalog:create' %}">{% trans "Добавить услугу" %}</a>
+    </div></div>
+  {% endif %}
+{% endblock %}

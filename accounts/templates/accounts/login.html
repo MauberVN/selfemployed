@@ -1,0 +1,16 @@
+{% extends "base_auth.html" %}
+{% load i18n %}
+{% block title %}{% trans "Вход" %}{% endblock %}
+{% block auth_title %}{% trans "Вход" %}{% endblock %}
+{% block auth_lead %}{% trans "Введите пароль, чтобы открыть учёт заказов." %}{% endblock %}
+{% block auth_body %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.password %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% trans "Войти" %}</button>
+    </div>
+  </form>
+{% endblock %}
