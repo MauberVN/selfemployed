@@ -1,0 +1,45 @@
+"""Business rules about deadlines, in one place (Python and SQL versions must agree).
+
+An order is "overdue" when it is still accepted and its planned date has passed.
+If the order has no deadline in practice (planned date == accepted date, e.g. all its services
+have no estimated duration), the deadline is "the same day": dates are compared (in the local
+time zone, Europe/Minsk), not moments. Such an order becomes overdue from the next day.
+
+The same rule decides whether a completed order was finished in time (statistics, step 5).
+"""
+
+from django.db.models import F, Q
+from django.utils import timezone
+
+ACCEPTED = "accepted"
+
+
+def has_no_deadline(accepted_at, planned_at) -> bool:
+    """True when the planned date equals the accepted date (no real deadline)."""
+    return accepted_at is not None and planned_at is not None and planned_at == accepted_at
+
+
+def is_overdue(status, accepted_at, planned_at, now=None) -> bool:
+    if status != ACCEPTED or planned_at is None:
+        return False
+    now = now or timezone.now()
+    if has_no_deadline(accepted_at, planned_at):
+        return timezone.localdate(now) > timezone.localdate(planned_at)
+    return now > planned_at
+
+
+def finished_in_time(accepted_at, planned_at, completed_at) -> bool:
+    """Was a completed order finished within its deadline?"""
+    if has_no_deadline(accepted_at, planned_at):
+        return timezone.localdate(completed_at) <= timezone.localdate(planned_at)
+    return completed_at <= planned_at
+
+
+def overdue_q(now=None) -> Q:
+    """The same rule as is_overdue(), as a filter for Order querysets."""
+    now = now or timezone.now()
+    today = timezone.localdate(now)
+    return Q(status=ACCEPTED) & (
+        (Q(planned_at__gt=F("accepted_at")) & Q(planned_at__lt=now))
+        | (Q(planned_at=F("accepted_at")) & Q(planned_at__date__lt=today))
+    )
