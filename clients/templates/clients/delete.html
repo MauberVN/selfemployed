@@ -12,9 +12,7 @@
       <p>{% trans "У клиента нет заказов. Будет удалена только его карточка." %}</p>
     {% else %}
       <p>{% blocktrans with total=orders_total %}Заказов у клиента: {{ total }}.{% endblocktrans %}
-        {% if accepted %}{% blocktrans %}Принято: {{ accepted }}.{% endblocktrans %}{% endif %}
-        {% if completed %}{% blocktrans %}Завершено: {{ completed }}.{% endblocktrans %}{% endif %}
-        {% if canceled %}{% blocktrans %}Отменено: {{ canceled }}.{% endblocktrans %}{% endif %}
+        {% trans "Принят" %}: {{ accepted }}. {% trans "Завершён" %}: {{ completed }}. {% trans "Отменён" %}: {{ canceled }}.
       </p>
 
       <fieldset class="d-grid gap-2 mb-3"{% if not archive_allowed %} aria-describedby="mode-archive-help"{% endif %}>

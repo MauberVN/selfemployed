@@ -1,0 +1,37 @@
+{% load i18n ui %}
+{# One line of the order: service, quantity, price per unit. Saved lines show the service as text. #}
+<div class="item-row" data-item-row>
+  {{ form.item_id }}
+  <div class="item-service">
+    {% if form.is_existing %}
+      <span class="form-label d-block">{% trans "Услуга" %}</span>
+      <div class="item-service-name">{{ form.service_name }}</div>
+      {{ form.service.as_hidden }}
+    {% else %}
+      <label class="form-label" for="{{ form.service.id_for_label }}">{% trans "Услуга" %}</label>
+      {{ form.service|bs }}
+    {% endif %}
+    {% if form.service.errors %}<div class="field-error" id="{{ form.service.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.service.errors|join:" " }}</div></div>{% endif %}
+  </div>
+  <div class="item-quantity">
+    <label class="form-label" for="{{ form.quantity.id_for_label }}">{% trans "Количество" %}</label>
+    {{ form.quantity|bs }}
+    {% if form.quantity.errors %}<div class="field-error" id="{{ form.quantity.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.quantity.errors|join:" " }}</div></div>{% endif %}
+  </div>
+  <div class="item-price">
+    <label class="form-label" for="{{ form.unit_price.id_for_label }}">{% trans "Цена за единицу" %}</label>
+    {% currency as currency_sign %}
+    <div class="input-group">{{ form.unit_price|bs }}<span class="input-group-text">{{ currency_sign }}</span></div>
+    {% if form.unit_price.errors %}<div class="field-error" id="{{ form.unit_price.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.unit_price.errors|join:" " }}</div></div>{% endif %}
+  </div>
+  <div class="item-remove">
+    {% if form.is_existing %}
+      <div class="form-check">
+        {{ form.DELETE|bs }}
+        <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">{% trans "Удалить позицию" %}</label>
+      </div>
+    {% else %}
+      <button type="button" class="btn btn-outline-primary" data-remove-row hidden>{% icon "x-lg" "me-1" %}{% trans "Убрать" %}</button>
+    {% endif %}
+  </div>
+</div>

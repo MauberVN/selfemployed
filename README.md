@@ -4,11 +4,12 @@ Order management for a self-employed person: clients, services, orders with dead
 an archive without personal data and income statistics.
 A web application built with Django and PostgreSQL; all data is stored locally.
 
-> Course project for the "Databases" discipline. **Status: step 3 of the MVP** —
+> Course project for the "Databases" discipline. **Status: step 4 of the MVP** —
 > database schema (models, constraints, partial indexes, triggers), the order services layer
-> (create / delete / archive, stored procedures), the page layout (local Bootstrap, design system),
-> first launch and password login, automatic logout, clients and services (create, edit, search,
-> delete). Orders and statistics are added in the next steps.
+> (create / edit / status / delete / archive, stored procedures), the page layout (local Bootstrap,
+> design system), first launch and password login, automatic logout, clients, services and
+> orders (list with search and filters, order form with items, status buttons, deletion dialog,
+> archive). Statistics are added in the next step.
 
 ## Requirements
 
@@ -65,7 +66,8 @@ core/           shared UI: template filters (money, phone, duration, status pill
 accounts/       first launch, password login, access control middleware
 clients/        Client model, phone normalization, list / card / form / delete dialog
 catalog/        Service model, list / form / delete (or deactivate)
-orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic)
+orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
+                rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics (step 5)
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
@@ -97,8 +99,8 @@ Stored procedures (migration `orders/migrations/0004_delete_procedures.py`): `sp
 `sp_delete_client` delete an order / a client with all their orders, optionally copying closed orders to
 the archive first (statistics only, no personal data). Only completed and canceled orders can be archived.
 
-Business logic (`orders/services.py`): `create_order`, `delete_order(order, archive)`,
-`delete_client(client, archive_orders)`; the delete functions call the stored procedures and turn
+Business logic (`orders/services.py`): `create_order`, `update_order`, `change_status`,
+`delete_order(order, archive)`, `delete_client(client, archive_orders)`, `delete_archived_order`; the delete functions call the stored procedures and turn
 database errors into Python exceptions.
 
 ## Interface
@@ -113,5 +115,19 @@ The design system is described in `docs/design.md`; `static/css/theme.css` is lo
 | Chart.js (used for statistics in step 5) | 4.6.3 | `static/vendor/chartjs/` | MIT |
 | Fira Sans (woff2, latin and cyrillic, 400/500/600) | 5.3.1 (`@fontsource/fira-sans`) | `static/fonts/` | SIL OFL 1.1 (`static/fonts/OFL.txt`) |
 
-Pages: `/orders/` and `/stats/` are placeholders until steps 4 and 5; `/clients/` and `/services/` are complete.
+Pages: `/orders/` (list, card, form, status buttons, deletion dialog), `/orders/archive/`, `/clients/` and `/services/` are complete; `/stats/` is a placeholder until step 5.
 Texts are wrapped in `gettext` (`{% trans %}`); the interface language is Russian.
+
+## Deadlines
+
+`orders/rules.py` holds the one rule for "overdue" and "finished in time" (Python and SQL versions are
+tested to agree). An accepted order is overdue when its planned date has passed. If the services of an
+order have no duration, the planned date equals the accepted date: there is no real deadline, so the
+dates are compared as calendar days in `Europe/Minsk` and the order becomes overdue from the next day.
+The same rule is used for "finished in time" in the statistics (step 5).
+
+## Order form
+
+`static/js/order-form.js` adds and removes lines, copies the service price into the price field and hides
+the "new client" fields when a client is chosen. Without JavaScript the form still works (one empty line,
+new client fields always visible).

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Заказы" %}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% trans "Заказы" %}</h1>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'orders:archive' %}">{% icon "archive" "me-1" %}{% trans "Архив" %}{% if archive_count %} ({{ archive_count }}){% endif %}</a>
+      {% if total_count %}<a class="btn btn-primary" href="{% url 'orders:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>{% endif %}
+    </div>
+  </div>
+
+  {% if total_count %}
+    <form method="get" class="filter-bar" role="search">
+      <div class="search-field">
+        <label class="form-label" for="q">{% trans "Поиск по клиенту, услуге, описанию или номеру" %}</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="s">{% trans "Статус" %}</label>
+        <select class="form-select" id="s" name="s">
+          <option value="all"{% if status == "all" %} selected{% endif %}>{% trans "Все заказы" %}</option>
+          <option value="accepted"{% if status == "accepted" %} selected{% endif %}>{% trans "Принят" %}</option>
+          <option value="overdue"{% if status == "overdue" %} selected{% endif %}>{% trans "Просрочен" %}</option>
+          <option value="completed"{% if status == "completed" %} selected{% endif %}>{% trans "Завершён" %}</option>
+          <option value="canceled"{% if status == "canceled" %} selected{% endif %}>{% trans "Отменён" %}</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label class="form-label" for="sort">{% trans "Порядок" %}</label>
+        <select class="form-select" id="sort" name="sort">
+          <option value="new"{% if sort == "new" %} selected{% endif %}>{% trans "Новые сверху" %}</option>
+          <option value="deadline"{% if sort == "deadline" %} selected{% endif %}>{% trans "Сначала ближайший срок" %}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
+      {% if is_filtered %}<a class="btn btn-link" href="{% url 'orders:index' %}">{% trans "Сбросить" %}</a>{% endif %}
+    </form>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+    {% trans "Список заказов" as table_label %}
+    <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
+      <table class="table table-sm table-hover align-middle">
+        <caption class="visually-hidden">{% trans "Список заказов" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Заказ" %}</th>
+            <th scope="col">{% trans "Клиент" %}</th>
+            <th scope="col">{% trans "Статус" %}</th>
+            <th scope="col" class="d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
+            <th scope="col" class="d-none d-sm-table-cell">{% trans "Плановая дата" %}</th>
+            <th scope="col" class="num">{% trans "Сумма" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in page_obj %}
+            <tr>
+              <td class="text-nowrap"><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
+              <td><a class="row-title" href="{% url 'clients:detail' order.client_id %}">{{ order.client|display_name }}</a></td>
+              <td>{{ order|status_pill }}</td>
+              <td class="text-nowrap d-none d-md-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="text-nowrap d-none d-sm-table-cell">{{ order|planned_display }}</td>
+              <td class="num">{{ order.total|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  {% elif is_filtered %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "search" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Заказов не нашли." %}</p>
+      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
+    </div></div>
+  {% else %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "journal-text" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Заказов пока нет." %}</p>
+      <p class="text-secondary">{% trans "Создайте первый заказ: выберите клиента и добавьте услуги. Если услуг или клиентов ещё нет, их можно добавить прямо в процессе." %}</p>
+      <a class="btn btn-primary" href="{% url 'orders:create' %}">{% trans "Новый заказ" %}</a>
+    </div></div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% trans "Удалить заказ" %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
+  <h1 class="h3 mb-3">{% blocktrans with n=order.pk %}Удалить заказ №{{ n }}?{% endblocktrans %}</h1>
+
+  <form method="post" class="form-narrow">
+    {% csrf_token %}
+    <p>{{ order.client|display_name }}, {{ order|status_pill }}, {% trans "сумма" %} {{ total|money }}.</p>
+
+    {% if closed %}
+      <fieldset class="d-grid gap-2 mb-3">
+        <legend class="h6">{% trans "Что сделать с заказом" %}</legend>
+
+        <label class="choice-card" for="mode-archive">
+          <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-archive" value="archive"
+                 {% if default_mode == "archive" %}checked{% endif %} aria-describedby="mode-archive-help" required>
+          <span class="fw-medium">{% trans "Удалить и сохранить в статистике" %}</span>
+          <span class="form-text" id="mode-archive-help">{% blocktrans %}Заказ перейдёт в архив без имени клиента, телефона и описания: останутся только даты, названия услуг, количество и цены. Доход по нему сохранится в статистике.{% endblocktrans %}</span>
+        </label>
+
+        <label class="choice-card" for="mode-discard">
+          <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-discard" value="discard"
+                 aria-describedby="mode-discard-help" required>
+          <span class="fw-medium">{% trans "Удалить без сохранения" %}</span>
+          <span class="form-text" id="mode-discard-help">{% blocktrans %}Заказ будет удалён навсегда. Доход по нему исчезнет из статистики.{% endblocktrans %}</span>
+        </label>
+
+        {% if mode_error %}
+          <div class="field-error" id="mode-error" role="alert">{% icon "exclamation-circle" %}<div>{% trans "Выберите, что сделать с заказом." %}</div></div>
+        {% endif %}
+      </fieldset>
+    {% else %}
+      <p>{% blocktrans %}Заказ «Принят»: сохранять в статистике пока нечего, он будет удалён полностью. Если работа выполнена, лучше завершить заказ.{% endblocktrans %}</p>
+    {% endif %}
+
+    <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
+      {% icon "exclamation-triangle-fill" "mt-1" %}
+      <div>{% trans "Это действие нельзя отменить." %}</div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-outline-primary order-2" href="{% url 'orders:detail' order.pk %}">{% trans "Отмена" %}</a>
+      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить заказ" %}</button>
+    </div>
+  </form>
+{% endblock %}

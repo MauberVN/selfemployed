@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static i18n ui %}
+{% block title %}{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% if order %}{% url 'orders:detail' order.pk %}{% else %}{% url 'orders:index' %}{% endif %}">{% icon "arrow-left" "me-1" %}{% if order %}{% trans "К заказу" %}{% else %}{% trans "К списку заказов" %}{% endif %}</a>
+  <h1 class="h3 mb-3">{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}</h1>
+
+  <form method="post" class="form-order" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+
+    <section class="mb-4 form-narrow" aria-labelledby="client-heading">
+      <h2 class="h5 mb-3" id="client-heading">{% trans "Клиент" %}</h2>
+      {% include "includes/field.html" with field=form.client %}
+      {% if not order %}
+        <div id="new-client">
+          {% include "includes/field.html" with field=form.new_phone %}
+          {% if form.existing_client %}
+            <div class="mb-3">
+              <button type="submit" name="use_client" value="{{ form.existing_client.pk }}" class="btn btn-outline-primary">{% blocktrans with name=form.existing_client|display_name %}Использовать клиента «{{ name }}» и сохранить заказ{% endblocktrans %}</button>
+            </div>
+          {% endif %}
+          {% include "includes/field.html" with field=form.new_name %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="mb-4" aria-labelledby="items-heading">
+      <h2 class="h5 mb-3" id="items-heading">{% trans "Позиции заказа" %}</h2>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}
+        <div class="field-error mb-2" role="alert">{% icon "exclamation-circle" %}<div>{{ formset.non_form_errors|join:" " }}</div></div>
+      {% endif %}
+      <div id="item-rows" class="d-grid gap-2" data-prefix="{{ item_prefix }}">
+        {% for item_form in formset %}{% include "orders/_item_row.html" with form=item_form %}{% endfor %}
+      </div>
+      <template id="item-template">{% include "orders/_item_row.html" with form=formset.empty_form %}</template>
+      <button type="button" class="btn btn-outline-primary mt-3" id="add-item" hidden>{% icon "plus-lg" "me-1" %}{% trans "Добавить услугу" %}</button>
+      <p class="form-text mt-2 mb-0">{% trans "Цена копируется из услуги и не изменится, если цену услуги потом поменяют. Её можно исправить вручную." %}</p>
+    </section>
+
+    <section class="mb-3 form-narrow">
+      {% include "includes/field.html" with field=form.description %}
+
+      <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
+        <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
+        <div class="pt-3">
+          {% include "includes/field.html" with field=form.accepted_at %}
+          {% include "includes/field.html" with field=form.planned_at %}
+          {% if form.completed_at %}{% include "includes/field.html" with field=form.completed_at %}{% endif %}
+          {% if form.canceled_at %}{% include "includes/field.html" with field=form.canceled_at %}{% endif %}
+        </div>
+      </details>
+    </section>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% trans "Сохранить заказ" %}</button>
+      <a class="btn btn-outline-primary" href="{% if order %}{% url 'orders:detail' order.pk %}{% else %}{% url 'orders:index' %}{% endif %}">{% trans "Отмена" %}</a>
+    </div>
+  </form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/order-form.js' %}" defer></script>{% endblock %}

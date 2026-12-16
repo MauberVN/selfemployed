@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% block title %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% endblock %}
+{% block content %}
+  <a class="breadcrumb-back" href="{% url 'orders:index' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку заказов" %}</a>
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %} {{ order|status_pill }}</h1>
+    <div class="d-flex flex-wrap gap-2">
+      {% for value, label in transitions %}
+        <form method="post" action="{% url 'orders:status' order.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="{{ value }}">
+          <button type="submit" class="btn {% if value == 'completed' and order.status == 'accepted' %}btn-primary{% else %}btn-outline-primary{% endif %}">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в «Принят»" %}{% endif %}</button>
+        </form>
+      {% endfor %}
+      <a class="btn btn-outline-primary" href="{% url 'orders:edit' order.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить заказ" %}</a>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <dl class="detail-list">
+        <dt>{% trans "Клиент" %}</dt>
+        <dd><a href="{% url 'clients:detail' order.client_id %}">{{ order.client|display_name }}</a>{% if order.client.name %}, {{ order.client.phone|phone }}{% endif %}</dd>
+        <dt>{% trans "Описание" %}</dt>
+        <dd>{% if order.description %}{{ order.description|linebreaksbr }}{% else %}<span class="text-muted-se">{% trans "не указано" %}</span>{% endif %}</dd>
+        <dt>{% trans "Дата приёма" %}</dt>
+        <dd><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
+        <dt>{% trans "Плановая дата" %}</dt>
+        <dd>{{ order|planned_display }}{% if overdue %} <span class="text-muted-se">— {% trans "срок прошёл" %}</span>{% endif %}</dd>
+        {% if order.completed_at %}
+          <dt>{% trans "Дата завершения" %}</dt>
+          <dd><time datetime="{{ order.completed_at|date:"c" }}">{{ order.completed_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
+        {% endif %}
+        {% if order.canceled_at %}
+          <dt>{% trans "Дата отмены" %}</dt>
+          <dd><time datetime="{{ order.canceled_at|date:"c" }}">{{ order.canceled_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
+        {% endif %}
+      </dl>
+    </div>
+  </div>
+
+  <h2 class="h5 mb-2">{% trans "Позиции" %}</h2>
+  {% trans "Позиции заказа" as table_label %}
+  <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
+    <table class="table table-sm align-middle">
+      <caption class="visually-hidden">{% trans "Позиции заказа" %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Услуга" %}</th>
+          <th scope="col" class="num">{% trans "Количество" %}</th>
+          <th scope="col" class="num d-none d-sm-table-cell">{% trans "Цена за единицу" %}</th>
+          <th scope="col" class="num">{% trans "Сумма" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.service.name }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td class="num d-none d-sm-table-cell">{{ item.unit_price|money }}</td>
+            <td class="num">{{ item.line_total|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="3" class="text-end d-none d-sm-table-cell">{% trans "Итого" %}</th>
+          <th scope="row" colspan="2" class="d-sm-none">{% trans "Итого" %}</th>
+          <td class="num fw-semibold">{{ total|money }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <hr class="my-4">
+  <h2 class="h6">{% trans "Другие действия" %}</h2>
+  <div class="mt-2">
+    <a class="btn btn-danger" href="{% url 'orders:delete' order.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить заказ" %}</a>
+  </div>
+{% endblock %}

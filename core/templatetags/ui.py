@@ -3,7 +3,6 @@
 Load with ``{% load ui %}``.
 """
 
-from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
@@ -11,10 +10,20 @@ from django.conf import settings
 from django.forms import CheckboxInput, RadioSelect, Select, SelectMultiple
 from django.templatetags.static import static
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
+from orders.rules import has_no_deadline, is_overdue
 
 register = template.Library()
+
+_STATUS_LABELS = {
+    "accepted": gettext_lazy("Принят"),
+    "completed": gettext_lazy("Завершён"),
+    "canceled": gettext_lazy("Отменён"),
+}
 
 NBSP = "\u00a0"
 
@@ -77,20 +86,38 @@ def duration(value):
     return " ".join(parts) or "—"
 
 
+STATUS_LABELS = {"accepted": _("Принят"), "completed": _("Завершён"), "canceled": _("Отменён")}
+
+
 @register.filter
 def status_pill(order):
     """A coloured pill with the status of an order (the text always carries the meaning).
 
     "Просрочен" is not a status in the database: it is an accepted order whose planned date
-    has already passed.
+    has passed (the rule is in orders.rules). Works for archived orders too.
     """
     status = order.status
     css = f"status-{status}"
-    label = order.get_status_display()
+    label = _STATUS_LABELS[status]
     planned = getattr(order, "planned_at", None)
-    if status == "accepted" and planned is not None and planned < timezone.now():
+    if is_overdue(status, getattr(order, "accepted_at", None), planned):
         css, label = "status-overdue", _("Просрочен")
     return format_html('<span class="status {}">{}</span>', css, label)
+
+
+@register.filter
+def planned_display(order):
+    """The planned date; without a deadline (planned = accepted) only the day, with a note."""
+    local = timezone.localtime(order.planned_at)
+    iso = local.isoformat()
+    if not has_no_deadline(getattr(order, "accepted_at", None), order.planned_at):
+        return format_html('<time datetime="{}">{}</time>', iso, date_format(local, "SHORT_DATETIME_FORMAT"))
+    return format_html(
+        '<time datetime="{}">{}</time> <span class="text-muted-se">({})</span>',
+        iso,
+        date_format(local, "SHORT_DATE_FORMAT"),
+        _("без срока"),
+    )
 
 
 @register.simple_tag

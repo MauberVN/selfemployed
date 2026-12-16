@@ -1,0 +1,210 @@
+"""Forms of the order pages: the order itself and the formset of its items."""
+
+from django import forms
+from django.db.models import Q
+from django.db.models.functions import Lower
+from django.forms import BaseFormSet, formset_factory
+from django.utils.translation import gettext_lazy as _
+
+from catalog.models import Service
+from clients.models import Client
+from clients.phone import InvalidPhoneError, normalize_phone
+from core.templatetags.ui import phone
+
+from .services import ItemChange
+
+DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
+
+
+def _datetime_field(label, help_text=""):
+    return forms.DateTimeField(
+        label=label,
+        required=False,
+        input_formats=[DATETIME_FORMAT, "%Y-%m-%d %H:%M", "%d.%m.%Y %H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format=DATETIME_FORMAT),
+        help_text=help_text,
+    )
+
+
+class ClientChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, client):
+        """«Иван, +375 29 123-45-67» (just the phone when there is no name)."""
+        if client.name:
+            return f"{client.name}, {phone(client.phone)}"
+        return phone(client.phone)
+
+
+class OrderForm(forms.Form):
+    """Client, description and dates of an order.
+
+    On creation the client is picked from the list or a new one is typed in. Dates are optional:
+    empty means "calculate" (accepted = now, planned = accepted + duration of the services).
+    """
+
+    client = ClientChoiceField(
+        queryset=Client.objects.none(),
+        required=False,
+        empty_label=_("Новый клиент (заполните телефон ниже)"),
+        label=_("Клиент"),
+    )
+    new_phone = forms.CharField(
+        label=_("Телефон нового клиента"),
+        required=False,
+        max_length=40,
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "off", "placeholder": "+375 29 123-45-67…"}),
+    )
+    new_name = forms.CharField(
+        label=_("Имя нового клиента"), required=False, max_length=100,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
+    description = forms.CharField(
+        label=_("Описание"),
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=_("Что нужно сделать, пожелания клиента."),
+    )
+    accepted_at = _datetime_field(_("Дата приёма"), _("Пусто: текущий момент."))
+    planned_at = _datetime_field(
+        _("Плановая дата"),
+        _("Пусто: дата приёма плюс длительность услуг × количество. Своя дата сохраняется до следующего изменения позиций."),
+    )
+    completed_at = _datetime_field(_("Дата завершения"))
+    canceled_at = _datetime_field(_("Дата отмены"))
+
+    def __init__(self, *args, order=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.order = order
+        self.existing_client = None
+        self.fields["client"].queryset = Client.objects.order_by(Lower("name"), "phone")
+        if order is not None:
+            # editing: the client is required, a new one is created on the client pages
+            self.fields["client"].required = True
+            self.fields["client"].empty_label = None
+            del self.fields["new_phone"], self.fields["new_name"]
+            if order.status != "completed":
+                del self.fields["completed_at"]
+            if order.status != "canceled":
+                del self.fields["canceled_at"]
+        else:
+            del self.fields["completed_at"], self.fields["canceled_at"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.order is None and not cleaned.get("client"):
+            raw = (cleaned.get("new_phone") or "").strip()
+            if not raw:
+                self.add_error(
+                    "new_phone", _("Выберите клиента в списке или укажите телефон нового клиента.")
+                )
+            else:
+                try:
+                    phone = normalize_phone(raw)
+                except InvalidPhoneError:
+                    self.add_error("new_phone", _("Не похоже на номер. Пример: +375 29 123-45-67."))
+                else:
+                    clash = Client.objects.filter(phone=phone).first()
+                    if clash is not None:
+                        self.existing_client = clash
+                        self.add_error("new_phone", _("Клиент с таким номером уже есть."))
+                    else:
+                        cleaned["new_phone"] = phone
+        return cleaned
+
+    def new_client(self):
+        """An unsaved Client built from the 'new client' fields, or None if a client was chosen."""
+        if self.cleaned_data.get("client"):
+            return None
+        return Client(phone=self.cleaned_data["new_phone"], name=" ".join(self.cleaned_data.get("new_name", "").split()))
+
+
+class ServiceSelect(forms.Select):
+    """A select whose options carry the current price (the page copies it into the price field)."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        instance = getattr(value, "instance", None)
+        if instance is not None:
+            option["attrs"]["data-price"] = str(instance.price)
+        return option
+
+
+class OrderItemForm(forms.Form):
+    item_id = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    service = forms.ModelChoiceField(
+        queryset=Service.objects.none(),
+        label=_("Услуга"),
+        empty_label=_("Выберите услугу"),
+        widget=ServiceSelect,
+    )
+    quantity = forms.IntegerField(
+        label=_("Количество"),
+        min_value=1,
+        max_value=1_000_000,
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
+    )
+    unit_price = forms.DecimalField(
+        label=_("Цена за единицу"),
+        required=False,
+        min_value=0,
+        max_digits=12,
+        decimal_places=2,
+        localize=True,
+        widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
+        help_text=_("Пусто: цена услуги."),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        own = self.initial.get("service")
+        own_pk = getattr(own, "pk", own)
+        condition = Q(is_active=True) | Q(pk=own_pk) if own_pk else Q(is_active=True)
+        self.fields["service"].queryset = Service.objects.filter(condition).order_by(Lower("name"))
+        self.fields["quantity"].widget.attrs.setdefault("min", 1)
+        self.service_name = ""
+        if self.is_existing and own_pk:
+            self.service_name = Service.objects.filter(pk=own_pk).values_list("name", flat=True).first() or ""
+
+    @property
+    def is_existing(self):
+        """A line that is already saved: its service is shown as text and cannot be changed."""
+        return bool(self.initial.get("item_id"))
+
+
+class BaseOrderItemFormSet(BaseFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        services = []
+        for form in self.forms:
+            data = form.cleaned_data
+            if not data or data.get("DELETE") or "service" not in data:
+                continue
+            services.append(data["service"].pk)
+        if not services:
+            raise forms.ValidationError(_("Добавьте в заказ хотя бы одну услугу."))
+        if len(set(services)) != len(services):
+            raise forms.ValidationError(_("Одна услуга указана в заказе несколько раз."))
+
+    def changes(self):
+        """The lines as ItemChange objects for orders.services.update_order."""
+        result = []
+        for form in self.forms:
+            data = form.cleaned_data
+            if not data or "service" not in data:
+                continue
+            result.append(
+                ItemChange(
+                    service=data["service"],
+                    quantity=data["quantity"],
+                    unit_price=data.get("unit_price"),
+                    item_id=data.get("item_id"),
+                    delete=bool(data.get("DELETE")),
+                )
+            )
+        return result
+
+
+OrderItemFormSet = formset_factory(
+    OrderItemForm, formset=BaseOrderItemFormSet, extra=1, can_delete=True, can_delete_extra=False
+)

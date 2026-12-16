@@ -5,7 +5,10 @@
   <a class="breadcrumb-back" href="{% url 'clients:list' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку клиентов" %}</a>
   <div class="page-header">
     <h1 class="h3 mb-0">{{ client|display_name }}</h1>
-    <a class="btn btn-primary" href="{% url 'clients:edit' client.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'clients:edit' client.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
+      <a class="btn btn-primary" href="{% url 'orders:create' %}?client={{ client.pk }}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>
+    </div>
   </div>
 
   <div class="card mb-4">
@@ -26,7 +29,7 @@
           <tr>
             <th scope="col">{% trans "Заказ" %}</th>
             <th scope="col">{% trans "Статус" %}</th>
-            <th scope="col" class="d-none d-sm-table-cell">{% trans "Принят" %}</th>
+            <th scope="col" class="d-none d-sm-table-cell">{% trans "Дата приёма" %}</th>
             <th scope="col">{% trans "Плановая дата" %}</th>
             <th scope="col" class="num">{% trans "Сумма" %}</th>
           </tr>
@@ -34,7 +37,7 @@
         <tbody>
           {% for order in orders %}
             <tr>
-              <td>№{{ order.pk }}</td>
+              <td><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
               <td>{{ order|status_pill }}</td>
               <td class="text-nowrap d-none d-sm-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
               <td class="text-nowrap"><time datetime="{{ order.planned_at|date:"c" }}">{{ order.planned_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
