@@ -1,0 +1,32 @@
+{% load i18n ui %}
+{# One ranked list of services: the value is written as text, the bar only repeats it. #}
+{# Parameters: rows (list of (row, bar percent)), caption, value_header, kind ("money" or "count"). #}
+{% if rows %}
+  <div class="table-surface" tabindex="0" role="region" aria-label="{{ caption }}">
+    <table class="table table-sm table-hover align-middle rank-table">
+      <caption class="visually-hidden">{{ caption }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Услуга" %}</th>
+          <th scope="col" class="num">{{ value_header }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row, width in rows %}
+          <tr>
+            <th scope="row">
+              {{ row.name }}
+              <span class="rank-bar" aria-hidden="true"><span style="width: {{ width }}%"></span></span>
+            </th>
+            <td class="num">{% if kind == "money" %}{{ row.revenue|money }}{% else %}{{ row.orders_count }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if services_total > top_limit %}
+    <p class="text-secondary small mt-2 mb-0">{% blocktrans with limit=top_limit total=services_total %}Показаны первые {{ limit }} из {{ total }} услуг.{% endblocktrans %}</p>
+  {% endif %}
+{% else %}
+  <p class="text-secondary mb-0">{% trans "За этот период нет завершённых заказов." %}</p>
+{% endif %}

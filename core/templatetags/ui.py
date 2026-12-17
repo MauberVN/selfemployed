@@ -86,6 +86,31 @@ def duration(value):
     return " ".join(parts) or "—"
 
 
+@register.filter
+def percent(value):
+    """0.875 -> "87,5 %" (non-breaking space, decimal comma, no trailing ",0"); None -> "—"."""
+    if value is None or value == "":
+        return "—"
+    try:
+        share = (Decimal(value) * 100).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    except (InvalidOperation, TypeError, ValueError):
+        return "—"
+    text = f"{share:.1f}".replace(".", ",")
+    if text.endswith(",0"):
+        text = text[:-2]
+    return f"{text}{NBSP}%"
+
+
+@register.filter
+def duration_avg(value):
+    """An average duration for statistics: like `duration`, but a very short one is worded."""
+    if value is None:
+        return "—"
+    if value.total_seconds() < 60:
+        return _("меньше минуты")
+    return duration(value)
+
+
 STATUS_LABELS = {"accepted": _("Принят"), "completed": _("Завершён"), "canceled": _("Отменён")}
 
 

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static i18n ui %}
+{% block title %}{% trans "Статистика" %}{% endblock %}
+{% block body_attrs %} class="page-wide"{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% trans "Статистика" %}</h1>
+  </div>
+
+  {% if not has_data %}
+    <div class="card"><div class="card-body empty-state">
+      {% icon "bar-chart-line" "empty-icon" %}
+      <p class="mb-1 fw-medium">{% trans "Статистики пока нет." %}</p>
+      <p class="text-secondary">{% trans "Она появится, когда в приложении будут заказы. Завершите заказ на его странице, и доход попадёт сюда." %}</p>
+      <a class="btn btn-primary" href="{% url 'orders:index' %}">{% trans "Перейти к заказам" %}</a>
+    </div></div>
+  {% else %}
+
+    {# ------------------------------------------------------------ period #}
+    <form method="get" class="period-form" aria-labelledby="period-title">
+      <h2 class="h6 mb-2" id="period-title">{% trans "Период" %}</h2>
+      <ul class="chip-list">
+        {% for p in presets %}
+          <li><a class="chip{% if p.selected %} is-selected{% endif %}" href="?from={{ p.from }}&amp;to={{ p.to }}"{% if p.selected %} aria-current="true"{% endif %}>{% if p.selected %}{% icon "check-lg" %}{% endif %}{{ p.label }}</a></li>
+        {% endfor %}
+      </ul>
+      <div class="period-fields">
+        <div class="period-field">
+          <label class="form-label" for="from">{% trans "С" %}</label>
+          <input class="form-control{% if choice.start_error or choice.order_error %} is-invalid{% endif %}" type="date" id="from" name="from" value="{{ choice.start_value }}"{% if choice.start_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+        </div>
+        <div class="period-field">
+          <label class="form-label" for="to">{% trans "По" %}</label>
+          <input class="form-control{% if choice.end_error or choice.order_error %} is-invalid{% endif %}" type="date" id="to" name="to" value="{{ choice.end_value }}"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button>
+      </div>
+      {% if choice.has_errors %}
+        <div class="field-error" id="period-error" role="alert">
+          {% icon "exclamation-circle" %}
+          <div>
+            {% if choice.start_error %}<span class="d-block">{{ choice.start_error }}</span>{% endif %}
+            {% if choice.end_error %}<span class="d-block">{{ choice.end_error }}</span>{% endif %}
+            {% if choice.order_error %}<span class="d-block">{{ choice.order_error }}</span>{% endif %}
+            <span class="d-block">{% trans "Пока показан текущий месяц." %}</span>
+          </div>
+        </div>
+      {% endif %}
+    </form>
+    <p class="text-secondary mb-3">
+      {% trans "Данные за период" %}
+      <time datetime="{{ period.start|date:'Y-m-d' }}">{{ period.start|date:"SHORT_DATE_FORMAT" }}</time> –
+      <time datetime="{{ period.end|date:'Y-m-d' }}">{{ period.end|date:"SHORT_DATE_FORMAT" }}</time>.
+      {% trans "Входят заказы из архива; заказы, удалённые без сохранения, не учитываются." %}
+    </p>
+
+    {# ------------------------------------------------------------ summary #}
+    <section class="mb-3" aria-labelledby="summary-title">
+      <h2 class="visually-hidden" id="summary-title">{% trans "Итоги периода" %}</h2>
+      <dl class="stat-grid">
+        <div class="stat stat-lead">
+          <dt>{% trans "Доход за период" %}</dt>
+          <dd class="stat-value">{{ summary.income|money }}</dd>
+          <dd class="stat-note">{% trans "За всё время:" %} <span class="tnum">{{ total_income|money }}</span></dd>
+        </div>
+        <div class="stat">
+          <dt>{% trans "Средний чек" %}</dt>
+          <dd class="stat-value">{{ summary.avg_check|money }}</dd>
+          <dd class="stat-note">{% if summary.completed_count %}{% trans "Завершённых заказов:" %} {{ summary.completed_count }}{% else %}{% trans "Нет завершённых заказов." %}{% endif %}</dd>
+        </div>
+        <div class="stat">
+          <dt>{% trans "Среднее время выполнения" %}</dt>
+          <dd class="stat-value">{{ summary.avg_duration|duration_avg }}</dd>
+          <dd class="stat-note">{% trans "От приёма до завершения" %}</dd>
+        </div>
+        <div class="stat">
+          <dt>{% trans "Доля заказов в срок" %}</dt>
+          <dd class="stat-value">{{ summary.in_time_share|percent }}</dd>
+          <dd class="stat-note">{% if summary.completed_count %}{% blocktrans with done=summary.in_time_count total=summary.completed_count %}{{ done }} из {{ total }} завершённых{% endblocktrans %}{% else %}{% trans "Нет завершённых заказов." %}{% endif %}</dd>
+        </div>
+        <div class="stat">
+          <dt>{% trans "Доля отменённых" %}</dt>
+          <dd class="stat-value">{{ summary.canceled_share|percent }}</dd>
+          <dd class="stat-note">{% if summary.closed_count %}{% blocktrans with canceled=summary.canceled_count total=summary.closed_count %}{{ canceled }} из {{ total }} закрытых{% endblocktrans %}{% else %}{% trans "Нет закрытых заказов." %}{% endif %}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="row g-3 mb-3">
+      {# ---------------------------------------------------------- chart #}
+      <div class="col-12{% if has_chart_data %} col-lg-7{% endif %}">
+        <section class="card h-100" aria-labelledby="chart-title">
+          <div class="card-body">
+            <h2 class="h6" id="chart-title">{% trans "Доход по месяцам" %}</h2>
+            {% if has_chart_data %}
+              <p class="text-secondary small">{% trans "Месяцы выбранного периода: заполненные точки на графике и полужирный шрифт в таблице." %}</p>
+              {% blocktrans asvar chart_label with months=chart_summary.months best=chart_summary.best_label income=chart_summary.best_income|money %}Доход по месяцам, всего месяцев: {{ months }}. Больше всего заработано в месяце «{{ best }}»: {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
+              <div class="chart-box">
+                <canvas id="income-chart" role="img" aria-label="{{ chart_label }}" data-currency="{% currency %}" data-orders-label="{% trans 'Завершено заказов' %}">{{ chart_label }}</canvas>
+              </div>
+              {{ chart_data|json_script:"stats-monthly" }}
+            {% else %}
+              <p class="text-secondary mb-0">{% trans "В этих месяцах нет завершённых заказов. Выберите другой период." %}</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      {% if has_chart_data %}
+      {# ---------------------------------------------------------- monthly table #}
+      <div class="col-12 col-lg-5">
+        <section class="card h-100" aria-labelledby="months-title">
+          <div class="card-body">
+            <h2 class="h6" id="months-title">{% trans "Данные по месяцам" %}</h2>
+            {% trans "Доход по месяцам" as months_label %}
+            <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ months_label }}">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <caption class="visually-hidden">{{ months_label }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{% trans "Месяц" %}</th>
+                    <th scope="col" class="num">{% trans "Завершено" %}</th>
+                    <th scope="col" class="num">{% trans "Доход" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in month_rows reversed %}
+                    <tr{% if row.in_period %} class="is-in-period"{% endif %}>
+                      <th scope="row">{{ row.label }}{% if row.in_period %} <span class="visually-hidden">({% trans "в периоде" %})</span>{% endif %}</th>
+                      <td class="num">{{ row.count }}</td>
+                      <td class="num">{{ row.income|money }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="row g-3">
+      {# ---------------------------------------------------------- counts #}
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100" aria-labelledby="counts-title">
+          <div class="card-body">
+            <h2 class="h6" id="counts-title">{% trans "Заказов за период" %}</h2>
+            <table class="table table-sm align-middle mb-0">
+              <caption class="visually-hidden">{% trans "Заказов за период" %}</caption>
+              <thead class="visually-hidden">
+                <tr><th scope="col">{% trans "Показатель" %}</th><th scope="col">{% trans "Заказов" %}</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{% trans "Принято" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате приёма" %}</span></th>
+                  <td class="num fs-5 fw-semibold">{{ summary.accepted_count }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{% trans "Завершено" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате завершения" %}</span></th>
+                  <td class="num fs-5 fw-semibold">{{ summary.completed_count }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{% trans "Отменено" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате отмены" %}</span></th>
+                  <td class="num fs-5 fw-semibold">{{ summary.canceled_count }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {# ---------------------------------------------------------- top by revenue #}
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100" aria-labelledby="top-revenue-title">
+          <div class="card-body">
+            <h2 class="h6" id="top-revenue-title">{% trans "Услуги по выручке" %}</h2>
+            {% trans "Услуги по выручке" as revenue_caption %}{% trans "Выручка" as revenue_header %}
+            {% include "stats/_ranking.html" with rows=revenue_rows caption=revenue_caption value_header=revenue_header kind="money" %}
+          </div>
+        </section>
+      </div>
+
+      {# ---------------------------------------------------------- top by frequency #}
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100" aria-labelledby="top-orders-title">
+          <div class="card-body">
+            <h2 class="h6" id="top-orders-title">{% trans "Услуги по частоте" %}</h2>
+            {% trans "Услуги по числу заказов" as orders_caption %}{% trans "Заказов" as orders_header %}
+            {% include "stats/_ranking.html" with rows=orders_rows caption=orders_caption value_header=orders_header kind="count" %}
+          </div>
+        </section>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if has_data and has_chart_data %}
+    <script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script>
+    <script src="{% static 'js/stats-chart.js' %}" defer></script>
+  {% endif %}
+{% endblock %}

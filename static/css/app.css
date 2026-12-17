@@ -153,3 +153,69 @@ h1, h2, h3 { text-wrap: balance; }
 }
 details > summary { cursor: pointer; }
 .cell-wrap { min-width: 12rem; overflow-wrap: anywhere; }
+
+/* ---------- Статистика ---------- */
+/* the page is wide and dense: the navigation follows the same width, so its edges stay aligned */
+.page-wide .container-app { max-width: 1400px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* period chips: the list wraps, nothing is clipped */
+.period-form { margin-bottom: 0.75rem; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--se-text);
+  text-decoration: none;
+  background: var(--se-surface);
+  border: 1px solid var(--se-field-border);
+  border-radius: 999px;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.chip:hover { color: var(--se-primary); border-color: var(--se-primary); }
+.chip.is-selected { color: var(--se-surface); background: var(--se-primary); border-color: var(--se-primary); }
+@media (forced-colors: active) { .chip.is-selected { border-width: 3px; } }
+.period-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-top: 0.75rem; }
+.period-field { flex: 0 1 11rem; min-width: 9rem; }
+
+/* summary strip: one surface divided by hairlines, the income is the lead */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--se-border);
+  border: 1px solid var(--se-border);
+  border-radius: 0.5rem;
+}
+.stat { padding: 0.875rem 1rem; background: var(--se-surface); }
+.stat dt { font-size: 0.9375rem; font-weight: 500; color: var(--se-text-muted); }
+.stat-value { margin: 0.25rem 0 0; font-size: 1.5rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-lead .stat-value { font-size: 2rem; }
+.stat-note { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--se-text-muted); }
+@media (min-width: 576px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-lead { grid-column: 1 / -1; }
+}
+@media (min-width: 992px) {
+  .stat-grid { grid-template-columns: 1.5fr repeat(4, 1fr); }
+  .stat-lead { grid-column: auto; }
+}
+
+/* chart and tables */
+.chart-box { position: relative; height: 20rem; }
+.scroll-y { max-height: 20.5rem; overflow: auto; }
+.scroll-y thead th { position: sticky; top: 0; z-index: 1; background: var(--se-surface); }
+.table tr.is-in-period > * { font-weight: 600; }
+.rank-table th[scope="row"] { font-weight: 400; overflow-wrap: anywhere; }
+.rank-bar { display: block; height: 0.375rem; margin-top: 0.25rem; overflow: hidden; background: var(--se-border); border-radius: 999px; }
+.rank-bar > span { display: block; height: 100%; background: var(--se-secondary); }
+@media (forced-colors: active) {
+  .rank-bar { border: 1px solid CanvasText; }
+  .rank-bar > span { background: Highlight; }
+}

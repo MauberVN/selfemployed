@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% block body_attrs %}{% endblock %}>
   {% block skip_link %}<a class="visually-hidden-focusable skip-link" href="#content">{% trans "Перейти к содержимому" %}</a>{% endblock %}
 
   {% block navbar %}

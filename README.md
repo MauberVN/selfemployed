@@ -4,12 +4,11 @@ Order management for a self-employed person: clients, services, orders with dead
 an archive without personal data and income statistics.
 A web application built with Django and PostgreSQL; all data is stored locally.
 
-> Course project for the "Databases" discipline. **Status: step 4 of the MVP** —
-> database schema (models, constraints, partial indexes, triggers), the order services layer
-> (create / edit / status / delete / archive, stored procedures), the page layout (local Bootstrap,
-> design system), first launch and password login, automatic logout, clients, services and
-> orders (list with search and filters, order form with items, status buttons, deletion dialog,
-> archive). Statistics are added in the next step.
+> Course project for the "Databases" discipline. **Status: step 5 of the MVP** — database schema
+> (models, constraints, partial indexes, triggers), the order services layer, the page layout (local
+> Bootstrap, design system), password login, clients, services, orders with an archive, and the
+> **statistics page** (SQL views and functions, income chart, top services, period filter), plus the
+> `seed_demo` and `explain_stats` commands.
 
 ## Requirements
 
@@ -68,7 +67,7 @@ clients/        Client model, phone normalization, list / card / form / delete d
 catalog/        Service model, list / form / delete (or deactivate)
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
-stats/          statistics (step 5)
+stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
 docs/           design.md - the interface design system
@@ -112,10 +111,10 @@ The design system is described in `docs/design.md`; `static/css/theme.css` is lo
 |---|---|---|---|
 | Bootstrap | 5.3.9 | `static/vendor/bootstrap/` | MIT |
 | Bootstrap Icons (SVG sprite) | 1.13.2 | `static/vendor/bootstrap-icons/` | MIT |
-| Chart.js (used for statistics in step 5) | 4.6.3 | `static/vendor/chartjs/` | MIT |
+| Chart.js (income chart on the statistics page) | 4.6.3 | `static/vendor/chartjs/` | MIT |
 | Fira Sans (woff2, latin and cyrillic, 400/500/600) | 5.3.1 (`@fontsource/fira-sans`) | `static/fonts/` | SIL OFL 1.1 (`static/fonts/OFL.txt`) |
 
-Pages: `/orders/` (list, card, form, status buttons, deletion dialog), `/orders/archive/`, `/clients/` and `/services/` are complete; `/stats/` is a placeholder until step 5.
+Pages: `/orders/` (list, card, form, status buttons, deletion dialog), `/orders/archive/`, `/clients/` and `/services/` are complete; `/stats/` is the statistics page.
 Texts are wrapped in `gettext` (`{% trans %}`); the interface language is Russian.
 
 ## Deadlines
@@ -124,10 +123,39 @@ Texts are wrapped in `gettext` (`{% trans %}`); the interface language is Russia
 tested to agree). An accepted order is overdue when its planned date has passed. If the services of an
 order have no duration, the planned date equals the accepted date: there is no real deadline, so the
 dates are compared as calendar days in `Europe/Minsk` and the order becomes overdue from the next day.
-The same rule is used for "finished in time" in the statistics (step 5).
+The same rule is used for "finished in time" in the statistics (the SQL view repeats it; a test checks that both agree).
 
 ## Order form
 
 `static/js/order-form.js` adds and removes lines, copies the service price into the price field and hides
 the "new client" fields when a client is chosen. Without JavaScript the form still works (one empty line,
 new client fields always visible).
+
+## Statistics
+
+`/stats/` shows, for a chosen period (default: this month; chips for ready-made periods or two dates):
+income for the period and for all time, average check, average completion time, share of orders
+finished in time, share of canceled orders, orders accepted / completed / canceled, income by month
+(chart + table) and the top services by revenue and by number of orders. Completed and canceled
+orders come from the working tables **and** the archive; orders deleted without saving are not counted.
+
+The figures are calculated by PostgreSQL (migration `stats/migrations/0001_statistics_views.py`):
+
+| Object | Purpose |
+|---|---|
+| views `v_completed_orders`, `v_completed_items`, `v_canceled_orders`, `v_order_intake` | working tables + archive glued with `UNION ALL` |
+| functions `stats_summary`, `stats_monthly`, `stats_top_services` (`LANGUAGE sql`) | totals of a period, income by month, services of a period |
+
+Periods are half-open `[from, to)` in the local time zone; months are cut in `Europe/Minsk`.
+`stats/queries.py` passes parameters to these functions (no string-built SQL).
+
+### Demo data and query plans
+
+```powershell
+python manage.py seed_demo                                  # ~300 orders over 14 months (refuses a non-empty database)
+python manage.py seed_demo --orders 10000 --months 36 --force   # a big set for the plans
+python manage.py explain_stats --from 2026-03-01 --to 2026-03-31
+```
+
+`explain_stats` prints `EXPLAIN (ANALYZE, BUFFERS)` of the three functions with the indexes and then
+without them (the indexes are dropped inside a transaction that is rolled back).
