@@ -15,3 +15,6 @@ venv/
 *.log
 db.sqlite3
 staticfiles/
+
+# Backups contain clients' names and phone numbers: never commit them
+selfemployed-backup-*.zip

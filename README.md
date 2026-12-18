@@ -4,11 +4,12 @@ Order management for a self-employed person: clients, services, orders with dead
 an archive without personal data and income statistics.
 A web application built with Django and PostgreSQL; all data is stored locally.
 
-> Course project for the "Databases" discipline. **Status: step 5 of the MVP** — database schema
-> (models, constraints, partial indexes, triggers), the order services layer, the page layout (local
-> Bootstrap, design system), password login, clients, services, orders with an archive, and the
-> **statistics page** (SQL views and functions, income chart, top services, period filter), plus the
-> `seed_demo` and `explain_stats` commands.
+> Course project for the "Databases" discipline. **Status: MVP (steps 1-5) plus stages 1-2** — database
+> schema (models, constraints, partial indexes, triggers), the order services layer, the page layout
+> (local Bootstrap, design system), password login, clients, services, orders with an archive, the
+> **statistics page** (SQL views and functions, income chart, top services, period filter), the
+> `seed_demo` and `explain_stats` commands, the **MIT license** and **backup / restore** of all data
+> (an optionally encrypted ZIP file).
 
 ## Requirements
 
@@ -68,6 +69,7 @@ catalog/        Service model, list / form / delete (or deactivate)
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
+backup/         export / import of all data: codec.py (format, export, import), forms, page /backup/
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
 docs/           design.md - the interface design system
@@ -159,3 +161,47 @@ python manage.py explain_stats --from 2026-03-01 --to 2026-03-31
 
 `explain_stats` prints `EXPLAIN (ANALYZE, BUFFERS)` of the three functions with the indexes and then
 without them (the indexes are dropped inside a transaction that is rolled back).
+
+## Backup (export and import)
+
+Page `/backup/` (navigation item "Резервная копия").
+
+**Export.** The button downloads `selfemployed-backup-YYYY-MM-DD-HHMM.zip` (local time). Inside there are
+two JSON files: `manifest.json` (application id, format version, creation time, the latest migration of
+each data app, row counts) and `data.json` (`{table: [row, ...]}` for `services`, `clients`, `orders`,
+`order_items`, `archived_orders`, `archived_order_items`, parents first). An optional password (at least
+8 characters, typed twice) encrypts the archive with AES-256 (WinZip AES, `pyzipper`); a forgotten
+password cannot be recovered. The export is a POST request, so the password never appears in a URL. All six tables are read
+in one `REPEATABLE READ` transaction, i.e. as one consistent picture. The owner's password hash and the
+sessions are **not** exported.
+
+**Import** replaces all data (there is no merge): choose the file, enter the password if the archive is
+encrypted, tick the confirmation. Everything is checked **before** the database is touched: ZIP structure
+(exactly the two expected files, no unpacking to disk), size limits (50 MB file, 200 MB unpacked), application
+id, format version and migrations (an archive from a newer version is refused), table structure and every
+value (dates need a time zone, numbers must be numbers, ...). Then, in ONE transaction, the six tables are
+emptied (`TRUNCATE ... RESTART IDENTITY`), filled in order, the identity sequences are moved past the largest
+`id` and the foreign keys are checked. The database constraints stay in force: if the archive breaks one
+(e.g. a duplicate phone), the whole import is rolled back, the current data stay as they were, and the message
+names the constraint.
+
+**Triggers and import.** The trigger on `order_items` recalculates `planned_at` of an order on every inserted
+item, which would overwrite a planned date typed by hand. The import therefore inserts everything and then
+writes the exported `planned_at` back with one more `UPDATE`; the `UPDATE` trigger keeps it (status and
+`accepted_at` are unchanged). This needs no DDL and no extra privileges, unlike
+`ALTER TABLE ... DISABLE TRIGGER`. A test checks that a manually set planned date survives a restore.
+
+**Why not `dumpdata`.** Django's JSON encoder cuts times to milliseconds, so a restored date could differ
+from the original. `backup/codec.py` writes every field itself (UTC ISO dates with microseconds, decimals
+as strings, durations as integer microseconds) and takes the field list from the models, so new fields
+added later are exported automatically. Unknown fields in an archive are ignored; missing fields get their
+defaults, so an archive from an older version can still be restored.
+
+Backups contain clients' names and phone numbers; `.gitignore` excludes `selfemployed-backup-*.zip`.
+Tests: `backup/tests.py` (format, round trip, encryption, rejected archives, database rules, compatibility,
+no surrounding transaction) and `backup/test_views.py` (pages, access, CSRF, download, import).
+
+## License
+
+MIT, see `LICENSE` (replace the placeholder name in it with the author's name before publishing).
+Licenses of the bundled and installed third-party components: `THIRD_PARTY_LICENSES.md`.
