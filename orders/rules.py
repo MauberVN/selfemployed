@@ -8,10 +8,20 @@ time zone, Europe/Minsk), not moments. Such an order becomes overdue from the ne
 The same rule decides whether a completed order was finished in time (statistics, step 5).
 """
 
+from datetime import timedelta
+
 from django.db.models import F, Q
 from django.utils import timezone
 
 ACCEPTED = "accepted"
+
+# States of the deadline of an accepted order (used by the calendar, step 4).
+OVERDUE = "overdue"
+SOON = "soon"
+ON_TIME = "ontime"
+
+# "Soon" = the deadline is within this time from now.
+SOON_WINDOW = timedelta(hours=24)
 
 
 def has_no_deadline(accepted_at, planned_at) -> bool:
@@ -26,6 +36,23 @@ def is_overdue(status, accepted_at, planned_at, now=None) -> bool:
     if has_no_deadline(accepted_at, planned_at):
         return timezone.localdate(now) > timezone.localdate(planned_at)
     return now > planned_at
+
+
+def deadline_state(status, accepted_at, planned_at, now=None):
+    """State of the deadline of an order: OVERDUE, SOON or ON_TIME; None if it is not accepted.
+
+    Overdue is decided by is_overdue(). Otherwise the deadline is "soon" when it is at most
+    SOON_WINDOW away; an order without a deadline (planned == accepted) is "soon" on its
+    day, because the day itself is the deadline.
+    """
+    if status != ACCEPTED or planned_at is None:
+        return None
+    now = now or timezone.now()
+    if is_overdue(status, accepted_at, planned_at, now):
+        return OVERDUE
+    if has_no_deadline(accepted_at, planned_at):
+        return SOON if timezone.localdate(planned_at) <= timezone.localdate(now) else ON_TIME
+    return SOON if planned_at - now <= SOON_WINDOW else ON_TIME
 
 
 def finished_in_time(accepted_at, planned_at, completed_at) -> bool:

@@ -148,10 +148,18 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   font-weight: 500;
   line-height: 1.4;
 }
-.status-accepted  { background: #DBEAFE; color: #1E3A8A; }
+/* Пары «фон / текст» заданы токенами: те же значения использует календарь (app.css). */
+:root {
+  --se-accepted-bg: #DBEAFE;  --se-accepted-fg: #1E3A8A;
+  --se-overdue-bg:  #FEF3C7;  --se-overdue-fg:  #92400E;
+  --se-soon-bg:     #1E40AF;  --se-soon-fg:     #FFFFFF;
+}
+.status-accepted  { background: var(--se-accepted-bg); color: var(--se-accepted-fg); }
 .status-completed { background: #DCFCE7; color: #166534; }
 .status-canceled  { background: #E2E8F0; color: #334155; }
-.status-overdue   { background: #FEF3C7; color: #92400E; }
+.status-overdue   { background: var(--se-overdue-bg); color: var(--se-overdue-fg); }
+/* Срок близко (ближайшие 24 часа): только в календаре и его легенде. */
+.status-soon      { background: var(--se-soon-bg); color: var(--se-soon-fg); }
 
 /* ---------- Курсор только у кликабельного ---------- */
 a, button, [role="button"], summary, label[for] { cursor: pointer; }

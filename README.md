@@ -133,6 +133,17 @@ The same rule is used for "finished in time" in the statistics (the SQL view rep
 the "new client" fields when a client is chosen. Without JavaScript the form still works (one empty line,
 new client fields always visible).
 
+## Deadline calendar
+
+`/orders/calendar/` shows the deadlines (`planned_at`) of accepted orders in three views: month, week and
+list (a narrow screen opens the list). FullCalendar is stored locally in `static/vendor/fullcalendar/`; the
+page works without the internet. Events come from the JSON endpoint `/orders/calendar/events/?start=&end=`
+(it reads the partial index `orders_active_planned_idx`). Each event has a state, always shown by an icon
+and a word as well as by colour: **overdue** (amber, triangle), **soon** (solid blue, clock: the deadline is
+within 24 hours, `orders.rules.SOON_WINDOW`) and **on time** (pale blue). An order without a deadline is an
+all-day event on its day. Times are wall-clock times of `TIME_ZONE`, whatever the browser's time zone is.
+Click an event to open the order.
+
 ## Statistics
 
 `/stats/` shows, for a chosen period (default: this month; chips for ready-made periods or two dates):

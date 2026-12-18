@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static i18n ui %}
+{% block title %}{% trans "Календарь сроков" %}{% endblock %}
+{% block body_attrs %} class="page-wide"{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1 class="h3 mb-0">{% trans "Календарь сроков" %}</h1>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'orders:index' %}">{% icon "list-ul" "me-1" %}{% trans "Список заказов" %}</a>
+      <a class="btn btn-primary" href="{% url 'orders:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>
+    </div>
+  </div>
+
+  {% if overdue_count %}
+    <p class="cal-alert">
+      <span>{% icon "exclamation-triangle-fill" "me-1" %}{% blocktrans %}Просрочено заказов: {{ overdue_count }}. Среди них могут быть заказы вне выбранного периода.{% endblocktrans %}</span>
+      <a href="{% url 'orders:index' %}?s=overdue&amp;sort=deadline">{% trans "Показать просроченные" %}</a>
+    </p>
+  {% endif %}
+
+  <ul class="cal-legend" aria-label="{% trans 'Обозначения' %}">
+    <li><span class="status status-overdue">{% icon "exclamation-triangle-fill" %}{% trans "Просрочен" %}</span>{% trans "срок прошёл" %}</li>
+    <li><span class="status status-soon">{% icon "clock-fill" %}{% trans "Скоро" %}</span>{% trans "срок в ближайшие сутки" %}</li>
+    <li><span class="status status-accepted">{% trans "В срок" %}</span>{% trans "времени больше" %}</li>
+  </ul>
+
+  <p id="calendar-summary" class="cal-summary" role="status" aria-atomic="true"></p>
+
+  <div id="calendar-error" class="alert alert-danger cal-error" role="alert" hidden>
+    {% icon "exclamation-triangle-fill" "me-1" %}{% trans "Не удалось загрузить сроки заказов. Проверьте, что приложение запущено, и повторите." %}
+    <button type="button" id="calendar-retry" class="btn btn-outline-primary btn-sm ms-2">{% trans "Повторить" %}</button>
+  </div>
+
+  <div class="card">
+    <div class="card-body cal-surface">
+      <div id="calendar" role="region" aria-label="{% trans 'Календарь сроков заказов' %}">
+        <p id="calendar-fallback" class="mb-0">
+          {% trans "Календарь не загрузился. Сроки заказов можно посмотреть в списке:" %}
+          <a href="{% url 'orders:index' %}?s=accepted&amp;sort=deadline">{% trans "принятые заказы по ближайшему сроку" %}</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {{ config|json_script:"calendar-config" }}
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'vendor/fullcalendar/index.global.min.js' %}"></script>
+  <script src="{% static 'vendor/fullcalendar/locales/ru.global.min.js' %}"></script>
+  <script src="{% static 'js/orders-calendar.js' %}" defer></script>
+{% endblock %}

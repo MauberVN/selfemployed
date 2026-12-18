@@ -5,6 +5,7 @@
   <div class="page-header">
     <h1 class="h3 mb-0">{% trans "Заказы" %}</h1>
     <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'orders:calendar' %}">{% icon "calendar3" "me-1" %}{% trans "Календарь" %}</a>
       <a class="btn btn-outline-primary" href="{% url 'orders:archive' %}">{% icon "archive" "me-1" %}{% trans "Архив" %}{% if archive_count %} ({{ archive_count }}){% endif %}</a>
       {% if total_count %}<a class="btn btn-primary" href="{% url 'orders:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>{% endif %}
     </div>

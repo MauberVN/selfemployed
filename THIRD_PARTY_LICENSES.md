@@ -9,6 +9,7 @@ own licenses; none of them is modified.
 |---|---|---|---|
 | Bootstrap (CSS and JS bundle) | 5.3.9 | MIT | in the header comment of each file |
 | Chart.js | 4.6.3 | MIT | in the header comment of the file |
+| FullCalendar (standard bundle and the Russian locale) | 6.1.15 | MIT | `static/vendor/fullcalendar/LICENSE.md` |
 | Bootstrap Icons (SVG sprite) | 1.13.2 | MIT | copyright of The Bootstrap Authors; full text: <https://github.com/twbs/icons/blob/main/LICENSE> |
 | Fira Sans (woff2 files from `@fontsource/fira-sans`) | 5.3.1 | SIL Open Font License 1.1 | `static/fonts/OFL.txt` |
 

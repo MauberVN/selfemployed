@@ -1,15 +1,21 @@
 import re
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Case, DecimalField, F, IntegerField, Q, Sum, Value, When
 from django.db.models.functions import Coalesce
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import rules
+from .deadlines import WindowError, deadline_event, parse_window
 from .forms import OrderForm, OrderItemFormSet
 from .models import ArchivedOrder, ArchivedOrderItem, Order
 from .services import (
@@ -43,6 +49,69 @@ def _query_string(request):
     params.pop("page", None)
     encoded = params.urlencode()
     return f"{encoded}&" if encoded else ""
+
+
+# ------------------------------------------------------------------------ calendar
+
+
+def _calendar_config():
+    """Everything the calendar script needs, with the texts already translated."""
+    return {
+        "eventsUrl": reverse("orders:calendar_events"),
+        "timeZone": settings.TIME_ZONE,
+        "spriteUrl": static("vendor/bootstrap-icons/bootstrap-icons.svg"),
+        "newOrderUrl": reverse("orders:create"),
+        "labels": {
+            "today": _("Сегодня"),
+            "month": _("Месяц"),
+            "week": _("Неделя"),
+            "list": _("Список"),
+            "prev": _("Предыдущий период"),
+            "next": _("Следующий период"),
+            "currentPeriod": _("Текущий период"),
+            "allDay": _("Весь день"),
+            "noEvents": _("В этом периоде нет заказов со сроком."),
+            "newOrder": _("Новый заказ"),
+            "moreHint": _("Показать остальные заказы дня: $0"),
+            "more": _("ещё %d"),
+            "total": _("Заказов со сроком в этом периоде: %(count)s"),
+            "overdue": _("просрочено: %(count)s"),
+            "soon": _("скоро: %(count)s"),
+        },
+        "states": {
+            rules.OVERDUE: _("Просрочен"),
+            rules.SOON: _("Скоро"),
+            rules.ON_TIME: _("В срок"),
+        },
+    }
+
+
+def order_calendar(request):
+    return render(
+        request,
+        "orders/calendar.html",
+        {
+            "config": _calendar_config(),
+            "overdue_count": Order.objects.filter(rules.overdue_q()).count(),
+        },
+    )
+
+
+@require_GET
+def calendar_events(request):
+    """Deadlines of accepted orders inside the period [start, end) as FullCalendar events."""
+    try:
+        start, end = parse_window(request.GET)
+    except WindowError:
+        return JsonResponse({"error": _("Не удалось прочитать период.")}, status=400)
+    # The partial index orders_active_planned_idx holds exactly these rows.
+    orders = (
+        Order.objects.filter(status=rules.ACCEPTED, planned_at__gte=start, planned_at__lt=end)
+        .select_related("client")
+        .order_by("planned_at", "pk")
+    )
+    now = timezone.now()
+    return JsonResponse([deadline_event(order, now) for order in orders], safe=False)
 
 
 # ---------------------------------------------------------------------------- list
