@@ -37,6 +37,9 @@ python manage.py migrate
 python manage.py test
 ```
 
+Seven tests read the text of the generated PDF and need `pypdf`; without it they are skipped. To run
+them too: `python -m pip install -r requirements-dev.txt`.
+
 The role created by `scripts/create_database.sql` has the `CREATEDB` privilege: Django creates a
 temporary `test_selfemployed` database to run the tests.
 
@@ -65,7 +68,7 @@ selfemployed/   project settings and URLs
 core/           shared UI: template filters (money, phone, duration, status pills), icons
 accounts/       first launch, password login, access control middleware
 clients/        Client model, phone normalization, list / card / form / delete dialog
-catalog/        Service model, list / form / delete (or deactivate)
+catalog/        Service model, list / form / delete (or deactivate), pricelist.py (PDF price list)
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
@@ -73,7 +76,7 @@ backup/         export / import of all data: codec.py (format, export, import), 
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
 docs/           design.md - the interface design system
-scripts/        helper scripts (database creation)
+scripts/        helper scripts (database creation, make_pdf_fonts.py - developer tool for the PDF fonts)
 ```
 
 ## Database schema
@@ -143,6 +146,16 @@ and a word as well as by colour: **overdue** (amber, triangle), **soon** (solid 
 within 24 hours, `orders.rules.SOON_WINDOW`) and **on time** (pale blue). An order without a deadline is an
 all-day event on its day. Times are wall-clock times of `TIME_ZONE`, whatever the browser's time zone is.
 Click an event to open the order.
+
+## PDF price list
+
+The button "Скачать прайс-лист (PDF)" on the services page (`/services/price-list.pdf`) downloads an A4
+document with the **active** services, sorted by name: name, duration (the column is left out when no service has
+one) and price, a title and the date it was made. The document is built with `reportlab` (pure Python: nothing
+but `pip install` is needed on Windows). Fira Sans for the PDF is in `static/fonts/pdf/`: the original TTF files
+of the font with one change, the digits point to the font's own tabular glyphs, so that amounts line up
+(`scripts/make_pdf_fonts.py` shows exactly what was done). Without active services there is nothing to print, and
+the button is hidden.
 
 ## Statistics
 

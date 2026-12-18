@@ -2,13 +2,16 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, ProtectedError
 from django.db.models.functions import Lower
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import timezone
+from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import ServiceForm
 from .models import Service
+from .pricelist import render_price_list
 
 PAGE_SIZE = 25
 
@@ -40,6 +43,7 @@ def service_list(request):
             "is_filtered": bool(query) or flt != "all",
             "query_string": f"{query_string}&" if query_string else "",
             "total_count": Service.objects.count(),
+            "has_active": Service.objects.filter(is_active=True).exists(),
         },
     )
 
@@ -98,3 +102,21 @@ def service_delete(request, pk):
         messages.success(request, _("Услуга удалена: %(name)s.") % {"name": service.name})
         return redirect("catalog:list")
     return render(request, "catalog/delete.html", {"service": service, "used_in": used_in})
+
+
+@require_GET
+def service_price_list(request):
+    """The price list as a PDF: the active services, by name. Nothing to print without them."""
+    services = list(Service.objects.filter(is_active=True).order_by(Lower("name"), "pk"))
+    if not services:
+        messages.warning(
+            request,
+            _("Прайс-лист пуст: нет активных услуг. Добавьте услугу или сделайте неактивную активной."),
+        )
+        return redirect("catalog:list")
+    today = timezone.localdate()
+    response = HttpResponse(render_price_list(services, today), content_type="application/pdf")
+    response["Content-Disposition"] = content_disposition_header(
+        as_attachment=True, filename=f"{_('Прайс-лист')}-{today:%Y-%m-%d}.pdf"
+    )
+    return response
