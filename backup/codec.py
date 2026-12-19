@@ -43,6 +43,7 @@ from django.utils.translation import gettext as _
 from catalog.models import Service
 from clients.models import Client
 from orders.models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
+from preferences.models import Preferences
 
 APP_ID = "selfemployed-backup"
 FORMAT_VERSION = 1
@@ -51,7 +52,12 @@ DATA_NAME = "data.json"
 
 # Parents first: this is also the order of insertion.
 MODELS = [Service, Client, Order, OrderItem, ArchivedOrder, ArchivedOrderItem]
-DATA_APPS = ("catalog", "clients", "orders")
+DATA_APPS = ("catalog", "clients", "orders", "preferences")
+
+# The settings are one row, not a table of records: they travel under their own key. An archive
+# made before the settings existed has no such key; restoring it leaves the current settings as
+# they are.
+SETTINGS_KEY = "preferences"
 
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024  # size of the uploaded file
 MAX_UNPACKED_BYTES = 200 * 1024 * 1024  # size of every file inside, after unpacking (zip bomb guard)
@@ -190,12 +196,16 @@ def build_backup(password: str = "") -> bytes:
                 {f.attname: _encode(getattr(obj, f.attname)) for f in fields}
                 for obj in model.objects.order_by("pk").iterator()
             ]
+    data[SETTINGS_KEY] = [
+        {f.attname: _encode(getattr(obj, f.attname)) for f in _fields(Preferences)}
+        for obj in Preferences.objects.order_by("pk")
+    ]
     manifest = {
         "app": APP_ID,
         "format_version": FORMAT_VERSION,
         "created_at": timezone.now().astimezone(dt_timezone.utc).isoformat(),
         "schema": current_schema(),
-        "counts": {name: len(rows) for name, rows in data.items()},
+        "counts": {name: len(rows) for name, rows in data.items() if name != SETTINGS_KEY},
     }
     return _pack(
         json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"),
@@ -269,6 +279,10 @@ def read_archive(raw: bytes, password: str = ""):
             raise BackupError(
                 _("В архиве нет таблицы «%(table)s».") % {"table": table_name(model)}
             )
+    if SETTINGS_KEY in data and (
+        not isinstance(data[SETTINGS_KEY], list) or len(data[SETTINGS_KEY]) > 1
+    ):
+        raise BackupError(_("Настройки в архиве записаны неверно."))
     return manifest, data
 
 
@@ -331,6 +345,10 @@ def restore_backup(raw: bytes, password: str = "") -> dict:
         ]
         for model in MODELS
     }
+    settings_rows = data.get(SETTINGS_KEY) or []
+    settings_instance = (
+        _row_to_instance(Preferences, settings_rows[0], 1) if settings_rows else None
+    )
     try:
         with transaction.atomic():
             _wipe_tables()
@@ -340,6 +358,8 @@ def restore_backup(raw: bytes, password: str = "") -> dict:
                     # the items trigger has just recalculated planned_at: write the exported dates back
                     orders = [o for o in instances[Order] if o.planned_at is not None]
                     Order.objects.bulk_update(orders, ["planned_at"], batch_size=BATCH_SIZE)
+            if settings_instance is not None:
+                settings_instance.save()
             _reset_sequences()
             connection.check_constraints()
     except DatabaseError as exc:

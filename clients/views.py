@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from core.templatetags.ui import display_name
 from orders.models import Order
+from preferences.store import get_preferences
 from orders.services import ArchiveNotAllowedError, NotFoundError, delete_client
 
 from .forms import ClientForm
@@ -116,10 +117,15 @@ def client_delete(request, pk):
     # "Save to statistics" is preselected when possible; otherwise nothing is preselected and an
     # explicit choice is required (deleting orders without saving must never happen by default).
     default_mode = MODE_ARCHIVE if archive_allowed else None
+    # The setting can fix the choice (only when every order is closed: otherwise only deletion
+    # without saving is possible and the person confirms it explicitly, as before).
+    fixed_mode = None
+    if archive_allowed:
+        fixed_mode = {"archive": MODE_ARCHIVE, "discard": MODE_DISCARD}.get(get_preferences().client_rule)
     mode_error = False
 
     if request.method == "POST":
-        mode = request.POST.get("mode") if has_orders else MODE_DISCARD
+        mode = (fixed_mode or request.POST.get("mode")) if has_orders else MODE_DISCARD
         if mode not in (MODE_ARCHIVE, MODE_DISCARD):
             mode_error = True
     if request.method == "POST" and not mode_error:
@@ -164,5 +170,6 @@ def client_delete(request, pk):
             "has_orders": has_orders,
             "archive_allowed": archive_allowed,
             "default_mode": default_mode,
+            "fixed_mode": fixed_mode,
         },
     )

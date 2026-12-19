@@ -18,6 +18,8 @@ from . import rules
 from .deadlines import WindowError, deadline_event, parse_window
 from .forms import OrderForm, OrderItemFormSet
 from .models import ArchivedOrder, ArchivedOrderItem, Order
+from preferences.store import get_preferences
+
 from .services import (
     ArchiveNotAllowedError,
     NotFoundError,
@@ -322,11 +324,17 @@ def order_delete(request, pk):
     closed = order.status != Order.Status.ACCEPTED
     items = list(order.items.select_related("service").order_by("pk"))
     total = sum((i.quantity * i.unit_price for i in items), 0)
+    # The setting "what to do on deletion" can fix the choice; "ask" leaves it to the dialog.
+    rule = get_preferences().order_rule(order.status)
+    fixed_mode = {"archive": MODE_ARCHIVE, "discard": MODE_DISCARD}.get(rule) if closed else None
     default_mode = MODE_ARCHIVE if closed else None
     mode_error = False
 
     if request.method == "POST":
-        mode = request.POST.get("mode") if closed else MODE_DISCARD
+        if not closed:
+            mode = MODE_DISCARD
+        else:
+            mode = fixed_mode or request.POST.get("mode")
         if mode not in (MODE_ARCHIVE, MODE_DISCARD):
             mode_error = True
         else:
@@ -353,6 +361,7 @@ def order_delete(request, pk):
             "total": total,
             "closed": closed,
             "default_mode": default_mode,
+            "fixed_mode": fixed_mode,
             "mode_error": mode_error,
         },
     )

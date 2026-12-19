@@ -195,9 +195,13 @@ class ArchiveContentTests(BackupTestBase):
         created = datetime.fromisoformat(manifest["created_at"])
         self.assertLess(abs(datetime.now(dt_timezone.utc) - created), timedelta(minutes=1))
 
-    def test_only_the_six_data_tables_are_exported(self):
+    def test_only_the_six_data_tables_and_the_settings_are_exported(self):
         _manifest, data = self.unzip(codec.build_backup())
-        self.assertEqual(sorted(data), sorted(TABLES))
+        self.assertEqual(sorted(data), sorted([*TABLES, codec.SETTINGS_KEY]))
+
+    def test_counts_list_only_the_data_tables(self):
+        manifest, _data = self.unzip(codec.build_backup())
+        self.assertEqual(sorted(manifest["counts"]), sorted(TABLES))
 
     def test_no_password_hash_in_the_archive(self):
         from django.contrib.auth import get_user_model
@@ -554,3 +558,79 @@ class OutsideTransactionTests(TransactionTestCase):
         self.assertIn("clients_phone", str(caught.exception))
         self.assertEqual(snapshot(), before)
         self.assertEqual(Client.objects.count(), 1)
+
+
+class SettingsInBackupTests(BackupTestBase):
+    """The settings row (stage 6) travels with the data."""
+
+    def change_settings(self):
+        from preferences.models import Preferences
+
+        Preferences.objects.filter(pk=1).update(
+            completed_order_rule="archive",
+            client_rule="discard",
+            currency_symbol="€",
+            currency_position="before",
+            decimal_separator="point",
+            session_timeout_minutes=120,
+        )
+        return Preferences.objects.get(pk=1)
+
+    def test_the_settings_row_is_in_the_archive(self):
+        self.change_settings()
+        with zipfile.ZipFile(io.BytesIO(codec.build_backup())) as archive:
+            data = json.loads(archive.read(codec.DATA_NAME))
+        (row,) = data[codec.SETTINGS_KEY]
+        self.assertEqual(row["id"], 1)
+        self.assertEqual(row["currency_symbol"], "€")
+        self.assertEqual(row["session_timeout_minutes"], 120)
+
+    def test_restore_brings_the_settings_back(self):
+        from preferences.models import Preferences
+
+        expected = self.change_settings()
+        raw = codec.build_backup()
+        Preferences.objects.filter(pk=1).update(
+            completed_order_rule="ask", client_rule="ask", currency_symbol="Br",
+            currency_position="after", decimal_separator="comma", session_timeout_minutes=30,
+        )
+        codec.restore_backup(raw)
+        restored = Preferences.objects.get(pk=1)
+        for field in ["completed_order_rule", "client_rule", "currency_symbol", "currency_position",
+                      "decimal_separator", "session_timeout_minutes"]:
+            self.assertEqual(getattr(restored, field), getattr(expected, field), field)
+        self.assertEqual(Preferences.objects.count(), 1)
+
+    def test_an_older_archive_without_settings_leaves_them_alone(self):
+        from preferences.models import Preferences
+
+        raw = repack(codec.build_backup(), lambda manifest, data: data.pop(codec.SETTINGS_KEY))
+        self.change_settings()
+        codec.restore_backup(raw)
+        self.assertEqual(Preferences.objects.get(pk=1).currency_symbol, "€")
+
+    def test_bad_settings_roll_everything_back(self):
+        from preferences.models import Preferences
+
+        raw = codec.build_backup()
+        raw = repack(raw, lambda manifest, data: data[codec.SETTINGS_KEY][0].update(client_rule="later"))
+        before = snapshot()
+        Order.objects.all().delete()
+        with self.assertRaises(codec.BackupError):
+            codec.restore_backup(raw)
+        self.assertEqual(Order.objects.count(), 0)  # the failed import changed nothing
+        self.assertEqual(Preferences.objects.get(pk=1).client_rule, "ask")
+        self.assertNotEqual(before["orders"], [])
+
+    def test_two_settings_rows_are_refused(self):
+        raw = repack(
+            codec.build_backup(),
+            lambda manifest, data: data[codec.SETTINGS_KEY].append(dict(data[codec.SETTINGS_KEY][0])),
+        )
+        with self.assertRaises(codec.BackupError):
+            codec.restore_backup(raw)
+
+    def test_settings_must_be_a_list(self):
+        raw = repack(codec.build_backup(), lambda manifest, data: data.update({codec.SETTINGS_KEY: {"id": 1}}))
+        with self.assertRaises(codec.BackupError):
+            codec.restore_backup(raw)

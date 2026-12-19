@@ -62,7 +62,7 @@ class FontTests(SimpleTestCase):
                 self.assertIn(ord(char), font.face.charToGlyph, f"{font_name}: {char!r}")
 
 
-class RowsTests(SimpleTestCase):
+class RowsTests(TestCase):
     def test_texts_are_formatted_like_in_the_interface(self):
         rows = pricelist.price_list_rows(
             [
@@ -81,7 +81,7 @@ class RowsTests(SimpleTestCase):
         self.assertEqual([row.name for row in rows], ["Б", "А"])
 
 
-class RenderTests(SimpleTestCase):
+class RenderTests(TestCase):
     def test_result_is_a_pdf(self):
         content = pricelist.render_price_list([make_service("Логотип")], date(2026, 12, 18))
         self.assertTrue(content.startswith(b"%PDF-"))

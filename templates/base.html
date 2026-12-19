@@ -23,13 +23,14 @@
       <div class="collapse navbar-collapse" id="mainNav">
         {% with section=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
         <ul class="navbar-nav me-auto">
-          {% url 'orders:index' as orders_url %}{% url 'clients:list' as clients_url %}{% url 'catalog:list' as services_url %}{% url 'stats:index' as stats_url %}{% url 'backup:index' as backup_url %}
-          {% trans "Заказы" as label_orders %}{% trans "Клиенты" as label_clients %}{% trans "Услуги" as label_services %}{% trans "Статистика" as label_stats %}{% trans "Резервная копия" as label_backup %}
+          {% url 'orders:index' as orders_url %}{% url 'clients:list' as clients_url %}{% url 'catalog:list' as services_url %}{% url 'stats:index' as stats_url %}{% url 'backup:index' as backup_url %}{% url 'preferences:index' as settings_url %}
+          {% trans "Заказы" as label_orders %}{% trans "Клиенты" as label_clients %}{% trans "Услуги" as label_services %}{% trans "Статистика" as label_stats %}{% trans "Резервная копия" as label_backup %}{% trans "Настройки" as label_settings %}
           {% include "includes/nav_link.html" with key="orders" href=orders_url label=label_orders %}
           {% include "includes/nav_link.html" with key="clients" href=clients_url label=label_clients %}
           {% include "includes/nav_link.html" with key="catalog" href=services_url label=label_services %}
           {% include "includes/nav_link.html" with key="stats" href=stats_url label=label_stats %}
           {% include "includes/nav_link.html" with key="backup" href=backup_url label=label_backup %}
+          {% include "includes/nav_link.html" with key="preferences" href=settings_url label=label_settings %}
         </ul>
         {% endwith %}
         <form method="post" action="{% url 'accounts:logout' %}" class="d-flex">

@@ -1,0 +1,30 @@
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods
+
+from .forms import ChangePasswordForm, PreferencesForm
+from .store import get_preferences
+
+
+@require_http_methods(["GET", "POST"])
+def index(request):
+    prefs = get_preferences()
+    form = PreferencesForm(request.POST or None, instance=prefs)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Настройки сохранены."))
+        return redirect("preferences:index")
+    return render(request, "preferences/index.html", {"form": form})
+
+
+@require_http_methods(["GET", "POST"])
+def change_password(request):
+    form = ChangePasswordForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        update_session_auth_hash(request, user)  # keep this session, end the others
+        messages.success(request, _("Пароль изменён."))
+        return redirect("preferences:index")
+    return render(request, "preferences/password.html", {"form": form})

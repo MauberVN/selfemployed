@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "orders",
     "stats",
     "backup",
+    "preferences",
 ]
 
 MIDDLEWARE = [
@@ -49,6 +50,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.AccessControlMiddleware",
+    "preferences.middleware.PreferencesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -100,16 +102,13 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Currency sign shown next to amounts (a selectable currency is planned after the MVP).
-CURRENCY_SYMBOL = "Br"
-
 # ---- Login and sessions (step 3) ----
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "orders:index"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
-# Automatic logout after 30 minutes without activity: the session lifetime is renewed on every
-# request, so it expires only when nothing was done for SESSION_COOKIE_AGE seconds.
+# Automatic logout without activity: the session lifetime is renewed on every request. The real
+# timeout is the setting "automatic logout" (preferences app); 30 minutes is the default.
 SESSION_COOKIE_AGE = 30 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_HTTPONLY = True

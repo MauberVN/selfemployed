@@ -9,7 +9,14 @@
     {% csrf_token %}
     <p>{{ order.client|display_name }}, {{ order|status_pill }}, {% trans "сумма" %} {{ total|money }}.</p>
 
-    {% if closed %}
+    {% if closed and fixed_mode %}
+      <p class="mb-3">
+        {% if fixed_mode == "archive" %}{% blocktrans %}Заказ будет удалён и сохранён в статистике: в архиве останутся только даты, названия услуг, количество и цены, без имени клиента, телефона и описания.{% endblocktrans %}
+        {% else %}{% blocktrans %}Заказ будет удалён навсегда. Доход по нему исчезнет из статистики.{% endblocktrans %}{% endif %}
+        <a href="{% url 'preferences:index' %}">{% trans "Изменить правило в настройках" %}</a>
+      </p>
+      <input type="hidden" name="mode" value="{{ fixed_mode }}">
+    {% elif closed %}
       <fieldset class="d-grid gap-2 mb-3">
         <legend class="h6">{% trans "Что сделать с заказом" %}</legend>
 

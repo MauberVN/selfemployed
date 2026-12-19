@@ -72,6 +72,7 @@ catalog/        Service model, list / form / delete (or deactivate), pricelist.p
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
+preferences/    settings (one-row table): deletion rules, currency, auto-logout, change password; page /settings/
 backup/         export / import of all data: codec.py (format, export, import), forms, page /backup/
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
@@ -185,6 +186,17 @@ python manage.py explain_stats --from 2026-03-01 --to 2026-03-31
 
 `explain_stats` prints `EXPLAIN (ANALYZE, BUFFERS)` of the three functions with the indexes and then
 without them (the indexes are dropped inside a transaction that is rolled back).
+
+## Settings
+
+`/settings/` holds the preferences of the owner (the app `preferences`, one row in the table `preferences`, `CHECK (id = 1)`):
+
+- **What to do when something is deleted** - for a completed order, a canceled order and a client whose orders are all closed: *ask* (the dialog offers the choice, as before), *save to statistics* or *delete without saving*. A fixed rule removes the choice from the dialog, but the confirmation page stays. An accepted order (and a client with accepted orders) is always deleted without saving.
+- **Currency** - a sign from a list or your own, its position and the decimal mark. It is only a label: amounts are never converted.
+- **Automatic logout** - 5 minutes to 8 hours of inactivity, or never.
+- **Change password** - `/settings/password/` (the current password is required; other sessions end).
+
+The settings are part of the backup file. An older backup without settings leaves the current settings untouched.
 
 ## Backup (export and import)
 

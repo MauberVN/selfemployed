@@ -2,7 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from core.templatetags.ui import currency, display_name, duration, icon, money, phone, status_pill
@@ -10,7 +10,7 @@ from core.templatetags.ui import currency, display_name, duration, icon, money, 
 NBSP = "\u00a0"
 
 
-class MoneyFilterTests(SimpleTestCase):
+class MoneyFilterTests(TestCase):
     def test_thousands_and_decimal_comma(self):
         self.assertEqual(money(Decimal("1250")), f"1{NBSP}250,00{NBSP}Br")
 
@@ -81,6 +81,6 @@ class DisplayNameTests(SimpleTestCase):
         )
 
 
-class CurrencyTagTests(SimpleTestCase):
+class CurrencyTagTests(TestCase):
     def test_currency_sign(self):
         self.assertEqual(currency(), "Br")

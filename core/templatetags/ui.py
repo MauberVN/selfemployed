@@ -16,6 +16,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from orders.rules import has_no_deadline, is_overdue
+from preferences.currency import NBSP, format_amount
+from preferences.store import get_preferences
 
 register = template.Library()
 
@@ -25,25 +27,12 @@ _STATUS_LABELS = {
     "canceled": gettext_lazy("Отменён"),
 }
 
-NBSP = "\u00a0"
-
 
 @register.filter
 def money(value):
-    """1250 -> "1 250,00 Br": non-breaking spaces, decimal comma, currency sign after the sum."""
-    if value is None or value == "":
-        return "—"
-    try:
-        amount = Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    except (InvalidOperation, TypeError, ValueError):
-        return "—"
-    sign = "−" if amount < 0 else ""
-    whole, _sep, cents = f"{abs(amount):.2f}".partition(".")
-    groups = []
-    while whole:
-        groups.insert(0, whole[-3:])
-        whole = whole[:-3]
-    return f"{sign}{NBSP.join(groups)},{cents}{NBSP}{settings.CURRENCY_SYMBOL}"
+    """1250 -> "1 250,00 Br": the currency, its position and the decimal mark come from the settings."""
+    prefs = get_preferences()
+    return format_amount(value, prefs.currency_symbol, prefs.currency_position, prefs.decimal_separator)
 
 
 @register.filter
@@ -65,7 +54,7 @@ def display_name(client):
 @register.simple_tag
 def currency():
     """The currency sign shown next to amounts."""
-    return settings.CURRENCY_SYMBOL
+    return get_preferences().currency_symbol
 
 
 @register.filter

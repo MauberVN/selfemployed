@@ -12,5 +12,6 @@ urlpatterns = [
     path("services/", include("catalog.urls")),
     path("stats/", include("stats.urls")),
     path("backup/", include("backup.urls")),
+    path("settings/", include("preferences.urls")),
     path("admin/", admin.site.urls),
 ]
