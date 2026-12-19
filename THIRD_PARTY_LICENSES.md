@@ -24,4 +24,4 @@ own licenses; none of them is modified, except the PDF fonts described below.
 | pyzipper (encrypted backup archives) | MIT |
 | pycryptodomex (dependency of pyzipper) | BSD-2-Clause / public domain |
 | reportlab (PDF price list) | BSD-3-Clause |
-| pypdf (only `requirements-dev.txt`, tests) | BSD-3-Clause |
+| pypdf (tests only: reads the text of the generated PDF) | BSD-3-Clause |

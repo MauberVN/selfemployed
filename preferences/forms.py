@@ -4,6 +4,9 @@ from django import forms
 from django.contrib.auth import password_validation
 from django.utils.translation import gettext_lazy as _
 
+from accounts import passphrase, throttle
+from accounts.forms import ThrottledForm
+
 from .currency import PRESETS, PRESET_SIGNS
 from .models import Preferences
 
@@ -122,7 +125,7 @@ class PreferencesForm(forms.ModelForm):
         return super().save(commit=commit)
 
 
-class ChangePasswordForm(forms.Form):
+class ChangePasswordForm(ThrottledForm):
     current_password = forms.CharField(
         label=_("Текущий пароль"),
         strip=False,
@@ -144,27 +147,33 @@ class ChangePasswordForm(forms.Form):
         self.user = user
         super().__init__(*args, **kwargs)
 
-    def clean_current_password(self):
-        value = self.cleaned_data["current_password"]
-        if not self.user.check_password(value):
-            raise forms.ValidationError(_("Текущий пароль указан неверно."))
-        return value
-
     def clean(self):
         cleaned = super().clean()
         current = cleaned.get("current_password")
         password1 = cleaned.get("password1")
         password2 = cleaned.get("password2")
-        if password1 and password2:
-            if password1 != password2:
-                self.add_error("password2", _("Пароли не совпадают."))
-            elif current and password1 == current:
-                self.add_error("password1", _("Новый пароль совпадает с текущим."))
-            else:
-                try:
-                    password_validation.validate_password(password1, self.user)
-                except forms.ValidationError as error:
-                    self.add_error("password1", error)
+        if not (current and password1 and password2):
+            return cleaned
+        # Problems with the new password are shown first and cost no attempt; the current
+        # password is checked (and counted by the attempt limiter) only when the rest is fine.
+        if password1 != password2:
+            self.add_error("password2", _("Пароли не совпадают."))
+        elif password1 == current:
+            self.add_error("password1", _("Новый пароль совпадает с текущим."))
+        elif passphrase.equals_password(password1):
+            self.add_error("password1", _("Новый пароль не должен совпадать с кодовой фразой."))
+        else:
+            try:
+                password_validation.validate_password(password1, self.user)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        if not self.errors:
+            self.check_secret(
+                throttle.LOGIN,
+                lambda: self.user.check_password(current),
+                "current_password",
+                _("Текущий пароль указан неверно."),
+            )
         return cleaned
 
     def save(self):

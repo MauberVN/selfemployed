@@ -4,6 +4,9 @@ from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+from accounts.views import render_form
+from accounts import passphrase
+
 from .forms import ChangePasswordForm, PreferencesForm
 from .store import get_preferences
 
@@ -16,7 +19,8 @@ def index(request):
         form.save()
         messages.success(request, _("Настройки сохранены."))
         return redirect("preferences:index")
-    return render(request, "preferences/index.html", {"form": form})
+    context = {"form": form, "passphrase_set_at": passphrase.passphrase_set_at()}
+    return render(request, "preferences/index.html", context)
 
 
 @require_http_methods(["GET", "POST"])
@@ -27,4 +31,4 @@ def change_password(request):
         update_session_auth_hash(request, user)  # keep this session, end the others
         messages.success(request, _("Пароль изменён."))
         return redirect("preferences:index")
-    return render(request, "preferences/password.html", {"form": form})
+    return render_form(request, "preferences/password.html", {"form": form}, form)

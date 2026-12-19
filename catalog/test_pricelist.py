@@ -1,5 +1,4 @@
 import re
-import unittest
 from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -10,17 +9,12 @@ from django.contrib.messages import get_messages
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from pypdf import PdfReader
 from reportlab.pdfbase import pdfmetrics
 
 from . import pricelist
 from .models import Service
 
-try:  # only the tests that read the text of the PDF need it (requirements-dev.txt)
-    from pypdf import PdfReader
-except ImportError:  # pragma: no cover
-    PdfReader = None
-
-NEEDS_PYPDF = unittest.skipUnless(PdfReader, "pip install -r requirements-dev.txt")
 User = get_user_model()
 NBSP = "\u00a0"
 
@@ -97,7 +91,6 @@ class RenderTests(TestCase):
         content = pricelist.render_price_list([], date(2026, 12, 18))
         self.assertTrue(content.startswith(b"%PDF-"))
 
-    @NEEDS_PYPDF
     def test_header_date_and_rows(self):
         content = pricelist.render_price_list(
             [make_service("Логотип", "150.5", timedelta(days=2, hours=3))], date(2026, 12, 18)
@@ -108,18 +101,15 @@ class RenderTests(TestCase):
         for expected in ("Название", "Длительность", "Цена", "Логотип", "2 д 3 ч", "150,50 Br"):
             self.assertIn(expected, text)
 
-    @NEEDS_PYPDF
     def test_pdf_has_title_and_language(self):
         reader = PdfReader(BytesIO(pricelist.render_price_list([make_service("Логотип")], date(2026, 12, 18))))
         self.assertEqual(reader.metadata.title, "Прайс-лист")
         self.assertEqual(reader.trailer["/Root"]["/Lang"], "ru")
 
-    @NEEDS_PYPDF
     def test_markup_in_a_name_is_printed_as_text(self):
         content = pricelist.render_price_list([make_service("Баннер <b>A&B</b>")], date(2026, 12, 18))
         self.assertIn("Баннер <b>A&B</b>", pdf_text(content))
 
-    @NEEDS_PYPDF
     def test_a_very_long_name_wraps_and_keeps_the_price_on_one_line(self):
         name = "Разработка " + "очень длинного названия " * 12
         content = pricelist.render_price_list([make_service(name, "99999999.99")], date(2026, 12, 18))
@@ -127,7 +117,6 @@ class RenderTests(TestCase):
         self.assertIn("99 999 999,99 Br", text)
         self.assertEqual(page_count(content), 1)
 
-    @NEEDS_PYPDF
     def test_duration_column_is_left_out_when_no_service_has_one(self):
         content = pricelist.render_price_list(
             [make_service("Логотип"), make_service("Визитка", "30")], date(2026, 12, 18)
@@ -136,14 +125,12 @@ class RenderTests(TestCase):
         self.assertNotIn("Длительность", text)
         self.assertIn("Цена", text)
 
-    @NEEDS_PYPDF
     def test_service_without_duration_gets_a_dash_when_others_have_one(self):
         content = pricelist.render_price_list(
             [make_service("Логотип", duration=timedelta(hours=2)), make_service("Правка")], date(2026, 12, 18)
         )
         self.assertIn("—", pdf_text(content))
 
-    @NEEDS_PYPDF
     def test_page_numbers_only_when_there_are_several_pages(self):
         one = pdf_text(pricelist.render_price_list([make_service("Логотип")], date(2026, 12, 18)))
         self.assertNotIn("Страница", one)
@@ -152,7 +139,6 @@ class RenderTests(TestCase):
         self.assertIn(f"Страница 1 из {page_count(many)}", text)
         self.assertIn(f"Страница {page_count(many)} из {page_count(many)}", text)
 
-    @NEEDS_PYPDF
     def test_column_heads_repeat_on_every_page(self):
         many = pricelist.render_price_list([make_service(f"Услуга {n}") for n in range(120)], date(2026, 12, 18))
         reader = PdfReader(BytesIO(many))
@@ -202,7 +188,6 @@ class PriceListViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([service.name for service in render.call_args.args[0]], ["арка", "Баннер", "яблоко"])
 
-    @NEEDS_PYPDF
     def test_inactive_service_is_not_in_the_document(self):
         Service.objects.create(name="Логотип", price=Decimal("150"))
         Service.objects.create(name="Скрытая услуга", price=Decimal("4"), is_active=False)

@@ -26,6 +26,9 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 INSTALLED_APPS = [
+    # "accounts" must stay BEFORE "django.contrib.auth": the first app that has a management command
+    # of a given name wins, and accounts replaces "changepassword" (a test checks this).
+    "accounts",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -34,7 +37,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # project apps
     "core",
-    "accounts",
     "clients",
     "catalog",
     "orders",
@@ -113,3 +115,11 @@ SESSION_COOKIE_AGE = 30 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+
+# ---- Tests only ----
+# "manage.py test" uses a hasher with a low work factor (same algorithm and format): without it
+# hashing dominates the run time. Normal runs are not affected.
+import sys  # noqa: E402
+
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    PASSWORD_HASHERS = ["selfemployed.fast_hasher.FastPBKDF2PasswordHasher"]

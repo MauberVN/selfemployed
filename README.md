@@ -37,8 +37,8 @@ python manage.py migrate
 python manage.py test
 ```
 
-Seven tests read the text of the generated PDF and need `pypdf`; without it they are skipped. To run
-them too: `python -m pip install -r requirements-dev.txt`.
+`pypdf` is in `requirements.txt` on purpose: the tests that read the text of the generated PDF need it,
+so a plain `pip install -r requirements.txt` runs all tests and none is skipped.
 
 The role created by `scripts/create_database.sql` has the `CREATEDB` privilege: Django creates a
 temporary `test_selfemployed` database to run the tests.
@@ -51,10 +51,20 @@ python manage.py runserver
 
 Open <http://127.0.0.1:8000/>.
 
-- **First launch:** while there is no user, every page leads to "Задайте пароль" (set a password).
-  The account is created with the service username `owner`; the login form asks for the password only.
+- **First launch:** while there is no user, every page leads to a two-step wizard: 1) set a password,
+  2) invent a **code phrase** (at least 3 different words and 16 characters). The account is created only
+  after step 2, with the service username `owner`; the login form asks for the password only.
+- **Forgot the password?** The login page has a link: code phrase + a new password. Afterwards you are logged in
+  and offered a new phrase. The phrase is stored only as a hash and cannot be recovered; whoever knows it can set
+  a new password, so keep it as carefully as the password.
+- **Limits on guessing:** after 5 wrong passwords (3 wrong phrases on the recovery page) new attempts are refused
+  for 30 s (60 s), then the pause doubles up to 15 min (30 min). The counters are in the database (clearing
+  cookies does not help) and are reset by a successful check or by `changepassword`.
+- **Old installations:** if there is no code phrase yet, the first login leads to "Задайте кодовую фразу"
+  and nothing else opens until it is saved.
 - **Automatic logout:** after 30 minutes without activity (`SESSION_COOKIE_AGE`, renewed on every request).
-- **Forgotten password:** `python manage.py changepassword owner`.
+- **Forgotten password and phrase (or a locked login):** `python manage.py changepassword` (the user name is
+  optional). It also **deletes the code phrase** (the next login asks for a new one) and resets the pauses.
 - If you created an account earlier with `createsuperuser`, the first-launch page is skipped and that
   account's password is used. To see the first-launch page, delete the user
   (`python manage.py shell`, then `from django.contrib.auth.models import User; User.objects.all().delete()`).
@@ -66,7 +76,8 @@ Open <http://127.0.0.1:8000/>.
 ```
 selfemployed/   project settings and URLs
 core/           shared UI: template filters (money, phone, duration, status pills), icons
-accounts/       first launch, password login, access control middleware
+accounts/       first-launch wizard, password login, code phrase, recovery, attempt limits, access control,
+                changepassword command (replaces Django's)
 clients/        Client model, phone normalization, list / card / form / delete dialog
 catalog/        Service model, list / form / delete (or deactivate), pricelist.py (PDF price list)
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),

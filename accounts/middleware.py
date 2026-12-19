@@ -1,9 +1,13 @@
 """Access control for the whole site.
 
-1. First launch (no user yet): every page leads to the "set a password" page.
-2. After that every page except login/setup (and the built-in admin site, which has its own
-   login) requires a logged-in user.
-3. Pages are marked "no-store" so that the back button does not show private data after logout.
+1. First launch (no user yet): every page leads to the first-launch wizard (password, then phrase).
+2. After that every page except login / forgot-password / the wizard (and the built-in admin site,
+   which has its own login) requires a logged-in user.
+3. A person who has just logged in WITHOUT a code phrase on file (an old installation, or after
+   "changepassword") is led to the "set a code phrase" page from every other page, the admin
+   site included, until a phrase is saved.  The state is a flag in the session, set by the login
+   page: no database query on ordinary requests.
+4. Pages are marked "no-store" so that the back button does not show private data after logout.
 """
 
 from django.conf import settings
@@ -13,6 +17,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.http import urlencode
 
 from .owner import owner_exists
+from .passphrase import PENDING_KEY
 
 
 class AccessControlMiddleware:
@@ -28,15 +33,26 @@ class AccessControlMiddleware:
 
     def _check(self, request):
         path = request.path
-        if path.startswith("/" + settings.STATIC_URL.lstrip("/")) or path.startswith("/admin/"):
+        if path.startswith("/" + settings.STATIC_URL.lstrip("/")):
             return None
 
-        setup_url = reverse("accounts:setup")
-        login_url = reverse("accounts:login")
+        if request.user.is_authenticated and request.session.get(PENDING_KEY):
+            phrase_url = reverse("preferences:passphrase")
+            if path in (phrase_url, reverse("accounts:logout")):
+                return None
+            query = urlencode({"next": request.get_full_path()}) if request.method == "GET" else ""
+            return redirect(f"{phrase_url}?{query}" if query else phrase_url)
+
+        if path.startswith("/admin/"):
+            return None
+
+        setup_urls = (reverse("accounts:setup"), reverse("accounts:setup_passphrase"))
+        public_urls = (reverse("accounts:login"), reverse("accounts:forgot"))
+        login_url = public_urls[0]
 
         if not owner_exists():
-            return None if path == setup_url else redirect(setup_url)
-        if path in (setup_url, login_url):
+            return None if path in setup_urls else redirect(setup_urls[0])
+        if path in setup_urls or path in public_urls:
             return None
         if not request.user.is_authenticated:
             query = urlencode({"next": request.get_full_path()}) if request.method == "GET" else ""

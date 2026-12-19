@@ -41,6 +41,10 @@
     <h2 class="h5" id="account-title">{% trans "Пароль и данные" %}</h2>
     <ul class="list-unstyled d-grid gap-2">
       <li><a href="{% url 'preferences:password' %}">{% trans "Сменить пароль" %}</a></li>
+      <li>
+        <a href="{% url 'preferences:passphrase' %}">{% if passphrase_set_at %}{% trans "Сменить кодовую фразу" %}{% else %}{% trans "Задать кодовую фразу" %}{% endif %}</a>
+        <div class="form-text mt-0">{% if passphrase_set_at %}{% blocktrans with when=passphrase_set_at|date:"j E Y" %}Задана {{ when }} г. Она возвращает доступ, если забыт пароль.{% endblocktrans %}{% else %}{% trans "Не задана: без неё забытый пароль можно сбросить только командой на компьютере." %}{% endif %}</div>
+      </li>
       <li><a href="{% url 'backup:index' %}">{% trans "Резервная копия" %}</a></li>
     </ul>
   </section>

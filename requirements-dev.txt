@@ -1,2 +1,2 @@
+# Kept only so that old instructions still work: pypdf (tests) is now in requirements.txt.
 -r requirements.txt
-pypdf>=5.0

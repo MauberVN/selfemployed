@@ -9,10 +9,12 @@
     <input type="hidden" name="next" value="{{ next }}">
     {# Visually hidden (not "hidden") username: lets password managers pair the password with the account. #}
     <input type="text" name="username" value="{{ owner_username }}" autocomplete="username" class="visually-hidden" tabindex="-1" readonly aria-hidden="true">
+    {% if wait %}<div class="alert alert-warning" role="alert">{% blocktrans %}Слишком много неудачных попыток. Повторите через {{ wait }}.{% endblocktrans %}</div>{% endif %}
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.password %}
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">{% trans "Войти" %}</button>
     </div>
   </form>
+  <p class="mt-4 mb-0"><a href="{% url 'accounts:forgot' %}">{% trans "Забыли пароль?" %}</a></p>
 {% endblock %}

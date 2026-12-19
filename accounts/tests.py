@@ -6,10 +6,12 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from . import passphrase
 from .owner import OWNER_USERNAME
 
 User = get_user_model()
 GOOD_PASSWORD = "river-stone-2026"
+GOOD_PHRASE = "тихая река медленно течёт"
 
 
 class FirstRunTests(TestCase):
@@ -23,14 +25,21 @@ class FirstRunTests(TestCase):
         self.assertContains(response, "Задайте пароль")
 
     def test_setup_creates_owner_and_logs_in(self):
+        """Two steps: the password, then the code phrase; the account appears after step 2."""
         response = self.client.post(
             reverse("accounts:setup"), {"password1": GOOD_PASSWORD, "password2": GOOD_PASSWORD}
+        )
+        self.assertRedirects(response, reverse("accounts:setup_passphrase"), fetch_redirect_response=False)
+        self.assertFalse(User.objects.exists())
+        response = self.client.post(
+            reverse("accounts:setup_passphrase"), {"phrase1": GOOD_PHRASE, "phrase2": GOOD_PHRASE}
         )
         self.assertRedirects(response, reverse("orders:index"), fetch_redirect_response=False)
         owner = User.objects.get()
         self.assertEqual(owner.username, OWNER_USERNAME)
         self.assertTrue(owner.check_password(GOOD_PASSWORD))
         self.assertNotEqual(owner.password, GOOD_PASSWORD)  # stored hashed
+        self.assertTrue(passphrase.verify(GOOD_PHRASE))
         self.assertEqual(self.client.get(reverse("clients:list")).status_code, 200)
 
     def test_setup_rejects_different_passwords(self):
@@ -61,6 +70,7 @@ class FirstRunTests(TestCase):
 class LoginTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(OWNER_USERNAME, password=GOOD_PASSWORD)
+        passphrase.set_passphrase(GOOD_PHRASE)  # without a phrase the login leads to its page
 
     def test_pages_require_login_and_remember_the_target(self):
         response = self.client.get(reverse("clients:list"))

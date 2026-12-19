@@ -3,6 +3,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -229,3 +230,61 @@ class ClientDetailTests(LoggedIn):
         self.assertLess(html.index("Изменить клиента"), html.index("Другие действия"))
         self.assertLess(html.index("Другие действия"), html.index("Удалить клиента"))
         self.assertEqual(html.count("btn btn-danger"), 1)
+
+
+class PassphrasePageTests(TestCase):
+    """Markup of the pages of the code phrase (stage 6, part 2)."""
+
+    PHRASE = "тихая река медленно течёт"
+
+    def to_step_two(self):
+        self.client.post(
+            reverse("accounts:setup"), {"password1": "river-stone-2026", "password2": "river-stone-2026"}
+        )
+        return self.client.get(reverse("accounts:setup_passphrase")).content.decode()
+
+    def test_step_two_fields(self):
+        html = self.to_step_two()
+        # typed blind and never saved by a password manager: not "new-password", no spell check
+        self.assertEqual(html.count('autocomplete="off"'), 2)
+        self.assertEqual(html.count('spellcheck="false"'), 2)
+        self.assertEqual(html.count("data-reveal"), 2)
+        self.assertIn('data-label-show="Показать"', html)
+        self.assertNotIn('autocomplete="new-password"', html)
+        self.assertEqual(html.count("autofocus"), 1)
+        self.assertIn('for="id_phrase1"', html)
+        self.assertIn('aria-describedby="id_phrase1_help"', html)
+        self.assertIn("js/reveal-secret.js", html)
+        self.assertNotIn("skip-link", html)
+
+    def test_step_two_errors_are_text_alerts(self):
+        self.to_step_two()
+        response = self.client.post(reverse("accounts:setup_passphrase"), {"phrase1": "да да", "phrase2": "да да"})
+        self.assertContains(response, 'id="id_phrase1_error" role="alert"')
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, "<li>", count=2)  # two problems (words and length), listed
+
+    def test_recovery_page(self):
+        User.objects.create_user("owner", password="river-stone-2026")
+        from accounts import passphrase
+
+        passphrase.set_passphrase(self.PHRASE)
+        html = self.client.get(reverse("accounts:forgot")).content.decode()
+        self.assertEqual(html.count("autofocus"), 1)
+        self.assertIn('name="phrase"', html)
+        self.assertIn('autocomplete="new-password"', html)
+        self.assertIn("js/reveal-secret.js", html)
+        self.assertIn(reverse("accounts:login"), html)
+
+    def test_a_pause_is_announced_as_an_alert(self):
+        User.objects.create_user("owner", password="river-stone-2026")
+        for _attempt in range(5):
+            self.client.post(reverse("accounts:login"), {"password": "wrong"})
+        response = self.client.post(reverse("accounts:login"), {"password": "wrong"})
+        self.assertContains(response, 'role="alert">Слишком много неудачных попыток', status_code=429)
+
+    def test_the_reveal_button_script_is_progressive(self):
+        source = (settings.BASE_DIR / "static" / "js" / "reveal-secret.js").read_text(encoding="utf-8")
+        self.assertIn('type = "button"', source)  # never submits the form
+        self.assertIn("data-label-show", source)  # the labels come from the (translated) page
+        self.assertNotIn("http", source)  # nothing from the internet

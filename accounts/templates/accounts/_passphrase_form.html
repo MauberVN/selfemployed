@@ -1,0 +1,15 @@
+{% load i18n %}
+{# The fields of the "set / change the code phrase" form; the page around it differs. #}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "includes/form_errors.html" %}
+  {% if not forced %}{% include "includes/field.html" with field=form.current_password %}{% endif %}
+  {% include "includes/field.html" with field=form.phrase1 %}
+  {% include "includes/field.html" with field=form.phrase2 %}
+  <p class="form-text">{% trans "Кто знает фразу, может задать новый пароль, поэтому храните её так же бережно, как пароль. Восстановить фразу нельзя — можно только задать новую." %}</p>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% trans "Сохранить кодовую фразу" %}</button>
+    {% if not forced %}<a class="btn btn-outline-primary" href="{% url 'preferences:index' %}">{% trans "Отмена" %}</a>{% endif %}
+  </div>
+</form>

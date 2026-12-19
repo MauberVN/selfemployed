@@ -634,3 +634,39 @@ class SettingsInBackupTests(BackupTestBase):
         raw = repack(codec.build_backup(), lambda manifest, data: data.update({codec.SETTINGS_KEY: {"id": 1}}))
         with self.assertRaises(codec.BackupError):
             codec.restore_backup(raw)
+
+
+class SecretsAreNotInBackupsTests(TestCase):
+    """A backup never contains a hash: not of the password, not of the code phrase."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        from accounts import passphrase, throttle
+
+        self.owner = get_user_model().objects.create_user("owner", password="river-stone-2026")
+        passphrase.set_passphrase("тихая река медленно течёт")
+        with self.assertRaises(throttle.Wrong):
+            throttle.attempt(throttle.LOGIN, lambda: False)
+        self.passphrase = passphrase
+
+    def archive_text(self):
+        raw = codec.build_backup()
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            return "\n".join(archive.read(name).decode() for name in archive.namelist())
+
+    def test_no_hash_and_no_security_table_in_the_archive(self):
+        from accounts.models import OwnerSecurity
+
+        text = self.archive_text()
+        for secret in (self.owner.password, OwnerSecurity.objects.get().passphrase_hash, "pbkdf2_sha256"):
+            self.assertNotIn(secret, text)
+        for name in ("owner_security", "attempt_counters", "passphrase", "attempts"):
+            self.assertNotIn(name, text)
+
+    def test_restoring_leaves_the_phrase_and_the_password_alone(self):
+        raw = codec.build_backup()
+        codec.restore_backup(raw)
+        self.assertTrue(self.passphrase.verify("тихая река медленно течёт"))
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.check_password("river-stone-2026"))

@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Первый запуск" %}{% endblock %}
 {% block auth_title %}{% trans "Задайте пароль" %}{% endblock %}
-{% block auth_lead %}{% trans "Это первый запуск. Пароль защищает ваши данные: его нужно вводить при каждом входе." %}{% endblock %}
+{% block auth_lead %}{% trans "Это первый запуск, шаг 1 из 2. Пароль защищает ваши данные: его нужно вводить при каждом входе. На следующем шаге вы придумаете кодовую фразу — она поможет войти, если пароль забудется." %}{% endblock %}
 {% block auth_body %}
   <form method="post" novalidate>
     {% csrf_token %}
@@ -12,8 +12,8 @@
     {% include "includes/field.html" with field=form.password1 %}
     {% include "includes/field.html" with field=form.password2 %}
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary">{% trans "Сохранить пароль" %}</button>
+      <button type="submit" class="btn btn-primary">{% trans "Далее: кодовая фраза" %}</button>
     </div>
   </form>
-  <p class="form-text mt-4 mb-0">{% blocktrans %}Если забудете пароль, его можно сбросить командой <code translate="no">python manage.py changepassword owner</code> — см. README.{% endblocktrans %}</p>
+  <p class="form-text mt-4 mb-0">{% blocktrans %}Если пароль и кодовая фраза забудутся, пароль можно сбросить командой <code translate="no">python manage.py changepassword owner</code> — см. README.{% endblocktrans %}</p>
 {% endblock %}

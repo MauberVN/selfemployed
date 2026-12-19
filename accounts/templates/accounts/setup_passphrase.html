@@ -1,0 +1,19 @@
+{% extends "base_auth.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Первый запуск" %}{% endblock %}
+{% block auth_title %}{% trans "Придумайте кодовую фразу" %}{% endblock %}
+{% block auth_lead %}{% trans "Шаг 2 из 2. Если забудете пароль, кодовая фраза вернёт доступ: «Забыли пароль?» на странице входа. Запомните её или запишите и храните отдельно от компьютера — восстановить фразу нельзя." %}{% endblock %}
+{% block auth_body %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.phrase1 %}
+    {% include "includes/field.html" with field=form.phrase2 %}
+    <p class="form-text">{% trans "Кто знает фразу, может задать новый пароль, поэтому храните её так же бережно, как пароль." %}</p>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% trans "Сохранить и войти" %}</button>
+      <a class="btn btn-outline-primary" href="{% url 'accounts:setup' %}">{% trans "Назад к паролю" %}</a>
+    </div>
+  </form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/reveal-secret.js' %}" defer></script>{% endblock %}

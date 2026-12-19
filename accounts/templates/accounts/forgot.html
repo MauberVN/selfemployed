@@ -1,0 +1,23 @@
+{% extends "base_auth.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Забыли пароль" %}{% endblock %}
+{% block auth_title %}{% trans "Восстановление доступа" %}{% endblock %}
+{% block auth_lead %}{% if no_phrase %}{% trans "Кодовая фраза не задана." %}{% else %}{% trans "Введите кодовую фразу и придумайте новый пароль." %}{% endif %}{% endblock %}
+{% block auth_body %}
+  {% if no_phrase %}
+    <p>{% blocktrans %}Без кодовой фразы пароль можно сбросить только на компьютере, где работает приложение. Выполните в папке проекта команду <code translate="no">python manage.py changepassword</code> — см. README. После входа приложение попросит задать кодовую фразу.{% endblocktrans %}</p>
+  {% else %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+      {% include "includes/field.html" with field=form.phrase %}
+      {% include "includes/field.html" with field=form.password1 %}
+      {% include "includes/field.html" with field=form.password2 %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% trans "Сменить пароль и войти" %}</button>
+      </div>
+    </form>
+  {% endif %}
+  <p class="mt-4 mb-0"><a href="{% url 'accounts:login' %}">{% trans "Вернуться ко входу" %}</a></p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/reveal-secret.js' %}" defer></script>{% endblock %}
