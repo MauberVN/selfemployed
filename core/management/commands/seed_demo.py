@@ -45,6 +45,28 @@ LAST_NAMES = ["Иванов", "Петрова", "Сидоров", "Ковалё�
               "Козлов", "Романова", "Гринёв", "Захарова"]
 
 
+# The same demo set in English (--lang en): names of services and people are data, not interface
+# texts, so they are not in the translation catalog.
+SERVICES_EN = [
+    ("Diagnostics", "25.00", timedelta(hours=1)),
+    ("Dust cleaning", "60.00", timedelta(hours=2)),
+    ("Thermal paste replacement", "45.00", timedelta(hours=1, minutes=30)),
+    ("Operating system installation", "80.00", timedelta(hours=4)),
+    ("Virus removal", "70.00", timedelta(hours=3)),
+    ("SSD replacement", "55.00", timedelta(hours=2)),
+    ("Keyboard replacement", "90.00", timedelta(days=1)),
+    ("Power supply repair", "120.00", timedelta(days=2)),
+    ("Network setup", "50.00", timedelta(hours=2)),
+    ("Data recovery", "200.00", timedelta(days=3)),
+    ("Computer build", "250.00", timedelta(days=2)),
+    ("Consultation", "20.00", timedelta(0)),
+]
+FIRST_NAMES_EN = ["Alex", "Anna", "Boris", "Victoria", "Glen", "Daria", "Eugene", "Irene", "Kyle",
+                  "Laura", "Max", "Natalie", "Oliver", "Paula", "Roman", "Sophie", "Tim", "Julia"]
+LAST_NAMES_EN = ["Ivanov", "Petrova", "Sidorov", "Kovalev", "Novik", "Lukas", "Mazur", "Shevchenko",
+                 "Kozlov", "Romanova", "Grin", "Zakharova"]
+
+
 class Command(BaseCommand):
     help = "Fill the database with demo clients, services and orders (for statistics and screenshots)."
 
@@ -52,6 +74,7 @@ class Command(BaseCommand):
         parser.add_argument("--orders", type=int, default=300, help="number of orders (default 300)")
         parser.add_argument("--months", type=int, default=14, help="how many months back they are spread (default 14)")
         parser.add_argument("--seed", type=int, default=2026, help="random seed (default 2026)")
+        parser.add_argument("--lang", choices=["ru", "en"], default=None, help="language of the demo names (default: the interface language of the settings)")
         parser.add_argument("--force", action="store_true", help="add data even if the database is not empty")
 
     def handle(self, *args, **options):
@@ -62,6 +85,12 @@ class Command(BaseCommand):
         if busy and not options["force"]:
             raise CommandError("The database already has data. Nothing was changed; use --force to add demo data anyway.")
 
+        from preferences.store import get_preferences
+
+        lang = options["lang"] or get_preferences().language
+        self.services_data = SERVICES_EN if lang == "en" else SERVICES
+        self.first_names = FIRST_NAMES_EN if lang == "en" else FIRST_NAMES
+        self.last_names = LAST_NAMES_EN if lang == "en" else LAST_NAMES
         rng = random.Random(options["seed"])
         now = timezone.now()
         with transaction.atomic():
@@ -82,7 +111,7 @@ class Command(BaseCommand):
     # ------------------------------------------------------------------ data
     def _services(self):
         created = []
-        for name, price, duration in SERVICES:
+        for name, price, duration in self.services_data:
             service, _ = Service.objects.get_or_create(
                 name=name, defaults={"price": Decimal(price), "estimated_duration": duration}
             )
@@ -98,7 +127,7 @@ class Command(BaseCommand):
                 phones.add(phone)
         rows = []
         for phone in sorted(phones):
-            name = "" if rng.random() < 0.15 else f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}"
+            name = "" if rng.random() < 0.15 else f"{rng.choice(self.first_names)} {rng.choice(self.last_names)}"
             rows.append(Client(phone=phone, name=name))
         return Client.objects.bulk_create(rows)
 

@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -61,6 +62,7 @@ def _calendar_config():
     return {
         "eventsUrl": reverse("orders:calendar_events"),
         "timeZone": settings.TIME_ZONE,
+        "locale": get_language() or settings.LANGUAGE_CODE,
         "spriteUrl": static("vendor/bootstrap-icons/bootstrap-icons.svg"),
         "newOrderUrl": reverse("orders:create"),
         "labels": {

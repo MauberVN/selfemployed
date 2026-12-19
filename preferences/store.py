@@ -1,7 +1,7 @@
 """Access to the settings row.
 
 ``get_preferences()`` is called many times per page (every amount is formatted with the currency
-of the settings), so inside a request the row is read once: ``PreferencesMiddleware`` switches the
+of the settings), so inside a request the row is read once: ``LanguageMiddleware`` switches the
 per-request cache on.  Outside of a request (tests, management commands) the row is read every
 time, so nothing can be stale.
 """

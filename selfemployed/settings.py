@@ -47,11 +47,15 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # The interface language and the per-request settings cache.  It wraps everything below it
+    # on purpose: even the CSRF failure page and the 404 page speak the chosen language.
+    "preferences.middleware.LanguageMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.AccessControlMiddleware",
+    # The automatic logout: must stay INSIDE the session middleware (sets the session expiry).
     "preferences.middleware.PreferencesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -67,6 +71,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
@@ -94,7 +99,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# The texts of the code are written in Russian (they are the message ids of the translation
+# catalog), English is the translation in locale/en.  The language is a setting of the
+# application (preferences.language), not a browser setting: there is one user.
 LANGUAGE_CODE = "ru"
+# Language names are written in their own language and are never translated.
+LANGUAGES = [("ru", "Русский"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+# Date and number formats that differ from the ones Django ships (see selfemployed/formats).
+FORMAT_MODULE_PATH = ["selfemployed.formats"]
 TIME_ZONE = "Europe/Minsk"
 USE_I18N = True
 USE_TZ = True

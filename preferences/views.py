@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.shortcuts import redirect, render
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
@@ -17,6 +18,8 @@ def index(request):
     form = PreferencesForm(request.POST or None, instance=prefs)
     if request.method == "POST" and form.is_valid():
         form.save()
+        # The page that follows is shown in the new language, so the confirmation must be too.
+        translation.activate(form.instance.language)
         messages.success(request, _("Настройки сохранены."))
         return redirect("preferences:index")
     context = {"form": form, "passphrase_set_at": passphrase.passphrase_set_at()}

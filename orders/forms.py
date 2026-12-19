@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from catalog.models import Service
 from clients.models import Client
 from clients.phone import InvalidPhoneError, normalize_phone
+from core.forms import AmountField
 from core.templatetags.ui import phone
 
 from .services import ItemChange
@@ -142,7 +143,7 @@ class OrderItemForm(forms.Form):
         max_value=1_000_000,
         widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
     )
-    unit_price = forms.DecimalField(
+    unit_price = AmountField(
         label=_("Цена за единицу"),
         required=False,
         min_value=0,

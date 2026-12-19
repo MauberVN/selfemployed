@@ -26,6 +26,12 @@ class Preferences(models.Model):
         COMMA = "comma", _("Запятая")
         POINT = "point", _("Точка")
 
+    class Language(models.TextChoices):
+        # Names of languages are written in their own language and are never translated: a
+        # person who cannot read the current language must still find theirs.
+        RU = "ru", "Русский"
+        EN = "en", "English"
+
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
 
     # What happens to the data when something is deleted (the table of situations).
@@ -41,6 +47,9 @@ class Preferences(models.Model):
     decimal_separator = models.CharField(
         max_length=5, choices=DecimalSeparator.choices, default=DecimalSeparator.COMMA
     )
+
+    # The language of the interface (independent of the currency and number format above).
+    language = models.CharField(max_length=2, choices=Language.choices, default=Language.RU)
 
     # Automatic logout after this many minutes without activity; 0 = never.
     session_timeout_minutes = models.PositiveSmallIntegerField(default=DEFAULT_TIMEOUT_MINUTES)
@@ -62,6 +71,9 @@ class Preferences(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(currency_symbol__regex=r"^\S{1,6}$"), name="preferences_symbol_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(language__in=["ru", "en"]), name="preferences_language_valid"
             ),
             models.CheckConstraint(
                 condition=Q(session_timeout_minutes__lte=1440), name="preferences_timeout_valid"

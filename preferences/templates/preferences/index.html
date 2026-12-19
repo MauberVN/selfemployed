@@ -9,6 +9,11 @@
     {% include "includes/form_errors.html" %}
 
     <fieldset class="mb-4">
+      <legend class="h5">{% trans "Язык / Language" %}</legend>
+      {% include "includes/field.html" with field=form.language %}
+    </fieldset>
+
+    <fieldset class="mb-4">
       <legend class="h5">{% trans "Что делать при удалении" %}</legend>
       <p class="text-secondary">{% blocktrans %}«Сохранять в статистике» переносит заказ в архив без имени клиента, телефона и описания. «Спрашивать» оставляет выбор в диалоге удаления. Подтверждение удаления нужно всегда.{% endblocktrans %}</p>
       {% include "includes/field.html" with field=form.completed_order_rule %}

@@ -1,6 +1,7 @@
 """Access control for the whole site.
 
-1. First launch (no user yet): every page leads to the first-launch wizard (password, then phrase).
+1. First launch (no user yet): every page leads to the first-launch wizard (password, then phrase;
+   the wizard also has a small form to choose the interface language).
 2. After that every page except login / forgot-password / the wizard (and the built-in admin site,
    which has its own login) requires a logged-in user.
 3. A person who has just logged in WITHOUT a code phrase on file (an old installation, or after
@@ -46,7 +47,11 @@ class AccessControlMiddleware:
         if path.startswith("/admin/"):
             return None
 
-        setup_urls = (reverse("accounts:setup"), reverse("accounts:setup_passphrase"))
+        setup_urls = (
+            reverse("accounts:setup"),
+            reverse("accounts:setup_passphrase"),
+            reverse("accounts:setup_language"),
+        )
         public_urls = (reverse("accounts:login"), reverse("accounts:forgot"))
         login_url = public_urls[0]
 

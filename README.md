@@ -83,12 +83,13 @@ catalog/        Service model, list / form / delete (or deactivate), pricelist.p
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
-preferences/    settings (one-row table): deletion rules, currency, auto-logout, change password; page /settings/
+preferences/    settings (one-row table): language, deletion rules, currency, auto-logout, change password; page /settings/
+locale/         English translation (django.po, compiled django.mo)
 backup/         export / import of all data: codec.py (format, export, import), forms, page /backup/
 templates/      base layout and shared template parts
 static/         css/theme.css (design system), css/app.css (layout), fonts/, vendor/ (local libraries)
 docs/           design.md - the interface design system
-scripts/        helper scripts (database creation, make_pdf_fonts.py - developer tool for the PDF fonts)
+scripts/        helper scripts (database creation, compile_messages.py - .po to .mo without gettext, make_pdf_fonts.py - developer tool for the PDF fonts)
 ```
 
 ## Database schema
@@ -132,7 +133,25 @@ The design system is described in `docs/design.md`; `static/css/theme.css` is lo
 | Fira Sans (woff2, latin and cyrillic, 400/500/600) | 5.3.1 (`@fontsource/fira-sans`) | `static/fonts/` | SIL OFL 1.1 (`static/fonts/OFL.txt`) |
 
 Pages: `/orders/` (list, card, form, status buttons, deletion dialog), `/orders/archive/`, `/clients/` and `/services/` are complete; `/stats/` is the statistics page.
-Texts are wrapped in `gettext` (`{% trans %}`); the interface language is Russian.
+The interface is available in Russian and English (see *Language* below).
+
+## Language
+
+The interface speaks Russian or English. The language is a setting of the application, not of the browser
+(there is one user): **Settings → Language / Язык**, effective at once. On the very first launch the wizard
+has the same choice (two buttons *Русский · English* above the title). Currency and number format are
+separate settings; the language changes neither.
+
+- The Russian texts of the code are the message ids; the English translation is `locale/en/LC_MESSAGES/django.po`.
+  The compiled `django.mo` is kept in the repository, so **GNU gettext is not needed to run the application**.
+- Changing a translation: edit a `msgstr` in the `.po` file, then `python scripts/compile_messages.py`
+  (pure Python). Adding a new text: wrap it (`{% trans %}` / `gettext`), run
+  `python manage.py makemessages -l en --no-wrap --no-obsolete --ignore="static/*" --ignore="*/test_*.py" --ignore="*/tests*.py" --ignore="scripts/*"`
+  (this one needs GNU gettext), translate it, compile. The tests fail when a text is missing, fuzzy or the `.mo` is stale.
+- English dates are written `5 Dec 2026, 14:30` (month by name, 24-hour clock): `selfemployed/formats/en/`.
+- A price may be typed with a comma or a point in any language.
+- `python manage.py seed_demo --lang en` creates demo data with English names (default: the language of the settings).
+- Names of services, clients and descriptions are your data and are never translated.
 
 ## Deadlines
 
@@ -204,10 +223,11 @@ without them (the indexes are dropped inside a transaction that is rolled back).
 
 - **What to do when something is deleted** - for a completed order, a canceled order and a client whose orders are all closed: *ask* (the dialog offers the choice, as before), *save to statistics* or *delete without saving*. A fixed rule removes the choice from the dialog, but the confirmation page stays. An accepted order (and a client with accepted orders) is always deleted without saving.
 - **Currency** - a sign from a list or your own, its position and the decimal mark. It is only a label: amounts are never converted.
+- **Language** - Russian or English (see *Language* above).
 - **Automatic logout** - 5 minutes to 8 hours of inactivity, or never.
 - **Change password** - `/settings/password/` (the current password is required; other sessions end).
 
-The settings are part of the backup file. An older backup without settings leaves the current settings untouched.
+The settings are part of the backup file. An older backup without settings leaves the current settings untouched; an older backup without the language keeps the current language.
 
 ## Backup (export and import)
 

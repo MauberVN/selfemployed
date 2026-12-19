@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from . import queries
 from .periods import Period, build_presets, month_end, read_period
@@ -13,7 +14,8 @@ def _month_label(month):
 
 
 def _short_month_label(month):
-    return date_format(month, "b Y")
+    # Translators: a date format. Russian "дек 2026", English "Dec 2026" ("M Y").
+    return date_format(month, _("b Y"))
 
 
 def _bars(rows, value):

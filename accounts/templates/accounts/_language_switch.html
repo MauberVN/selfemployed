@@ -1,0 +1,8 @@
+{% load i18n %}{# Language choice for the first-launch wizard only; later it is in the settings. #}
+<form method="post" action="{% url 'accounts:setup_language' %}" class="lang-switch" aria-label="{% trans 'Язык / Language' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.path }}">
+  {% for code, name in LANGUAGES %}
+    <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" class="btn btn-link btn-sm"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ name }}</button>
+  {% endfor %}
+</form>

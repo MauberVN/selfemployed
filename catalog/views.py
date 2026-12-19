@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import ServiceForm
@@ -116,7 +117,8 @@ def service_price_list(request):
         return redirect("catalog:list")
     today = timezone.localdate()
     response = HttpResponse(render_price_list(services, today), content_type="application/pdf")
+    file_title = pgettext("имя файла", "Прайс-лист")
     response["Content-Disposition"] = content_disposition_header(
-        as_attachment=True, filename=f"{_('Прайс-лист')}-{today:%Y-%m-%d}.pdf"
+        as_attachment=True, filename=f"{file_title}-{today:%Y-%m-%d}.pdf"
     )
     return response

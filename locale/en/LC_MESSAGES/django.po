@@ -1,0 +1,2132 @@
+# English translation of the interface of the application "Order book for the self-employed".
+# The message ids are the Russian texts of the source code; to change a text, edit the msgstr
+# and run: python scripts/compile_messages.py
+msgid ""
+msgstr ""
+"Project-Id-Version: selfemployed\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 19:03+0300\n"
+"PO-Revision-Date: 2026-12-19 19:00+0300\n"
+"Last-Translator: selfemployed\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: accounts/forms.py:12 catalog/templates/catalog/list.html:20 clients/templates/clients/list.html:17 stats/templates/stats/index.html:36
+msgid "Показать"
+msgstr "Show"
+
+#: accounts/forms.py:13
+msgid "Скрыть"
+msgstr "Hide"
+
+#: accounts/forms.py:15 preferences/forms.py:144
+msgid "Не короче 8 символов, не только цифры, не из списка распространённых паролей."
+msgstr "At least 8 characters, not only digits, not a commonly used password."
+
+#: accounts/forms.py:17
+msgid "Не меньше 3 разных слов и 16 символов. Подойдёт несколько случайных слов подряд. Не используйте даты рождения, имена и адреса."
+msgstr "At least 3 different words and 16 characters. Several random words in a row work well. Do not use birth dates, names or addresses."
+
+#: accounts/forms.py:65 accounts/forms.py:199
+msgid "Пароль"
+msgstr "Password"
+
+#: accounts/forms.py:71 backup/forms.py:22
+msgid "Повторите пароль"
+msgstr "Repeat the password"
+
+#: accounts/forms.py:82 accounts/forms.py:263 backup/forms.py:33 preferences/forms.py:166
+msgid "Пароли не совпадают."
+msgstr "The passwords do not match."
+
+#: accounts/forms.py:101 accounts/forms.py:234 accounts/templates/accounts/passphrase.html:3 accounts/templates/accounts/passphrase.html:6 accounts/templates/accounts/passphrase_forced.html:3
+msgid "Кодовая фраза"
+msgstr "Passphrase"
+
+#: accounts/forms.py:107
+msgid "Повторите кодовую фразу"
+msgstr "Repeat the passphrase"
+
+#: accounts/forms.py:122
+msgid "Фразы не совпадают."
+msgstr "The passphrases do not match."
+
+#: accounts/forms.py:151 preferences/forms.py:136
+msgid "Текущий пароль"
+msgstr "Current password"
+
+#: accounts/forms.py:184 preferences/forms.py:181
+msgid "Текущий пароль указан неверно."
+msgstr "The current password is incorrect."
+
+#: accounts/forms.py:218
+msgid "Неверный пароль. Проверьте раскладку и попробуйте ещё раз."
+msgstr "Wrong password. Check the keyboard layout and try again."
+
+#: accounts/forms.py:239 preferences/forms.py:141
+msgid "Новый пароль"
+msgstr "New password"
+
+#: accounts/forms.py:245 preferences/forms.py:147
+msgid "Повторите новый пароль"
+msgstr "Repeat the new password"
+
+#: accounts/forms.py:271 preferences/forms.py:170
+msgid "Новый пароль не должен совпадать с кодовой фразой."
+msgstr "The new password must not be the same as the passphrase."
+
+#: accounts/forms.py:278
+msgid "Кодовая фраза не подходит."
+msgstr "The passphrase is not correct."
+
+#: accounts/passphrase.py:45
+#, python-format
+msgid "Фраза должна состоять не менее чем из %(n)d слов."
+msgstr "The phrase must consist of at least %(n)d words."
+
+#: accounts/passphrase.py:47
+#, python-format
+msgid "Слова во фразе не должны повторяться: нужно не менее %(n)d разных слов."
+msgstr "Words in the phrase must not repeat: at least %(n)d different words are needed."
+
+#: accounts/passphrase.py:50
+#, python-format
+msgid "Фраза слишком короткая: нужно не менее %(n)d символов, сейчас %(now)d."
+msgstr "The phrase is too short: at least %(n)d characters are needed, now %(now)d."
+
+#: accounts/passphrase.py:54
+#, python-format
+msgid "Фраза слишком длинная: не более %(n)d символов."
+msgstr "The phrase is too long: at most %(n)d characters."
+
+#: accounts/passphrase.py:56
+msgid "Кодовая фраза не должна совпадать с паролем."
+msgstr "The passphrase must not be the same as the password."
+
+#: accounts/templates/accounts/_language_switch.html:2 preferences/templates/preferences/index.html:12
+msgid "Язык / Language"
+msgstr "Language / Язык"
+
+#: accounts/templates/accounts/_passphrase_form.html:10
+msgid "Кто знает фразу, может задать новый пароль, поэтому храните её так же бережно, как пароль. Восстановить фразу нельзя — можно только задать новую."
+msgstr "Whoever knows the phrase can set a new password, so keep it as carefully as the password. The phrase cannot be recovered — you can only set a new one."
+
+#: accounts/templates/accounts/_passphrase_form.html:12
+msgid "Сохранить кодовую фразу"
+msgstr "Save the passphrase"
+
+#: accounts/templates/accounts/_passphrase_form.html:13 catalog/templates/catalog/delete.html:16 catalog/templates/catalog/delete.html:26 catalog/templates/catalog/delete.html:37 catalog/templates/catalog/form.html:35 clients/templates/clients/delete.html:65 clients/templates/clients/form.html:19 orders/templates/orders/archive_delete.html:17 orders/templates/orders/delete.html:51 orders/templates/orders/form.html:58 preferences/templates/preferences/password.html:15
+msgid "Отмена"
+msgstr "Cancel"
+
+#: accounts/templates/accounts/forgot.html:3
+msgid "Забыли пароль"
+msgstr "Forgot password"
+
+#: accounts/templates/accounts/forgot.html:4
+msgid "Восстановление доступа"
+msgstr "Access recovery"
+
+#: accounts/templates/accounts/forgot.html:5
+msgid "Кодовая фраза не задана."
+msgstr "The passphrase is not set."
+
+#: accounts/templates/accounts/forgot.html:5
+msgid "Введите кодовую фразу и придумайте новый пароль."
+msgstr "Enter the passphrase and come up with a new password."
+
+#: accounts/templates/accounts/forgot.html:8
+msgid "Без кодовой фразы пароль можно сбросить только на компьютере, где работает приложение. Выполните в папке проекта команду <code translate=\"no\">python manage.py changepassword</code> — см. README. После входа приложение попросит задать кодовую фразу."
+msgstr "Without a passphrase the password can only be reset on the computer where the application runs. Run <code translate=\"no\">python manage.py changepassword</code> in the project folder — see the README. After you sign in, the application will ask you to set a passphrase."
+
+#: accounts/templates/accounts/forgot.html:17
+msgid "Сменить пароль и войти"
+msgstr "Change password and sign in"
+
+#: accounts/templates/accounts/forgot.html:21
+msgid "Вернуться ко входу"
+msgstr "Back to sign-in"
+
+#: accounts/templates/accounts/login.html:3 accounts/templates/accounts/login.html:4 preferences/templates/preferences/index.html:35
+msgid "Вход"
+msgstr "Sign in"
+
+#: accounts/templates/accounts/login.html:5
+msgid "Введите пароль, чтобы открыть учёт заказов."
+msgstr "Enter the password to open the order book."
+
+#: accounts/templates/accounts/login.html:12 accounts/throttle.py:141
+#, python-format
+msgid "Слишком много неудачных попыток. Повторите через %(wait)s."
+msgstr "Too many failed attempts. Try again in %(wait)s."
+
+#: accounts/templates/accounts/login.html:16
+msgid "Войти"
+msgstr "Sign in"
+
+#: accounts/templates/accounts/login.html:19
+msgid "Забыли пароль?"
+msgstr "Forgot password?"
+
+#: accounts/templates/accounts/passphrase.html:5 preferences/templates/preferences/password.html:5
+msgid "К настройкам"
+msgstr "To settings"
+
+#: accounts/templates/accounts/passphrase.html:6
+msgid "Смена кодовой фразы"
+msgstr "Change the passphrase"
+
+#: accounts/templates/accounts/passphrase.html:9
+msgid "Вы вошли по кодовой фразе. Лучше заменить её новой: старую мог кто-то увидеть, пока вы её вводили."
+msgstr "You signed in with the passphrase. It is better to replace it with a new one: someone may have seen the old one while you were typing it."
+
+#: accounts/templates/accounts/passphrase.html:10
+msgid "Пока оставить прежнюю"
+msgstr "Keep the old one for now"
+
+#: accounts/templates/accounts/passphrase.html:13
+msgid "Кодовая фраза возвращает доступ, если забыт пароль: «Забыли пароль?» на странице входа."
+msgstr "The passphrase restores access if the password is forgotten: “Forgot password?” on the sign-in page."
+
+#: accounts/templates/accounts/passphrase_forced.html:4
+msgid "Задайте кодовую фразу"
+msgstr "Set a passphrase"
+
+#: accounts/templates/accounts/passphrase_forced.html:5
+msgid "Теперь у приложения есть кодовая фраза. Если забудете пароль, она вернёт доступ: «Забыли пароль?» на странице входа. Без фразы пароль можно сбросить только командой на компьютере. Запомните фразу или запишите и храните отдельно от компьютера."
+msgstr "The application now has a passphrase. If you forget the password, it will restore access: “Forgot password?” on the sign-in page. Without the phrase the password can only be reset by a command on the computer. Memorize the phrase, or write it down and keep it apart from the computer."
+
+#: accounts/templates/accounts/passphrase_forced.html:10
+msgid "Выйти без кодовой фразы"
+msgstr "Sign out without a passphrase"
+
+#: accounts/templates/accounts/setup.html:3 accounts/templates/accounts/setup_passphrase.html:3
+msgid "Первый запуск"
+msgstr "First launch"
+
+#: accounts/templates/accounts/setup.html:5
+msgid "Задайте пароль"
+msgstr "Set a password"
+
+#: accounts/templates/accounts/setup.html:6
+msgid "Это первый запуск, шаг 1 из 2. Пароль защищает ваши данные: его нужно вводить при каждом входе. На следующем шаге вы придумаете кодовую фразу — она поможет войти, если пароль забудется."
+msgstr "This is the first launch, step 1 of 2. The password protects your data: you will need it every time you sign in. In the next step you will come up with a passphrase — it will help you sign in if you forget the password."
+
+#: accounts/templates/accounts/setup.html:16
+msgid "Далее: кодовая фраза"
+msgstr "Next: passphrase"
+
+#: accounts/templates/accounts/setup.html:19
+msgid "Если пароль и кодовая фраза забудутся, пароль можно сбросить командой <code translate=\"no\">python manage.py changepassword owner</code> — см. README."
+msgstr "If both the password and the passphrase are forgotten, the password can be reset with the command <code translate=\"no\">python manage.py changepassword owner</code> — see the README."
+
+#: accounts/templates/accounts/setup_passphrase.html:5
+msgid "Придумайте кодовую фразу"
+msgstr "Come up with a passphrase"
+
+#: accounts/templates/accounts/setup_passphrase.html:6
+msgid "Шаг 2 из 2. Если забудете пароль, кодовая фраза вернёт доступ: «Забыли пароль?» на странице входа. Запомните её или запишите и храните отдельно от компьютера — восстановить фразу нельзя."
+msgstr "Step 2 of 2. If you forget the password, the passphrase will restore access: “Forgot password?” on the sign-in page. Memorize it, or write it down and keep it apart from the computer — the phrase cannot be recovered."
+
+#: accounts/templates/accounts/setup_passphrase.html:13
+msgid "Кто знает фразу, может задать новый пароль, поэтому храните её так же бережно, как пароль."
+msgstr "Whoever knows the phrase can set a new password, so keep it as carefully as the password."
+
+#: accounts/templates/accounts/setup_passphrase.html:15
+msgid "Сохранить и войти"
+msgstr "Save and sign in"
+
+#: accounts/templates/accounts/setup_passphrase.html:16
+msgid "Назад к паролю"
+msgstr "Back to the password"
+
+#: accounts/throttle.py:134
+#, python-format
+msgid "%(n)d мин"
+msgstr "%(n)d min"
+
+#: accounts/throttle.py:136
+#, python-format
+msgid "%(n)d с"
+msgstr "%(n)d s"
+
+#: accounts/throttle.py:148
+#, python-format
+msgid "%(base)s Следующая попытка — через %(wait)s."
+msgstr "%(base)s The next attempt is in %(wait)s."
+
+#: accounts/views.py:85
+msgid "Пароль и кодовая фраза заданы. Добро пожаловать!"
+msgstr "The password and passphrase are set. Welcome!"
+
+#: accounts/views.py:129
+msgid "Пароль изменён, вы вошли в приложение."
+msgstr "The password has been changed, you are signed in."
+
+#: accounts/views.py:148
+msgid "Кодовая фраза сохранена."
+msgstr "The passphrase has been saved."
+
+#: backup/apps.py:8 backup/templates/backup/index.html:3 backup/templates/backup/index.html:6 preferences/templates/preferences/index.html:53 templates/base.html:27
+msgid "Резервная копия"
+msgstr "Backup"
+
+#: backup/codec.py:106
+msgid "значение не может быть пустым"
+msgstr "the value cannot be empty"
+
+#: backup/codec.py:109
+msgid "недопустимое значение"
+msgstr "invalid value"
+
+#: backup/codec.py:112
+msgid "длительность должна быть целым числом микросекунд"
+msgstr "the duration must be an integer number of microseconds"
+
+#: backup/codec.py:116
+msgid "дата должна быть строкой"
+msgstr "the date must be a string"
+
+#: backup/codec.py:119
+msgid "в дате нет часового пояса"
+msgstr "the date has no time zone"
+
+#: backup/codec.py:127
+#, python-format
+msgid "Таблица «%(table)s», запись %(n)s: ожидался объект."
+msgstr "Table “%(table)s”, record %(n)s: an object was expected."
+
+#: backup/codec.py:133
+#, python-format
+msgid "Таблица «%(table)s», запись %(n)s: нет поля «%(field)s»."
+msgstr "Table “%(table)s”, record %(n)s: the field “%(field)s” is missing."
+
+#: backup/codec.py:144
+#, python-format
+msgid "Таблица «%(table)s», запись %(n)s, поле «%(field)s»: %(why)s."
+msgstr "Table “%(table)s”, record %(n)s, field “%(field)s”: %(why)s."
+
+#: backup/codec.py:165
+msgid "В описании архива нет сведений о версии базы данных."
+msgstr "The archive description has no database version information."
+
+#: backup/codec.py:171
+#, python-format
+msgid "Архив создан более новой версией приложения (неизвестная миграция %(app)s.%(name)s). Обновите приложение и повторите."
+msgstr "The archive was made by a newer version of the application (unknown migration %(app)s.%(name)s). Update the application and try again."
+
+#: backup/codec.py:234
+msgid "Файл в архиве слишком большой."
+msgstr "The file inside the archive is too large."
+
+#: backup/codec.py:243
+msgid "Это не архив резервной копии (файл не открывается как ZIP)."
+msgstr "This is not a backup archive (the file does not open as a ZIP)."
+
+#: backup/codec.py:250
+#, python-format
+msgid "В архиве должны быть ровно два файла: %(a)s и %(b)s."
+msgstr "The archive must contain exactly two files: %(a)s and %(b)s."
+
+#: backup/codec.py:254
+msgid "Архив слишком большой после распаковки."
+msgstr "The archive is too large when unpacked."
+
+#: backup/codec.py:258
+msgid "Архив зашифрован: введите пароль."
+msgstr "The archive is encrypted: enter the password."
+
+#: backup/codec.py:264
+msgid "Неверный пароль."
+msgstr "Wrong password."
+
+#: backup/codec.py:266
+msgid "Архив повреждён."
+msgstr "The archive is damaged."
+
+#: backup/codec.py:272
+msgid "Файлы в архиве повреждены (это не JSON)."
+msgstr "The files in the archive are damaged (not JSON)."
+
+#: backup/codec.py:276
+msgid "Файл данных имеет неверную структуру."
+msgstr "The data file has a wrong structure."
+
+#: backup/codec.py:280
+#, python-format
+msgid "В архиве нет таблицы «%(table)s»."
+msgstr "The archive has no table “%(table)s”."
+
+#: backup/codec.py:285
+msgid "Настройки в архиве записаны неверно."
+msgstr "The settings in the archive are invalid."
+
+#: backup/codec.py:291
+msgid "Это не резервная копия приложения «Учёт заказов»."
+msgstr "This is not a backup of the “Order book” application."
+
+#: backup/codec.py:294
+msgid "В архиве не указана версия формата."
+msgstr "The archive does not state the format version."
+
+#: backup/codec.py:297
+#, python-format
+msgid "Архив создан более новой версией приложения (формат %(v)s). Обновите приложение."
+msgstr "The archive was made by a newer version of the application (format %(v)s). Update the application."
+
+#: backup/codec.py:301
+msgid "Неизвестная версия формата архива."
+msgstr "Unknown archive format version."
+
+#: backup/codec.py:328
+#, python-format
+msgid "Данные в архиве нарушают правило базы данных «%(name)s». Текущие данные не изменены."
+msgstr "The data in the archive violates the database rule “%(name)s”. The current data has not been changed."
+
+#: backup/codec.py:331
+msgid "База данных отклонила данные из архива. Текущие данные не изменены."
+msgstr "The database rejected the data from the archive. The current data has not been changed."
+
+#: backup/forms.py:11 backup/forms.py:45
+msgid "Пароль архива"
+msgstr "Archive password"
+
+#: backup/forms.py:16
+msgid "Если оставить пустым, архив не шифруется. Не короче 8 символов."
+msgstr "If left empty, the archive is not encrypted. At least 8 characters."
+
+#: backup/forms.py:18
+#, python-format
+msgid "Пароль архива — не короче %(limit_value)d символов (сейчас %(show_value)d)."
+msgstr "The archive password must be at least %(limit_value)d characters long (now %(show_value)d)."
+
+#: backup/forms.py:39
+msgid "Файл резервной копии"
+msgstr "Backup file"
+
+#: backup/forms.py:40
+msgid "Архив ZIP, сохранённый этим приложением."
+msgstr "A ZIP archive saved by this application."
+
+#: backup/forms.py:41
+msgid "Выберите файл резервной копии."
+msgstr "Choose a backup file."
+
+#: backup/forms.py:49
+msgid "Нужен только для зашифрованного архива."
+msgstr "Needed only for an encrypted archive."
+
+#: backup/forms.py:53
+msgid "Я понимаю: все текущие клиенты, услуги, заказы и архив будут удалены и заменены данными из файла."
+msgstr "I understand: all current clients, services, orders and the archive will be deleted and replaced with the data from the file."
+
+#: backup/forms.py:56
+msgid "Подтвердите замену данных."
+msgstr "Confirm the replacement of the data."
+
+#: backup/forms.py:63
+#, python-format
+msgid "Файл слишком большой (не больше %(mb)d МБ)."
+msgstr "The file is too large (no more than %(mb)d MB)."
+
+#: backup/templates/backup/index.html:8
+msgid "Сохраните клиентов, услуги, заказы, архив и настройки в один файл или восстановите их из такого файла. Пароль для входа в приложение в файл не попадает."
+msgstr "Save clients, services, orders, the archive and settings to one file, or restore them from such a file. The password for signing in to the application is not included in the file."
+
+#: backup/templates/backup/index.html:12
+msgid "Сохранить данные в файл"
+msgstr "Save the data to a file"
+
+#: backup/templates/backup/index.html:14
+#, python-format
+msgid "Сейчас в базе: клиентов — %(c)s, услуг — %(s)s, заказов — %(o)s, архивных заказов — %(a)s."
+msgstr "Now in the database: clients — %(c)s, services — %(s)s, orders — %(o)s, archived orders — %(a)s."
+
+#: backup/templates/backup/index.html:24
+msgid "В файле — имена и телефоны клиентов. Без пароля они лежат в открытом виде: храните файл в надёжном месте. Забытый пароль восстановить нельзя — архив не откроется."
+msgstr "The file contains clients’ names and phone numbers. Without a password they are stored in plain text: keep the file in a safe place. A forgotten password cannot be recovered — the archive will not open."
+
+#: backup/templates/backup/index.html:27
+msgid "Скачать резервную копию"
+msgstr "Download the backup"
+
+#: backup/templates/backup/index.html:34
+msgid "Восстановить данные из файла"
+msgstr "Restore data from a file"
+
+#: backup/templates/backup/index.html:38
+msgid "Все текущие данные будут удалены и заменены данными из файла. Это нельзя отменить — сначала скачайте копию текущих данных выше. Если файл окажется неисправным, ничего не изменится."
+msgstr "All current data will be deleted and replaced with the data from the file. This cannot be undone — first download a copy of the current data above. If the file turns out to be faulty, nothing will change."
+
+#: backup/templates/backup/index.html:47
+msgid "Заменить данные"
+msgstr "Replace the data"
+
+#: backup/views.py:62
+#, python-format
+msgid "Данные заменены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, архивных заказов: %(archived)d."
+msgstr "The data has been replaced. Clients: %(clients)d, services: %(services)d, orders: %(orders)d, archived orders: %(archived)d."
+
+#: catalog/forms.py:15
+msgid "Дней"
+msgstr "Days"
+
+#: catalog/forms.py:19
+msgid "Часов"
+msgstr "Hours"
+
+#: catalog/forms.py:23
+msgid "Минут"
+msgstr "Minutes"
+
+#: catalog/forms.py:30 catalog/pricelist.py:113 catalog/templates/catalog/list.html:38
+msgid "Название"
+msgstr "Name"
+
+#: catalog/forms.py:30 catalog/forms.py:50 orders/forms.py:147 orders/templates/orders/_item_row.html:22 orders/templates/orders/detail.html:52
+msgid "Цена за единицу"
+msgstr "Price per unit"
+
+#: catalog/forms.py:30
+msgid "Услуга активна"
+msgstr "The service is active"
+
+#: catalog/forms.py:32
+msgid "Новая цена не меняет уже созданные заказы."
+msgstr "The new price does not change orders that already exist."
+
+#: catalog/forms.py:33
+msgid "Неактивную услугу нельзя добавить в новый заказ; в старых заказах она остаётся."
+msgstr "An inactive service cannot be added to a new order; it stays in old orders."
+
+#: catalog/forms.py:41
+msgid "Услуга с таким названием уже есть."
+msgstr "A service with this name already exists."
+
+#: catalog/models.py:11
+msgid "название"
+msgstr "name"
+
+#: catalog/models.py:13
+msgid "цена"
+msgstr "price"
+
+#: catalog/models.py:19
+msgid "оценочная длительность"
+msgstr "estimated duration"
+
+#: catalog/models.py:21
+msgid "Календарное время на одну штуку услуги."
+msgstr "Calendar time for one unit of the service."
+
+#: catalog/models.py:24
+msgid "активна"
+msgstr "active"
+
+#: catalog/models.py:26
+msgid "Неактивную услугу нельзя добавить в новые заказы."
+msgstr "An inactive service cannot be added to new orders."
+
+#: catalog/models.py:31 orders/models.py:107
+msgid "услуга"
+msgstr "service"
+
+#: catalog/models.py:32
+msgid "услуги"
+msgstr "services"
+
+#: catalog/pricelist.py:113 catalog/pricelist.py:119 catalog/templates/catalog/list.html:40
+msgid "Длительность"
+msgstr "Duration"
+
+#: catalog/pricelist.py:113 catalog/pricelist.py:116 catalog/templates/catalog/list.html:39
+msgid "Цена"
+msgstr "Price"
+
+#: catalog/pricelist.py:174
+#, python-format
+msgid "Страница %(number)d из %(total)d"
+msgstr "Page %(number)d of %(total)d"
+
+#: catalog/pricelist.py:184
+msgid "Прайс-лист"
+msgstr "Price list"
+
+#: catalog/pricelist.py:185
+#, python-format
+msgid "Актуален на %(date)s г."
+msgstr "Valid as of %(date)s."
+
+#: catalog/pricelist.py:198
+msgid "Учёт заказов самозанятого"
+msgstr "Order book for the self-employed"
+
+#: catalog/templates/catalog/delete.html:3 catalog/templates/catalog/delete.html:38 catalog/templates/catalog/form.html:49
+msgid "Удалить услугу"
+msgstr "Delete the service"
+
+#: catalog/templates/catalog/delete.html:5
+msgid "К услуге"
+msgstr "To the service"
+
+#: catalog/templates/catalog/delete.html:6
+#, python-format
+msgid "Удалить услугу «%(name)s»?"
+msgstr "Delete the service “%(name)s”?"
+
+#: catalog/templates/catalog/delete.html:11
+#, python-format
+msgid "Позиций заказов с этой услугой: %(n)s. Удалить её нельзя."
+msgstr "Order items with this service: %(n)s. It cannot be deleted."
+
+#: catalog/templates/catalog/delete.html:13
+msgid "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых."
+msgstr "Make the service inactive: it stays in old orders and statistics but is no longer offered in new ones."
+
+#: catalog/templates/catalog/delete.html:20 catalog/templates/catalog/form.html:47
+msgid "Сделать неактивной"
+msgstr "Make inactive"
+
+#: catalog/templates/catalog/delete.html:24
+msgid "Услуга уже неактивна."
+msgstr "The service is already inactive."
+
+#: catalog/templates/catalog/delete.html:30
+msgid "Услуга не используется ни в одном заказе. Она будет удалена полностью."
+msgstr "The service is not used in any order. It will be deleted completely."
+
+#: catalog/templates/catalog/delete.html:33 clients/templates/clients/delete.html:61 orders/templates/orders/archive_delete.html:14 orders/templates/orders/delete.html:47
+msgid "Это действие нельзя отменить."
+msgstr "This action cannot be undone."
+
+#: catalog/templates/catalog/form.html:3 catalog/templates/catalog/form.html:7
+msgid "Изменить услугу"
+msgstr "Edit the service"
+
+#: catalog/templates/catalog/form.html:3 catalog/templates/catalog/form.html:7
+msgid "Новая услуга"
+msgstr "New service"
+
+#: catalog/templates/catalog/form.html:5
+msgid "К списку услуг"
+msgstr "To the list of services"
+
+#: catalog/templates/catalog/form.html:18
+msgid "Оценочная длительность одной единицы"
+msgstr "Estimated duration of one unit"
+
+#: catalog/templates/catalog/form.html:18 templates/includes/field.html:11
+msgid "необязательно"
+msgstr "optional"
+
+#: catalog/templates/catalog/form.html:28
+msgid "По ней считается плановая дата заказа: длительность × количество. Календарное время, без учёта выходных."
+msgstr "The planned date of an order is calculated from it: duration × quantity. Calendar time, weekends are not skipped."
+
+#: catalog/templates/catalog/form.html:34 clients/templates/clients/form.html:18
+msgid "Сохранить изменения"
+msgstr "Save changes"
+
+#: catalog/templates/catalog/form.html:34 catalog/templates/catalog/list.html:9 catalog/templates/catalog/list.html:74 orders/templates/orders/form.html:38
+msgid "Добавить услугу"
+msgstr "Add the service"
+
+#: catalog/templates/catalog/form.html:42 clients/templates/clients/detail.html:58 orders/templates/orders/detail.html:77
+msgid "Другие действия"
+msgstr "Other actions"
+
+#: catalog/templates/catalog/form.html:47
+msgid "Сделать активной"
+msgstr "Make active"
+
+#: catalog/templates/catalog/list.html:3 catalog/templates/catalog/list.html:6 orders/templates/orders/archive_list.html:41 templates/base.html:27
+msgid "Услуги"
+msgstr "Services"
+
+#: catalog/templates/catalog/list.html:8
+msgid "Скачать прайс-лист (PDF)"
+msgstr "Download the price list (PDF)"
+
+#: catalog/templates/catalog/list.html:16
+msgid "Поиск по названию"
+msgstr "Search by name"
+
+#: catalog/templates/catalog/list.html:22
+msgid "Все услуги"
+msgstr "All services"
+
+#: catalog/templates/catalog/list.html:23
+msgid "Только активные"
+msgstr "Active only"
+
+#: catalog/templates/catalog/list.html:24
+msgid "Только неактивные"
+msgstr "Inactive only"
+
+#: catalog/templates/catalog/list.html:27 clients/templates/clients/list.html:24 orders/templates/orders/archive_list.html:25 orders/templates/orders/list.html:37
+msgid "Найти"
+msgstr "Search"
+
+#: catalog/templates/catalog/list.html:28 clients/templates/clients/list.html:25 orders/templates/orders/archive_list.html:26 orders/templates/orders/list.html:38
+msgid "Сбросить"
+msgstr "Reset"
+
+#: catalog/templates/catalog/list.html:33 catalog/templates/catalog/list.html:35
+msgid "Список услуг"
+msgstr "List of services"
+
+#: catalog/templates/catalog/list.html:41
+msgid "В заказах"
+msgstr "In orders"
+
+#: catalog/templates/catalog/list.html:42
+msgid "Состояние"
+msgstr "Status"
+
+#: catalog/templates/catalog/list.html:43 clients/templates/clients/list.html:39 orders/templates/orders/archive_list.html:43
+msgid "Действия"
+msgstr "Actions"
+
+#: catalog/templates/catalog/list.html:49 catalog/templates/catalog/list.html:53
+msgid "Неактивна"
+msgstr "Inactive"
+
+#: catalog/templates/catalog/list.html:51
+msgid "не задана"
+msgstr "not set"
+
+#: catalog/templates/catalog/list.html:53
+msgid "Активна"
+msgstr "Active"
+
+#: catalog/templates/catalog/list.html:55
+#, python-format
+msgid "Изменить услугу %(name)s"
+msgstr "Edit the service %(name)s"
+
+#: catalog/templates/catalog/list.html:55 clients/templates/clients/list.html:50
+msgid "Изменить"
+msgstr "Edit"
+
+#: catalog/templates/catalog/list.html:66
+msgid "Ничего не нашли."
+msgstr "Nothing found."
+
+#: catalog/templates/catalog/list.html:67 clients/templates/clients/list.html:62 orders/templates/orders/archive_list.html:66 orders/templates/orders/list.html:76
+msgid "Измените запрос или сбросьте фильтр."
+msgstr "Change the search or reset the filter."
+
+#: catalog/templates/catalog/list.html:72
+msgid "Услуг пока нет."
+msgstr "There are no services yet."
+
+#: catalog/templates/catalog/list.html:73
+msgid "Добавьте первую услугу: название, цену и, если нужно, длительность. Они понадобятся для заказов."
+msgstr "Add the first service: a name, a price and, if needed, a duration. You will need them for orders."
+
+#: catalog/views.py:57
+#, python-format
+msgid "Услуга добавлена: %(name)s."
+msgstr "Service added: %(name)s."
+
+#: catalog/views.py:68 clients/views.py:95
+msgid "Изменения сохранены."
+msgstr "Changes saved."
+
+#: catalog/views.py:79
+#, python-format
+msgid "Услуга «%(name)s» снова активна."
+msgstr "The service “%(name)s” is active again."
+
+#: catalog/views.py:83
+#, python-format
+msgid "Услуга «%(name)s» неактивна: в новые заказы её добавить нельзя."
+msgstr "The service “%(name)s” is inactive: it cannot be added to new orders."
+
+#: catalog/views.py:101
+msgid "Услугу уже добавили в заказ. Сделайте её неактивной."
+msgstr "The service has already been added to an order. Make it inactive."
+
+#: catalog/views.py:103
+#, python-format
+msgid "Услуга удалена: %(name)s."
+msgstr "Service deleted: %(name)s."
+
+#: catalog/views.py:115
+msgid "Прайс-лист пуст: нет активных услуг. Добавьте услугу или сделайте неактивную активной."
+msgstr "The price list is empty: there are no active services. Add a service or make an inactive one active."
+
+#: catalog/views.py:120
+msgctxt "имя файла"
+msgid "Прайс-лист"
+msgstr "Price-list"
+
+#: clients/forms.py:10 clients/templates/clients/detail.html:17 clients/templates/clients/list.html:36
+msgid "Телефон"
+msgstr "Phone"
+
+#: clients/forms.py:15
+msgid "Можно в любом виде: +375 29 123-45-67, 8 029 123-45-67."
+msgstr "Any format works: +375 29 123-45-67, 8 029 123-45-67."
+
+#: clients/forms.py:21 clients/templates/clients/detail.html:18
+msgid "Имя"
+msgstr "Name"
+
+#: clients/forms.py:33 orders/forms.py:104
+msgid "Не похоже на номер. Пример: +375 29 123-45-67."
+msgstr "This does not look like a phone number. Example: +375 29 123-45-67."
+
+#: clients/forms.py:38 orders/forms.py:109
+msgid "Клиент с таким номером уже есть."
+msgstr "A client with this number already exists."
+
+#: clients/models.py:12
+msgid "телефон"
+msgstr "phone"
+
+#: clients/models.py:15
+msgid "Телефон: «+375» и ещё 9 цифр."
+msgstr "Phone: “+375” and 9 more digits."
+
+#: clients/models.py:16
+msgid "Формат +375XXXXXXXXX."
+msgstr "Format +375XXXXXXXXX."
+
+#: clients/models.py:18
+msgid "имя"
+msgstr "name"
+
+#: clients/models.py:22 orders/models.py:30
+msgid "клиент"
+msgstr "client"
+
+#: clients/models.py:23
+msgid "клиенты"
+msgstr "clients"
+
+#: clients/templates/clients/delete.html:3 clients/templates/clients/delete.html:32 clients/templates/clients/delete.html:66 clients/templates/clients/detail.html:60
+msgid "Удалить клиента"
+msgstr "Delete the client"
+
+#: clients/templates/clients/delete.html:5 clients/templates/clients/form.html:5
+msgid "К карточке клиента"
+msgstr "To the client’s page"
+
+#: clients/templates/clients/delete.html:6
+#, python-format
+msgid "Удалить клиента «%(name)s»?"
+msgstr "Delete the client “%(name)s”?"
+
+#: clients/templates/clients/delete.html:12
+msgid "У клиента нет заказов. Будет удалена только его карточка."
+msgstr "The client has no orders. Only their record will be deleted."
+
+#: clients/templates/clients/delete.html:14
+#, python-format
+msgid "Заказов у клиента: %(total)s."
+msgstr "Orders of the client: %(total)s."
+
+#: clients/templates/clients/delete.html:15 clients/templates/clients/list.html:38 core/templatetags/ui.py:26 orders/models.py:23 orders/templates/orders/list.html:24
+msgid "Принят"
+msgstr "Accepted"
+
+#: clients/templates/clients/delete.html:15 core/templatetags/ui.py:27 orders/models.py:24 orders/templates/orders/archive_list.html:21 orders/templates/orders/list.html:26
+msgid "Завершён"
+msgstr "Completed"
+
+#: clients/templates/clients/delete.html:15 core/templatetags/ui.py:28 orders/models.py:25 orders/templates/orders/archive_list.html:22 orders/templates/orders/list.html:27
+msgid "Отменён"
+msgstr "Canceled"
+
+#: clients/templates/clients/delete.html:20
+msgid "Заказы клиента перейдут в архив без имени, телефона и описаний, доход по ним сохранится в статистике."
+msgstr "The client’s orders will move to the archive without name, phone and descriptions; the income from them stays in the statistics."
+
+#: clients/templates/clients/delete.html:21 clients/templates/clients/delete.html:48
+#, python-format
+msgid "Клиент и его заказы (всего: %(total)s) будут удалены навсегда. Доход по ним исчезнет из статистики."
+msgstr "The client and their orders (total: %(total)s) will be deleted for good. The income from them will disappear from the statistics."
+
+#: clients/templates/clients/delete.html:22 orders/templates/orders/delete.html:16
+msgid "Изменить правило в настройках"
+msgstr "Change the rule in the settings"
+
+#: clients/templates/clients/delete.html:27
+msgid "Что сделать с заказами клиента"
+msgstr "What to do with the client’s orders"
+
+#: clients/templates/clients/delete.html:33 orders/templates/orders/delete.html:26
+msgid "Удалить и сохранить в статистике"
+msgstr "Delete and keep in the statistics"
+
+#: clients/templates/clients/delete.html:36
+msgid "Заказы перейдут в архив без имени, телефона и описаний: останутся только даты, названия услуг, количество и цены. Доход по ним сохранится в статистике."
+msgstr "The orders will move to the archive without name, phone and descriptions: only dates, service names, quantities and prices remain. The income from them stays in the statistics."
+
+#: clients/templates/clients/delete.html:38
+msgid "Недоступно: у клиента есть заказы «Принят». Завершите или отмените их."
+msgstr "Not available: the client has orders in the “Accepted” status. Complete or cancel them."
+
+#: clients/templates/clients/delete.html:45 clients/templates/clients/delete.html:66
+msgid "Удалить клиента и заказы"
+msgstr "Delete the client and the orders"
+
+#: clients/templates/clients/delete.html:46 orders/templates/orders/delete.html:33
+msgid "Удалить без сохранения"
+msgstr "Delete without keeping"
+
+#: clients/templates/clients/delete.html:53
+msgid "Выберите, что сделать с заказами клиента."
+msgstr "Choose what to do with the client’s orders."
+
+#: clients/templates/clients/detail.html:5 clients/templates/clients/form.html:5
+msgid "К списку клиентов"
+msgstr "To the list of clients"
+
+#: clients/templates/clients/detail.html:9 clients/templates/clients/form.html:3 clients/templates/clients/form.html:6
+msgid "Изменить клиента"
+msgstr "Edit the client"
+
+#: clients/templates/clients/detail.html:10 orders/templates/orders/calendar.html:10 orders/templates/orders/form.html:3 orders/templates/orders/form.html:6 orders/templates/orders/list.html:10 orders/templates/orders/list.html:83 orders/views.py:78
+msgid "Новый заказ"
+msgstr "New order"
+
+#: clients/templates/clients/detail.html:18 orders/templates/orders/detail.html:26
+msgid "не указано"
+msgstr "not specified"
+
+#: clients/templates/clients/detail.html:23 clients/templates/clients/detail.html:25 clients/templates/clients/detail.html:27
+msgid "Заказы клиента"
+msgstr "The client’s orders"
+
+#: clients/templates/clients/detail.html:30 orders/templates/orders/list.html:49
+msgid "Заказ"
+msgstr "Order"
+
+#: clients/templates/clients/detail.html:31 orders/templates/orders/archive_list.html:18 orders/templates/orders/archive_list.html:38 orders/templates/orders/list.html:21 orders/templates/orders/list.html:51
+msgid "Статус"
+msgstr "Status"
+
+#: clients/templates/clients/detail.html:32 orders/forms.py:67 orders/templates/orders/archive_list.html:39 orders/templates/orders/detail.html:27 orders/templates/orders/list.html:52
+msgid "Дата приёма"
+msgstr "Accepted on"
+
+#: clients/templates/clients/detail.html:33 orders/forms.py:69 orders/templates/orders/detail.html:29 orders/templates/orders/list.html:53
+msgid "Плановая дата"
+msgstr "Planned date"
+
+#: clients/templates/clients/detail.html:34 orders/templates/orders/archive_list.html:42 orders/templates/orders/detail.html:53 orders/templates/orders/list.html:54
+msgid "Сумма"
+msgstr "Total"
+
+#: clients/templates/clients/detail.html:53
+msgid "У этого клиента пока нет заказов."
+msgstr "This client has no orders yet."
+
+#: clients/templates/clients/form.html:3 clients/templates/clients/form.html:6
+msgid "Новый клиент"
+msgstr "New client"
+
+#: clients/templates/clients/form.html:13
+#, python-format
+msgid "Открыть клиента «%(name)s»"
+msgstr "Open the client “%(name)s”"
+
+#: clients/templates/clients/form.html:18 clients/templates/clients/list.html:7 clients/templates/clients/list.html:69
+msgid "Добавить клиента"
+msgstr "Add a client"
+
+#: clients/templates/clients/list.html:3 clients/templates/clients/list.html:6 templates/base.html:27
+msgid "Клиенты"
+msgstr "Clients"
+
+#: clients/templates/clients/list.html:13
+msgid "Поиск по имени или телефону"
+msgstr "Search by name or phone"
+
+#: clients/templates/clients/list.html:19
+msgid "Всех клиентов"
+msgstr "All clients"
+
+#: clients/templates/clients/list.html:20
+msgid "С заказами «Принят»"
+msgstr "With “Accepted” orders"
+
+#: clients/templates/clients/list.html:21
+msgid "Без заказов"
+msgstr "Without orders"
+
+#: clients/templates/clients/list.html:30 clients/templates/clients/list.html:32
+msgid "Список клиентов"
+msgstr "List of clients"
+
+#: clients/templates/clients/list.html:35 orders/forms.py:49 orders/templates/orders/detail.html:23 orders/templates/orders/form.html:13 orders/templates/orders/list.html:50
+msgid "Клиент"
+msgstr "Client"
+
+#: clients/templates/clients/list.html:37 stats/templates/stats/index.html:152 stats/templates/stats/index.html:189
+msgid "Заказов"
+msgstr "Orders"
+
+#: clients/templates/clients/list.html:50
+#, python-format
+msgid "Изменить клиента %(name)s"
+msgstr "Edit the client %(name)s"
+
+#: clients/templates/clients/list.html:61
+msgid "Никого не нашли."
+msgstr "Nobody found."
+
+#: clients/templates/clients/list.html:67
+msgid "Клиентов пока нет."
+msgstr "There are no clients yet."
+
+#: clients/templates/clients/list.html:68
+msgid "Добавьте первого клиента: нужен только телефон."
+msgstr "Add the first client: only a phone number is needed."
+
+#: clients/views.py:75
+#, python-format
+msgid "Клиент добавлен: %(name)s."
+msgstr "Client added: %(name)s."
+
+#: clients/views.py:137
+msgid "Нельзя сохранить заказы в статистике, пока есть заказы «Принят». Завершите или отмените их либо выберите удаление без сохранения."
+msgstr "The orders cannot be kept in the statistics while there are orders in the “Accepted” status. Complete or cancel them, or choose deletion without keeping."
+
+#: clients/views.py:142
+msgid "Клиент уже удалён."
+msgstr "The client has already been deleted."
+
+#: clients/views.py:147
+#, python-format
+msgid "Клиент удалён. Заказов перенесено в архив: %(n)d."
+msgstr "The client has been deleted. Orders moved to the archive: %(n)d."
+
+#: clients/views.py:152
+#, python-format
+msgid "Клиент удалён вместе с заказами (%(n)d). В статистике они не сохранены."
+msgstr "The client has been deleted together with the orders (%(n)d). They are not kept in the statistics."
+
+#: clients/views.py:156
+msgid "Клиент удалён."
+msgstr "The client has been deleted."
+
+#: core/apps.py:8
+msgid "общие компоненты интерфейса"
+msgstr "shared interface components"
+
+#: core/templates/core/coming_soon.html:12
+msgid "Пока можно работать с клиентами и услугами."
+msgstr "For now you can work with clients and services."
+
+#: core/templatetags/ui.py:76
+msgid "д"
+msgstr "d"
+
+#: core/templatetags/ui.py:76
+msgid "ч"
+msgstr "h"
+
+#: core/templatetags/ui.py:76
+#| msgid "%(n)d мин"
+msgid "мин"
+msgstr "min"
+
+#: core/templatetags/ui.py:110
+msgid "меньше минуты"
+msgstr "less than a minute"
+
+#: core/templatetags/ui.py:126 orders/deadlines.py:30 orders/templates/orders/calendar.html:22 orders/templates/orders/list.html:25 orders/views.py:86
+msgid "Просрочен"
+msgstr "Overdue"
+
+#: core/templatetags/ui.py:141
+msgid "без срока"
+msgstr "no deadline"
+
+#: orders/deadlines.py:31 orders/templates/orders/calendar.html:23 orders/views.py:87
+msgid "Скоро"
+msgstr "Soon"
+
+#: orders/deadlines.py:32 orders/templates/orders/calendar.html:24 orders/views.py:88
+msgid "В срок"
+msgstr "On time"
+
+#: orders/deadlines.py:87
+#, python-format
+msgid "Срока нет, день приёма: %(date)s"
+msgstr "No deadline, accepted on: %(date)s"
+
+#: orders/deadlines.py:89
+#, python-format
+msgid "Срок: %(date)s"
+msgstr "Deadline: %(date)s"
+
+#: orders/deadlines.py:103
+#, python-format
+msgid "Заказ №%(pk)s, %(client)s. %(state)s. %(when)s."
+msgstr "Order №%(pk)s, %(client)s. %(state)s. %(when)s."
+
+#: orders/forms.py:48
+msgid "Новый клиент (заполните телефон ниже)"
+msgstr "New client (fill in the phone below)"
+
+#: orders/forms.py:52
+msgid "Телефон нового клиента"
+msgstr "Phone of the new client"
+
+#: orders/forms.py:58
+msgid "Имя нового клиента"
+msgstr "Name of the new client"
+
+#: orders/forms.py:62 orders/templates/orders/detail.html:25
+msgid "Описание"
+msgstr "Description"
+
+#: orders/forms.py:65
+msgid "Что нужно сделать, пожелания клиента."
+msgstr "What needs to be done, the client’s wishes."
+
+#: orders/forms.py:67
+msgid "Пусто: текущий момент."
+msgstr "Empty: the current moment."
+
+#: orders/forms.py:70
+msgid "Пусто: дата приёма плюс длительность услуг × количество. Своя дата сохраняется до следующего изменения позиций."
+msgstr "Empty: the acceptance date plus the duration of the services × quantity. A date of your own is kept until the items are changed next time."
+
+#: orders/forms.py:72 orders/templates/orders/detail.html:32
+msgid "Дата завершения"
+msgstr "Completion date"
+
+#: orders/forms.py:73 orders/templates/orders/detail.html:36
+msgid "Дата отмены"
+msgstr "Cancellation date"
+
+#: orders/forms.py:98
+msgid "Выберите клиента в списке или укажите телефон нового клиента."
+msgstr "Choose a client from the list or enter the phone of a new client."
+
+#: orders/forms.py:136 orders/templates/orders/_item_row.html:7 orders/templates/orders/_item_row.html:11 orders/templates/orders/detail.html:50 stats/templates/stats/_ranking.html:10
+msgid "Услуга"
+msgstr "Service"
+
+#: orders/forms.py:137
+msgid "Выберите услугу"
+msgstr "Choose a service"
+
+#: orders/forms.py:141 orders/templates/orders/_item_row.html:17 orders/templates/orders/detail.html:51
+msgid "Количество"
+msgstr "Quantity"
+
+#: orders/forms.py:154
+msgid "Пусто: цена услуги."
+msgstr "Empty: the price of the service."
+
+#: orders/forms.py:186
+msgid "Добавьте в заказ хотя бы одну услугу."
+msgstr "Add at least one service to the order."
+
+#: orders/forms.py:188 orders/services.py:136 orders/services.py:256
+msgid "Одна услуга указана в заказе несколько раз."
+msgstr "One service is listed in the order several times."
+
+#: orders/models.py:32
+msgid "описание"
+msgstr "description"
+
+#: orders/models.py:34 orders/models.py:148
+msgid "статус"
+msgstr "status"
+
+#: orders/models.py:36 orders/models.py:135
+msgid "принят"
+msgstr "accepted"
+
+#: orders/models.py:39 orders/models.py:136
+msgid "плановое завершение"
+msgstr "planned completion"
+
+#: orders/models.py:40 orders/models.py:137
+msgid "завершён"
+msgstr "completed"
+
+#: orders/models.py:41 orders/models.py:138
+msgid "отменён"
+msgstr "canceled"
+
+#: orders/models.py:45 orders/models.py:103
+msgid "заказ"
+msgstr "order"
+
+#: orders/models.py:46
+msgid "заказы"
+msgstr "orders"
+
+#: orders/models.py:98
+#, python-format
+msgid "Заказ №%(pk)s"
+msgstr "Order №%(pk)s"
+
+#: orders/models.py:109 orders/models.py:204
+msgid "количество"
+msgstr "quantity"
+
+#: orders/models.py:112 orders/models.py:205
+msgid "цена за единицу"
+msgstr "price per unit"
+
+#: orders/models.py:116
+msgid "позиция заказа"
+msgstr "order item"
+
+#: orders/models.py:117
+msgid "позиции заказа"
+msgstr "order items"
+
+#: orders/models.py:153 orders/models.py:200
+msgid "архивный заказ"
+msgstr "archived order"
+
+#: orders/models.py:154
+msgid "архивные заказы"
+msgstr "archived orders"
+
+#: orders/models.py:192
+#, python-format
+msgid "Архивный заказ №%(pk)s"
+msgstr "Archived order №%(pk)s"
+
+#: orders/models.py:203
+msgid "название услуги"
+msgstr "service name"
+
+#: orders/models.py:209
+msgid "позиция архивного заказа"
+msgstr "archived order item"
+
+#: orders/models.py:210
+msgid "позиции архивных заказов"
+msgstr "archived order items"
+
+#: orders/services.py:132 orders/services.py:253
+msgid "Заказ должен содержать хотя бы одну услугу."
+msgstr "An order must contain at least one service."
+
+#: orders/services.py:138 orders/services.py:258
+msgid "Количество должно быть больше нуля."
+msgstr "The quantity must be greater than zero."
+
+#: orders/services.py:146
+#, python-format
+msgid "Услуги недоступны для новых заказов: %(names)s."
+msgstr "The services are not available for new orders: %(names)s."
+
+#: orders/services.py:214
+msgid "Даты заказа противоречат друг другу: плановая, завершения и отмены не могут быть раньше даты принятия."
+msgstr "The dates of the order contradict each other: the planned, completion and cancellation dates cannot be earlier than the acceptance date."
+
+#: orders/services.py:224 orders/views.py:214 orders/views.py:309
+msgid "Заказ не найден: возможно, он уже удалён."
+msgstr "Order not found: it may have been deleted already."
+
+#: orders/services.py:270
+#, python-format
+msgid "Услуги недоступны для новых позиций: %(names)s."
+msgstr "The services are not available for new items: %(names)s."
+
+#: orders/services.py:276
+msgid "Позиция не относится к этому заказу."
+msgstr "The item does not belong to this order."
+
+#: orders/services.py:328
+msgid "Неизвестный статус заказа."
+msgstr "Unknown order status."
+
+#: orders/services.py:341
+msgid "Архивная запись не найдена: возможно, она уже удалена."
+msgstr "Archive record not found: it may have been deleted already."
+
+#: orders/templates/orders/_item_row.html:31
+msgid "Удалить позицию"
+msgstr "Delete the item"
+
+#: orders/templates/orders/_item_row.html:34
+msgid "Убрать"
+msgstr "Remove"
+
+#: orders/templates/orders/archive_delete.html:3
+msgid "Удалить запись архива"
+msgstr "Delete the archive record"
+
+#: orders/templates/orders/archive_delete.html:5
+msgid "К архиву"
+msgstr "To the archive"
+
+#: orders/templates/orders/archive_delete.html:6
+#, python-format
+msgid "Удалить запись архива №%(n)s?"
+msgstr "Delete archive record №%(n)s?"
+
+#: orders/templates/orders/archive_delete.html:10 orders/templates/orders/delete.html:10
+msgid "сумма"
+msgstr "total"
+
+#: orders/templates/orders/archive_delete.html:11
+msgid "Запись исчезнет из статистики вместе с доходом по ней."
+msgstr "The record will disappear from the statistics together with its income."
+
+#: orders/templates/orders/archive_delete.html:18
+msgid "Удалить запись"
+msgstr "Delete the record"
+
+#: orders/templates/orders/archive_list.html:3 orders/templates/orders/archive_list.html:7
+msgid "Архив заказов"
+msgstr "Order archive"
+
+#: orders/templates/orders/archive_list.html:5 orders/templates/orders/detail.html:5 orders/templates/orders/form.html:5
+msgid "К списку заказов"
+msgstr "To the list of orders"
+
+#: orders/templates/orders/archive_list.html:9
+msgid "Здесь заказы, сохранённые только для статистики: без клиентов и описаний. Изменить их нельзя, но запись можно удалить."
+msgstr "These are orders kept only for the statistics: without clients and descriptions. They cannot be changed, but a record can be deleted."
+
+#: orders/templates/orders/archive_list.html:14
+msgid "Поиск по названию услуги"
+msgstr "Search by service name"
+
+#: orders/templates/orders/archive_list.html:20
+msgid "Все записи"
+msgstr "All records"
+
+#: orders/templates/orders/archive_list.html:31 orders/templates/orders/archive_list.html:34
+msgid "Архивные заказы"
+msgstr "Archived orders"
+
+#: orders/templates/orders/archive_list.html:37
+msgid "Запись"
+msgstr "Record"
+
+#: orders/templates/orders/archive_list.html:40
+msgid "Закрыт"
+msgstr "Closed"
+
+#: orders/templates/orders/archive_list.html:55
+#, python-format
+msgid "Удалить запись архива №%(n)s"
+msgstr "Delete archive record №%(n)s"
+
+#: orders/templates/orders/archive_list.html:55
+msgid "Удалить"
+msgstr "Delete"
+
+#: orders/templates/orders/archive_list.html:65
+msgid "Записей не нашли."
+msgstr "No records found."
+
+#: orders/templates/orders/archive_list.html:71
+msgid "Архив пуст."
+msgstr "The archive is empty."
+
+#: orders/templates/orders/archive_list.html:72
+msgid "Завершённые и отменённые заказы попадают сюда, когда вы удаляете их с сохранением в статистике."
+msgstr "Completed and canceled orders get here when you delete them while keeping them in the statistics."
+
+#: orders/templates/orders/calendar.html:3 orders/templates/orders/calendar.html:7
+msgid "Календарь сроков"
+msgstr "Deadline calendar"
+
+#: orders/templates/orders/calendar.html:9 orders/templates/orders/list.html:43 orders/templates/orders/list.html:46
+msgid "Список заказов"
+msgstr "List of orders"
+
+#: orders/templates/orders/calendar.html:16
+#, python-format
+msgid "Просрочено заказов: %(overdue_count)s. Среди них могут быть заказы вне выбранного периода."
+msgstr "Overdue orders: %(overdue_count)s. Some of them may be outside the selected period."
+
+#: orders/templates/orders/calendar.html:17
+msgid "Показать просроченные"
+msgstr "Show overdue"
+
+#: orders/templates/orders/calendar.html:21
+msgid "Обозначения"
+msgstr "Legend"
+
+#: orders/templates/orders/calendar.html:22 orders/templates/orders/detail.html:30
+msgid "срок прошёл"
+msgstr "deadline passed"
+
+#: orders/templates/orders/calendar.html:23
+msgid "срок в ближайшие сутки"
+msgstr "deadline within the next day"
+
+#: orders/templates/orders/calendar.html:24
+msgid "времени больше"
+msgstr "more time left"
+
+#: orders/templates/orders/calendar.html:30
+msgid "Не удалось загрузить сроки заказов. Проверьте, что приложение запущено, и повторите."
+msgstr "Could not load the order deadlines. Check that the application is running and try again."
+
+#: orders/templates/orders/calendar.html:31
+msgid "Повторить"
+msgstr "Retry"
+
+#: orders/templates/orders/calendar.html:36
+msgid "Календарь сроков заказов"
+msgstr "Calendar of order deadlines"
+
+#: orders/templates/orders/calendar.html:38
+msgid "Календарь не загрузился. Сроки заказов можно посмотреть в списке:"
+msgstr "The calendar did not load. You can see the order deadlines in the list:"
+
+#: orders/templates/orders/calendar.html:39
+msgid "принятые заказы по ближайшему сроку"
+msgstr "accepted orders by the nearest deadline"
+
+#: orders/templates/orders/delete.html:3 orders/templates/orders/delete.html:52 orders/templates/orders/detail.html:79
+msgid "Удалить заказ"
+msgstr "Delete the order"
+
+#: orders/templates/orders/delete.html:5 orders/templates/orders/form.html:5
+msgid "К заказу"
+msgstr "To the order"
+
+#: orders/templates/orders/delete.html:6
+#, python-format
+msgid "Удалить заказ №%(n)s?"
+msgstr "Delete order №%(n)s?"
+
+#: orders/templates/orders/delete.html:14
+msgid "Заказ будет удалён и сохранён в статистике: в архиве останутся только даты, названия услуг, количество и цены, без имени клиента, телефона и описания."
+msgstr "The order will be deleted and kept in the statistics: the archive keeps only dates, service names, quantities and prices, without the client’s name, phone and description."
+
+#: orders/templates/orders/delete.html:15 orders/templates/orders/delete.html:34
+msgid "Заказ будет удалён навсегда. Доход по нему исчезнет из статистики."
+msgstr "The order will be deleted for good. The income from it will disappear from the statistics."
+
+#: orders/templates/orders/delete.html:21
+msgid "Что сделать с заказом"
+msgstr "What to do with the order"
+
+#: orders/templates/orders/delete.html:27
+msgid "Заказ перейдёт в архив без имени клиента, телефона и описания: останутся только даты, названия услуг, количество и цены. Доход по нему сохранится в статистике."
+msgstr "The order will move to the archive without the client’s name, phone and description: only dates, service names, quantities and prices remain. The income from it stays in the statistics."
+
+#: orders/templates/orders/delete.html:38
+msgid "Выберите, что сделать с заказом."
+msgstr "Choose what to do with the order."
+
+#: orders/templates/orders/delete.html:42
+msgid "Заказ «Принят»: сохранять в статистике пока нечего, он будет удалён полностью. Если работа выполнена, лучше завершить заказ."
+msgstr "The order is “Accepted”: there is nothing to keep in the statistics yet, so it will be deleted completely. If the work is done, it is better to complete the order."
+
+#: orders/templates/orders/detail.html:3 orders/templates/orders/detail.html:7
+#, python-format
+msgid "Заказ №%(n)s"
+msgstr "Order №%(n)s"
+
+#: orders/templates/orders/detail.html:13
+msgid "Завершить заказ"
+msgstr "Complete the order"
+
+#: orders/templates/orders/detail.html:13
+msgid "Отменить заказ"
+msgstr "Cancel the order"
+
+#: orders/templates/orders/detail.html:13
+msgid "Вернуть в «Принят»"
+msgstr "Return to “Accepted”"
+
+#: orders/templates/orders/detail.html:16
+msgid "Изменить заказ"
+msgstr "Edit the order"
+
+#: orders/templates/orders/detail.html:43
+msgid "Позиции"
+msgstr "Items"
+
+#: orders/templates/orders/detail.html:44 orders/templates/orders/detail.html:47 orders/templates/orders/form.html:29
+msgid "Позиции заказа"
+msgstr "Order items"
+
+#: orders/templates/orders/detail.html:68 orders/templates/orders/detail.html:69
+msgid "Итого"
+msgstr "Total"
+
+#: orders/templates/orders/form.html:3 orders/templates/orders/form.html:6
+#, python-format
+msgid "Изменить заказ №%(n)s"
+msgstr "Edit order №%(n)s"
+
+#: orders/templates/orders/form.html:20
+#, python-format
+msgid "Использовать клиента «%(name)s» и сохранить заказ"
+msgstr "Use the client “%(name)s” and save the order"
+
+#: orders/templates/orders/form.html:39
+msgid "Цена копируется из услуги и не изменится, если цену услуги потом поменяют. Её можно исправить вручную."
+msgstr "The price is copied from the service and does not change if the service price is changed later. It can be corrected by hand."
+
+#: orders/templates/orders/form.html:46
+msgid "Даты заказа"
+msgstr "Order dates"
+
+#: orders/templates/orders/form.html:57
+msgid "Сохранить заказ"
+msgstr "Save the order"
+
+#: orders/templates/orders/list.html:3 orders/templates/orders/list.html:6 templates/base.html:27
+msgid "Заказы"
+msgstr "Orders"
+
+#: orders/templates/orders/list.html:8
+msgid "Календарь"
+msgstr "Calendar"
+
+#: orders/templates/orders/list.html:9
+msgid "Архив"
+msgstr "Archive"
+
+#: orders/templates/orders/list.html:17
+msgid "Поиск по клиенту, услуге, описанию или номеру"
+msgstr "Search by client, service, description or number"
+
+#: orders/templates/orders/list.html:23
+msgid "Все заказы"
+msgstr "All orders"
+
+#: orders/templates/orders/list.html:31
+msgid "Порядок"
+msgstr "Sort by"
+
+#: orders/templates/orders/list.html:33
+msgid "Новые сверху"
+msgstr "Newest first"
+
+#: orders/templates/orders/list.html:34
+msgid "Сначала ближайший срок"
+msgstr "Nearest deadline first"
+
+#: orders/templates/orders/list.html:75
+msgid "Заказов не нашли."
+msgstr "No orders found."
+
+#: orders/templates/orders/list.html:81
+msgid "Заказов пока нет."
+msgstr "There are no orders yet."
+
+#: orders/templates/orders/list.html:82
+msgid "Создайте первый заказ: выберите клиента и добавьте услуги. Если услуг или клиентов ещё нет, их можно добавить прямо в процессе."
+msgstr "Create the first order: choose a client and add services. If there are no services or clients yet, you can add them along the way."
+
+#: orders/views.py:69
+msgid "Сегодня"
+msgstr "Today"
+
+#: orders/views.py:70 stats/templates/stats/index.html:121
+msgid "Месяц"
+msgstr "Month"
+
+#: orders/views.py:71
+msgid "Неделя"
+msgstr "Week"
+
+#: orders/views.py:72
+msgid "Список"
+msgstr "List"
+
+#: orders/views.py:73
+msgid "Предыдущий период"
+msgstr "Previous period"
+
+#: orders/views.py:74
+msgid "Следующий период"
+msgstr "Next period"
+
+#: orders/views.py:75
+msgid "Текущий период"
+msgstr "Current period"
+
+#: orders/views.py:76
+msgid "Весь день"
+msgstr "All day"
+
+#: orders/views.py:77
+msgid "В этом периоде нет заказов со сроком."
+msgstr "There are no orders with a deadline in this period."
+
+#: orders/views.py:79
+msgid "Показать остальные заказы дня: $0"
+msgstr "Show the other orders of the day: $0"
+
+#: orders/views.py:80
+#, python-format
+msgid "ещё %d"
+msgstr "%d more"
+
+#: orders/views.py:81
+#, python-format
+msgid "Заказов со сроком в этом периоде: %(count)s"
+msgstr "Orders with a deadline in this period: %(count)s"
+
+#: orders/views.py:82
+#, python-format
+msgid "просрочено: %(count)s"
+msgstr "overdue: %(count)s"
+
+#: orders/views.py:83
+#, python-format
+msgid "скоро: %(count)s"
+msgstr "soon: %(count)s"
+
+#: orders/views.py:110
+msgid "Не удалось прочитать период."
+msgstr "Could not read the period."
+
+#: orders/views.py:202
+#, python-format
+msgid "Заказ №%(n)d завершён."
+msgstr "Order №%(n)d has been completed."
+
+#: orders/views.py:203
+#, python-format
+msgid "Заказ №%(n)d отменён."
+msgstr "Order №%(n)d has been canceled."
+
+#: orders/views.py:204
+#, python-format
+msgid "Заказ №%(n)d снова в статусе «Принят»."
+msgstr "Order №%(n)d is “Accepted” again."
+
+#: orders/views.py:268 orders/views.py:314
+#, python-format
+msgid "Заказ №%(n)d сохранён."
+msgstr "Order №%(n)d has been saved."
+
+#: orders/views.py:346
+msgid "Заказ «Принят» нельзя сохранить в статистике."
+msgstr "An “Accepted” order cannot be kept in the statistics."
+
+#: orders/views.py:349
+msgid "Заказ уже удалён."
+msgstr "The order has already been deleted."
+
+#: orders/views.py:352
+#, python-format
+msgid "Заказ №%(n)d удалён и сохранён в статистике."
+msgstr "Order №%(n)d has been deleted and kept in the statistics."
+
+#: orders/views.py:354
+#, python-format
+msgid "Заказ №%(n)d удалён без сохранения."
+msgstr "Order №%(n)d has been deleted without keeping."
+
+#: orders/views.py:412
+msgid "Запись архива уже удалена."
+msgstr "The archive record has already been deleted."
+
+#: orders/views.py:414
+#, python-format
+msgid "Запись архива №%(n)d удалена."
+msgstr "Archive record №%(n)d has been deleted."
+
+#: preferences/currency.py:11
+msgid "Br — белорусский рубль"
+msgstr "Br — Belarusian ruble"
+
+#: preferences/currency.py:12
+msgid "₽ — российский рубль"
+msgstr "₽ — Russian ruble"
+
+#: preferences/currency.py:13
+msgid "₴ — украинская гривна"
+msgstr "₴ — Ukrainian hryvnia"
+
+#: preferences/currency.py:14
+msgid "$ — доллар"
+msgstr "$ — dollar"
+
+#: preferences/currency.py:15
+msgid "€ — евро"
+msgstr "€ — euro"
+
+#: preferences/currency.py:16
+msgid "zł — польский злотый"
+msgstr "zł — Polish zloty"
+
+#: preferences/forms.py:16
+msgid "5 минут"
+msgstr "5 minutes"
+
+#: preferences/forms.py:17
+msgid "15 минут"
+msgstr "15 minutes"
+
+#: preferences/forms.py:18
+msgid "30 минут"
+msgstr "30 minutes"
+
+#: preferences/forms.py:19
+msgid "1 час"
+msgstr "1 hour"
+
+#: preferences/forms.py:20
+msgid "2 часа"
+msgstr "2 hours"
+
+#: preferences/forms.py:21
+msgid "4 часа"
+msgstr "4 hours"
+
+#: preferences/forms.py:22
+msgid "8 часов"
+msgstr "8 hours"
+
+#: preferences/forms.py:23
+msgid "Не выходить автоматически"
+msgstr "Do not sign out automatically"
+
+#: preferences/forms.py:42 preferences/templates/preferences/index.html:26
+msgid "Валюта"
+msgstr "Currency"
+
+#: preferences/forms.py:43
+msgid "Другой знак…"
+msgstr "Another symbol…"
+
+#: preferences/forms.py:44
+msgid "Это только подпись у сумм: уже введённые цены и суммы не пересчитываются."
+msgstr "This is only a label next to the amounts: prices and totals already entered are not recalculated."
+
+#: preferences/forms.py:47
+msgid "Свой знак валюты"
+msgstr "Your own currency symbol"
+
+#: preferences/forms.py:50
+msgid "Используется, если выше выбрано «Другой знак…». До 6 символов, без пробелов."
+msgstr "Used if “Another symbol…” is chosen above. Up to 6 characters, no spaces."
+
+#: preferences/forms.py:53
+msgid "Автоматический выход после бездействия"
+msgstr "Automatic sign-out after inactivity"
+
+#: preferences/forms.py:70
+msgid "Язык интерфейса"
+msgstr "Interface language"
+
+#: preferences/forms.py:71
+msgid "Заказ «Завершён»"
+msgstr "Order “Completed”"
+
+#: preferences/forms.py:72
+msgid "Заказ «Отменён»"
+msgstr "Order “Canceled”"
+
+#: preferences/forms.py:73
+msgid "Клиент, все заказы которого завершены или отменены"
+msgstr "A client whose orders are all completed or canceled"
+
+#: preferences/forms.py:74
+msgid "Положение знака"
+msgstr "Symbol position"
+
+#: preferences/forms.py:75
+msgid "Десятичный разделитель"
+msgstr "Decimal separator"
+
+#: preferences/forms.py:81
+msgid "Действует сразу после сохранения. Язык не связан с валютой и форматом чисел: их выбирают отдельно, ниже."
+msgstr "Takes effect right after saving. The language is not tied to the currency and number format: they are chosen separately, below."
+
+#: preferences/forms.py:95
+#, python-format
+msgid "%(n)s мин."
+msgstr "%(n)s min"
+
+#: preferences/forms.py:105
+msgid "Введите знак валюты."
+msgstr "Enter a currency symbol."
+
+#: preferences/forms.py:119
+msgid "В знаке валюты не должно быть пробелов."
+msgstr "The currency symbol must not contain spaces."
+
+#: preferences/forms.py:124
+msgid "Знак валюты может состоять из букв, точки и денежных знаков ($, €, £ и т. п.)."
+msgstr "A currency symbol may consist of letters, a dot and currency signs ($, €, £ and the like)."
+
+#: preferences/forms.py:126
+msgid "Этого знака нет в шрифте прайс-листа (PDF). Выберите другой знак."
+msgstr "This symbol is not in the font of the price list (PDF). Choose another symbol."
+
+#: preferences/forms.py:168
+msgid "Новый пароль совпадает с текущим."
+msgstr "The new password is the same as the current one."
+
+#: preferences/models.py:17
+msgid "Спрашивать"
+msgstr "Ask"
+
+#: preferences/models.py:18
+msgid "Сохранять в статистике"
+msgstr "Keep in the statistics"
+
+#: preferences/models.py:19
+msgid "Удалять без сохранения"
+msgstr "Delete without keeping"
+
+#: preferences/models.py:22
+msgid "После суммы"
+msgstr "After the amount"
+
+#: preferences/models.py:23
+msgid "Перед суммой"
+msgstr "Before the amount"
+
+#: preferences/models.py:26
+msgid "Запятая"
+msgstr "Comma"
+
+#: preferences/models.py:27
+msgid "Точка"
+msgstr "Point"
+
+#: preferences/templates/preferences/index.html:3 preferences/templates/preferences/index.html:5 templates/base.html:27
+msgid "Настройки"
+msgstr "Settings"
+
+#: preferences/templates/preferences/index.html:17
+msgid "Что делать при удалении"
+msgstr "What to do on deletion"
+
+#: preferences/templates/preferences/index.html:18
+msgid "«Сохранять в статистике» переносит заказ в архив без имени клиента, телефона и описания. «Спрашивать» оставляет выбор в диалоге удаления. Подтверждение удаления нужно всегда."
+msgstr "“Keep in the statistics” moves the order to the archive without the client’s name, phone and description. “Ask” leaves the choice to the deletion dialog. Confirmation of deletion is always required."
+
+#: preferences/templates/preferences/index.html:22
+msgid "Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения: в статистике им пока нечего учитывать."
+msgstr "An “Accepted” order and a client with such orders are always deleted without keeping: there is nothing to count for them in the statistics yet."
+
+#: preferences/templates/preferences/index.html:31
+msgid "Пример:"
+msgstr "Example:"
+
+#: preferences/templates/preferences/index.html:40
+msgid "Сохранить настройки"
+msgstr "Save the settings"
+
+#: preferences/templates/preferences/index.html:46
+msgid "Пароль и данные"
+msgstr "Password and data"
+
+#: preferences/templates/preferences/index.html:48 preferences/templates/preferences/password.html:14
+msgid "Сменить пароль"
+msgstr "Change the password"
+
+#: preferences/templates/preferences/index.html:50
+msgid "Сменить кодовую фразу"
+msgstr "Change the passphrase"
+
+#: preferences/templates/preferences/index.html:50
+msgid "Задать кодовую фразу"
+msgstr "Set a passphrase"
+
+#: preferences/templates/preferences/index.html:51
+#, python-format
+msgid "Задана %(when)s г. Она возвращает доступ, если забыт пароль."
+msgstr "Set on %(when)s. It restores access if the password is forgotten."
+
+#: preferences/templates/preferences/index.html:51
+msgid "Не задана: без неё забытый пароль можно сбросить только командой на компьютере."
+msgstr "Not set: without it a forgotten password can only be reset by a command on the computer."
+
+#: preferences/templates/preferences/password.html:3 preferences/templates/preferences/password.html:6
+msgid "Смена пароля"
+msgstr "Change the password"
+
+#: preferences/views.py:23
+msgid "Настройки сохранены."
+msgstr "Settings saved."
+
+#: preferences/views.py:35
+msgid "Пароль изменён."
+msgstr "The password has been changed."
+
+#: stats/periods.py:72
+msgid "Этот месяц"
+msgstr "This month"
+
+#: stats/periods.py:73
+msgid "Прошлый месяц"
+msgstr "Last month"
+
+#: stats/periods.py:74
+msgid "3 месяца"
+msgstr "3 months"
+
+#: stats/periods.py:75
+msgid "Этот год"
+msgstr "This year"
+
+#: stats/periods.py:78
+msgid "Всё время"
+msgstr "All time"
+
+#: stats/periods.py:116
+msgid "Укажите начало периода."
+msgstr "Enter the start of the period."
+
+#: stats/periods.py:120 stats/periods.py:126
+msgid "Введите дату в формате ДД.ММ.ГГГГ."
+msgstr "Enter the date in the DD.MM.YYYY format."
+
+#: stats/periods.py:122
+msgid "Укажите конец периода."
+msgstr "Enter the end of the period."
+
+#: stats/periods.py:128
+msgid "Начало периода позже его конца. Поменяйте даты местами."
+msgstr "The start of the period is later than its end. Swap the dates."
+
+#: stats/templates/stats/_ranking.html:28
+#, python-format
+msgid "Показаны первые %(limit)s из %(total)s услуг."
+msgstr "Showing the first %(limit)s of %(total)s services."
+
+#: stats/templates/stats/_ranking.html:31
+msgid "За этот период нет завершённых заказов."
+msgstr "There are no completed orders in this period."
+
+#: stats/templates/stats/index.html:3 stats/templates/stats/index.html:7 templates/base.html:27
+msgid "Статистика"
+msgstr "Statistics"
+
+#: stats/templates/stats/index.html:13
+msgid "Статистики пока нет."
+msgstr "There are no statistics yet."
+
+#: stats/templates/stats/index.html:14
+msgid "Она появится, когда в приложении будут заказы. Завершите заказ на его странице, и доход попадёт сюда."
+msgstr "They will appear when the application has orders. Complete an order on its page and the income will show up here."
+
+#: stats/templates/stats/index.html:15
+msgid "Перейти к заказам"
+msgstr "Go to orders"
+
+#: stats/templates/stats/index.html:21
+msgid "Период"
+msgstr "Period"
+
+#: stats/templates/stats/index.html:29
+msgid "С"
+msgstr "From"
+
+#: stats/templates/stats/index.html:33
+msgid "По"
+msgstr "To"
+
+#: stats/templates/stats/index.html:45
+msgid "Пока показан текущий месяц."
+msgstr "The current month is shown for now."
+
+#: stats/templates/stats/index.html:51
+msgid "Данные за период"
+msgstr "Data for the period"
+
+#: stats/templates/stats/index.html:54
+msgid "Входят заказы из архива; заказы, удалённые без сохранения, не учитываются."
+msgstr "Orders from the archive are included; orders deleted without keeping are not counted."
+
+#: stats/templates/stats/index.html:59
+msgid "Итоги периода"
+msgstr "Totals of the period"
+
+#: stats/templates/stats/index.html:62
+msgid "Доход за период"
+msgstr "Income for the period"
+
+#: stats/templates/stats/index.html:64
+msgid "За всё время:"
+msgstr "For all time:"
+
+#: stats/templates/stats/index.html:67
+msgid "Средний чек"
+msgstr "Average order value"
+
+#: stats/templates/stats/index.html:69
+msgid "Завершённых заказов:"
+msgstr "Completed orders:"
+
+#: stats/templates/stats/index.html:69 stats/templates/stats/index.html:79
+msgid "Нет завершённых заказов."
+msgstr "There are no completed orders."
+
+#: stats/templates/stats/index.html:72
+msgid "Среднее время выполнения"
+msgstr "Average completion time"
+
+#: stats/templates/stats/index.html:74
+msgid "От приёма до завершения"
+msgstr "From acceptance to completion"
+
+#: stats/templates/stats/index.html:77
+msgid "Доля заказов в срок"
+msgstr "Share of orders on time"
+
+#: stats/templates/stats/index.html:79
+#, python-format
+msgid "%(done)s из %(total)s завершённых"
+msgstr "%(done)s of %(total)s completed"
+
+#: stats/templates/stats/index.html:82
+msgid "Доля отменённых"
+msgstr "Share of canceled orders"
+
+#: stats/templates/stats/index.html:84
+#, python-format
+msgid "%(canceled)s из %(total)s закрытых"
+msgstr "%(canceled)s of %(total)s closed"
+
+#: stats/templates/stats/index.html:84
+msgid "Нет закрытых заказов."
+msgstr "There are no closed orders."
+
+#: stats/templates/stats/index.html:94 stats/templates/stats/index.html:115
+msgid "Доход по месяцам"
+msgstr "Income by month"
+
+#: stats/templates/stats/index.html:96
+msgid "Месяцы выбранного периода: заполненные точки на графике и полужирный шрифт в таблице."
+msgstr "Months of the selected period: filled points on the chart and bold type in the table."
+
+#: stats/templates/stats/index.html:97
+#, python-format
+msgid "Доход по месяцам, всего месяцев: %(months)s. Больше всего заработано в месяце «%(best)s»: %(income)s. Те же данные приведены в таблице рядом."
+msgstr "Income by month, months in total: %(months)s. The most was earned in the month “%(best)s”: %(income)s. The same data is in the table next to it."
+
+#: stats/templates/stats/index.html:99
+msgid "Завершено заказов"
+msgstr "Orders completed"
+
+#: stats/templates/stats/index.html:103
+msgid "В этих месяцах нет завершённых заказов. Выберите другой период."
+msgstr "There are no completed orders in these months. Choose another period."
+
+#: stats/templates/stats/index.html:114
+msgid "Данные по месяцам"
+msgstr "Data by month"
+
+#: stats/templates/stats/index.html:122 stats/templates/stats/index.html:160
+msgid "Завершено"
+msgstr "Completed"
+
+#: stats/templates/stats/index.html:123
+msgid "Доход"
+msgstr "Income"
+
+#: stats/templates/stats/index.html:129
+msgid "в периоде"
+msgstr "in the period"
+
+#: stats/templates/stats/index.html:148 stats/templates/stats/index.html:150
+msgid "Заказов за период"
+msgstr "Orders in the period"
+
+#: stats/templates/stats/index.html:152
+msgid "Показатель"
+msgstr "Indicator"
+
+#: stats/templates/stats/index.html:156
+msgid "Принято"
+msgstr "Accepted"
+
+#: stats/templates/stats/index.html:156
+msgid "по дате приёма"
+msgstr "by acceptance date"
+
+#: stats/templates/stats/index.html:160
+msgid "по дате завершения"
+msgstr "by completion date"
+
+#: stats/templates/stats/index.html:164
+msgid "Отменено"
+msgstr "Canceled"
+
+#: stats/templates/stats/index.html:164
+msgid "по дате отмены"
+msgstr "by cancellation date"
+
+#: stats/templates/stats/index.html:177 stats/templates/stats/index.html:178
+msgid "Услуги по выручке"
+msgstr "Services by revenue"
+
+#: stats/templates/stats/index.html:178
+msgid "Выручка"
+msgstr "Revenue"
+
+#: stats/templates/stats/index.html:188
+msgid "Услуги по частоте"
+msgstr "Services by frequency"
+
+#: stats/templates/stats/index.html:189
+msgid "Услуги по числу заказов"
+msgstr "Services by number of orders"
+
+#. Translators: a date format. Russian "дек 2026", English "Dec 2026" ("M Y").
+#: stats/views.py:18
+msgid "b Y"
+msgstr "M Y"
+
+#: templates/base.html:6 templates/base.html:18
+msgid "Учёт заказов"
+msgstr "Order book"
+
+#: templates/base.html:13
+msgid "Перейти к содержимому"
+msgstr "Skip to the content"
+
+#: templates/base.html:16
+msgid "Основная навигация"
+msgstr "Main navigation"
+
+#: templates/base.html:20
+msgid "Показать меню"
+msgstr "Show the menu"
+
+#: templates/base.html:38
+msgid "Выход"
+msgstr "Sign out"
+
+#: templates/includes/pagination.html:3
+msgid "Страницы"
+msgstr "Pages"
+
+#: templates/includes/pagination.html:6
+msgid "Предыдущая страница"
+msgstr "Previous page"
+
+#: templates/includes/pagination.html:6
+msgid "Предыдущая"
+msgstr "Previous"
+
+#: templates/includes/pagination.html:8
+#, python-format
+msgid "Страница %(n)s из %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+#: templates/includes/pagination.html:10
+msgid "Следующая страница"
+msgstr "Next page"
+
+#: templates/includes/pagination.html:10
+msgid "Следующая"
+msgstr "Next"

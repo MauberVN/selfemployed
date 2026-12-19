@@ -1,14 +1,14 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from core.templatetags.ui import duration_avg, percent
 
 NBSP = "\u00a0"
 
 
-class PercentTests(SimpleTestCase):
+class PercentTests(TestCase):
     def test_values(self):
         self.assertEqual(percent(Decimal("0.875")), f"87,5{NBSP}%")
         self.assertEqual(percent(Decimal("1")), f"100{NBSP}%")

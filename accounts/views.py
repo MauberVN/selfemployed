@@ -1,6 +1,7 @@
 import time
 
 from django.contrib import messages
+from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.db import transaction
 from django.shortcuts import redirect, render
@@ -11,6 +12,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import passphrase, throttle
 from .forms import PasswordLoginForm, PassphraseForm, RecoveryForm, SetupForm, SetupPassphraseForm
+from preferences.store import get_preferences
+
 from .owner import OWNER_USERNAME, get_owner, owner_exists
 
 # First-launch wizard: between the two steps the session keeps ONLY the hash of the password.
@@ -37,6 +40,25 @@ def setup(request):
         request.session[SETUP_KEY] = {"hash": form.password_hash(), "at": time.time()}
         return redirect("accounts:setup_passphrase")
     return render(request, "accounts/setup.html", {"form": form, "owner_username": OWNER_USERNAME})
+
+
+@require_POST
+def setup_language(request):
+    """First launch only: choose the interface language before the account exists.
+
+    Nobody is logged in yet, so this is allowed only while there is no user; later the language
+    is changed in the settings.  The choice is stored in the settings row (one source of truth).
+    """
+    if owner_exists():
+        return redirect("accounts:login")
+    language = request.POST.get("language")
+    if language in dict(settings.LANGUAGES):
+        prefs = get_preferences()
+        prefs.language = language
+        prefs.save(update_fields=["language"])
+    back = request.POST.get("next")
+    wizard_pages = {reverse("accounts:setup"), reverse("accounts:setup_passphrase")}
+    return redirect(back if back in wizard_pages else "accounts:setup")
 
 
 @require_http_methods(["GET", "POST"])

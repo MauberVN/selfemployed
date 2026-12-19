@@ -96,7 +96,7 @@
               <p class="text-secondary small">{% trans "Месяцы выбранного периода: заполненные точки на графике и полужирный шрифт в таблице." %}</p>
               {% blocktrans asvar chart_label with months=chart_summary.months best=chart_summary.best_label income=chart_summary.best_income|money %}Доход по месяцам, всего месяцев: {{ months }}. Больше всего заработано в месяце «{{ best }}»: {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
               <div class="chart-box">
-                <canvas id="income-chart" role="img" aria-label="{{ chart_label }}" data-currency="{% currency %}" data-orders-label="{% trans 'Завершено заказов' %}">{{ chart_label }}</canvas>
+                <canvas id="income-chart" role="img" aria-label="{{ chart_label }}" data-currency="{% currency %}" data-decimal="{% decimal_mark %}" data-orders-label="{% trans 'Завершено заказов' %}">{{ chart_label }}</canvas>
               </div>
               {{ chart_data|json_script:"stats-monthly" }}
             {% else %}

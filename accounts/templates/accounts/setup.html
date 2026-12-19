@@ -1,6 +1,7 @@
 {% extends "base_auth.html" %}
 {% load i18n %}
 {% block title %}{% trans "Первый запуск" %}{% endblock %}
+{% block auth_tools %}{% include "accounts/_language_switch.html" %}{% endblock %}
 {% block auth_title %}{% trans "Задайте пароль" %}{% endblock %}
 {% block auth_lead %}{% trans "Это первый запуск, шаг 1 из 2. Пароль защищает ваши данные: его нужно вводить при каждом входе. На следующем шаге вы придумаете кодовую фразу — она поможет войти, если пароль забудется." %}{% endblock %}
 {% block auth_body %}

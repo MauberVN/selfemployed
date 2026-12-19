@@ -8,6 +8,8 @@ from django.utils import timezone
 
 from catalog.models import Service
 from clients.models import Client
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 _MONEY = {
     "max_digits": 12,
@@ -18,30 +20,30 @@ _MONEY = {
 
 class Order(models.Model):
     class Status(models.TextChoices):
-        ACCEPTED = "accepted", "Принят"
-        COMPLETED = "completed", "Завершён"
-        CANCELED = "canceled", "Отменён"
+        ACCEPTED = "accepted", _("Принят")
+        COMPLETED = "completed", _("Завершён")
+        CANCELED = "canceled", _("Отменён")
 
     # A client cannot be deleted while they still have orders. Deleting a client is done by
     # a dedicated service function (step 2), which decides what happens to their orders.
     client = models.ForeignKey(
-        Client, on_delete=models.PROTECT, related_name="orders", verbose_name="клиент"
+        Client, on_delete=models.PROTECT, related_name="orders", verbose_name=_("клиент")
     )
-    description = models.TextField("описание", blank=True, default="")
+    description = models.TextField(_("описание"), blank=True, default="")
     status = models.CharField(
-        "статус", max_length=9, choices=Status.choices, default=Status.ACCEPTED
+        _("статус"), max_length=9, choices=Status.choices, default=Status.ACCEPTED
     )
-    accepted_at = models.DateTimeField("принят", default=timezone.now, db_default=Now())
+    accepted_at = models.DateTimeField(_("принят"), default=timezone.now, db_default=Now())
     # planned_at, completed_at and canceled_at are filled in automatically by database
     # triggers (step 2); they can still be edited by hand.
-    planned_at = models.DateTimeField("плановое завершение", blank=True)
-    completed_at = models.DateTimeField("завершён", null=True, blank=True)
-    canceled_at = models.DateTimeField("отменён", null=True, blank=True)
+    planned_at = models.DateTimeField(_("плановое завершение"), blank=True)
+    completed_at = models.DateTimeField(_("завершён"), null=True, blank=True)
+    canceled_at = models.DateTimeField(_("отменён"), null=True, blank=True)
 
     class Meta:
         db_table = "orders"
-        verbose_name = "заказ"
-        verbose_name_plural = "заказы"
+        verbose_name = _("заказ")
+        verbose_name_plural = _("заказы")
         ordering = ["-accepted_at"]
         indexes = [
             # list of current orders by deadline (the index holds only active orders)
@@ -93,26 +95,26 @@ class Order(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"Заказ №{self.pk}"
+        return gettext("Заказ №%(pk)s") % {"pk": self.pk}
 
 
 class OrderItem(models.Model):
     order = models.ForeignKey(
-        Order, on_delete=models.CASCADE, related_name="items", verbose_name="заказ"
+        Order, on_delete=models.CASCADE, related_name="items", verbose_name=_("заказ")
     )
     # A service that is used in an order cannot be deleted; make it inactive instead.
     service = models.ForeignKey(
-        Service, on_delete=models.PROTECT, related_name="order_items", verbose_name="услуга"
+        Service, on_delete=models.PROTECT, related_name="order_items", verbose_name=_("услуга")
     )
-    quantity = models.IntegerField("количество", validators=[MinValueValidator(1)])
+    quantity = models.IntegerField(_("количество"), validators=[MinValueValidator(1)])
     # Price per unit at the moment the service was added to the order: later changes of the
     # service price do not affect existing orders. Can be edited by hand.
-    unit_price = models.DecimalField("цена за единицу", **_MONEY)
+    unit_price = models.DecimalField(_("цена за единицу"), **_MONEY)
 
     class Meta:
         db_table = "order_items"
-        verbose_name = "позиция заказа"
-        verbose_name_plural = "позиции заказа"
+        verbose_name = _("позиция заказа")
+        verbose_name_plural = _("позиции заказа")
         constraints = [
             models.CheckConstraint(condition=Q(quantity__gt=0), name="order_items_quantity_positive"),
             models.CheckConstraint(
@@ -130,10 +132,10 @@ class OrderItem(models.Model):
 class ArchivedOrder(models.Model):
     """A closed order kept only for statistics. Holds no personal data."""
 
-    accepted_at = models.DateTimeField("принят")
-    planned_at = models.DateTimeField("плановое завершение")
-    completed_at = models.DateTimeField("завершён", null=True, blank=True)
-    canceled_at = models.DateTimeField("отменён", null=True, blank=True)
+    accepted_at = models.DateTimeField(_("принят"))
+    planned_at = models.DateTimeField(_("плановое завершение"))
+    completed_at = models.DateTimeField(_("завершён"), null=True, blank=True)
+    canceled_at = models.DateTimeField(_("отменён"), null=True, blank=True)
     # The status is derived from the dates by the database (generated column), so it can never
     # disagree with them.
     status = models.GeneratedField(
@@ -143,13 +145,13 @@ class ArchivedOrder(models.Model):
         ),
         output_field=models.CharField(max_length=9),
         db_persist=True,
-        verbose_name="статус",
+        verbose_name=_("статус"),
     )
 
     class Meta:
         db_table = "archived_orders"
-        verbose_name = "архивный заказ"
-        verbose_name_plural = "архивные заказы"
+        verbose_name = _("архивный заказ")
+        verbose_name_plural = _("архивные заказы")
         ordering = ["-accepted_at"]
         indexes = [
             models.Index(
@@ -187,7 +189,7 @@ class ArchivedOrder(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"Архивный заказ №{self.pk}"
+        return gettext("Архивный заказ №%(pk)s") % {"pk": self.pk}
 
 
 class ArchivedOrderItem(models.Model):
@@ -195,17 +197,17 @@ class ArchivedOrderItem(models.Model):
         ArchivedOrder,
         on_delete=models.CASCADE,
         related_name="items",
-        verbose_name="архивный заказ",
+        verbose_name=_("архивный заказ"),
     )
     # A copy of the service name: the service itself may be deleted later.
-    service_name = models.CharField("название услуги", max_length=150)
-    quantity = models.IntegerField("количество", validators=[MinValueValidator(1)])
-    unit_price = models.DecimalField("цена за единицу", **_MONEY)
+    service_name = models.CharField(_("название услуги"), max_length=150)
+    quantity = models.IntegerField(_("количество"), validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(_("цена за единицу"), **_MONEY)
 
     class Meta:
         db_table = "archived_order_items"
-        verbose_name = "позиция архивного заказа"
-        verbose_name_plural = "позиции архивных заказов"
+        verbose_name = _("позиция архивного заказа")
+        verbose_name_plural = _("позиции архивных заказов")
         indexes = [
             # top services in statistics
             models.Index(fields=["service_name"], name="archived_items_name_idx"),

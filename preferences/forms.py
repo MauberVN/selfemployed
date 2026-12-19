@@ -58,6 +58,7 @@ class PreferencesForm(forms.ModelForm):
     class Meta:
         model = Preferences
         fields = [
+            "language",
             "completed_order_rule",
             "canceled_order_rule",
             "client_rule",
@@ -66,6 +67,7 @@ class PreferencesForm(forms.ModelForm):
             "session_timeout_minutes",
         ]
         labels = {
+            "language": _("Язык интерфейса"),
             "completed_order_rule": _("Заказ «Завершён»"),
             "canceled_order_rule": _("Заказ «Отменён»"),
             "client_rule": _("Клиент, все заказы которого завершены или отменены"),
@@ -75,6 +77,10 @@ class PreferencesForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["language"].help_text = _(
+            "Действует сразу после сохранения. Язык не связан с валютой и форматом чисел: "
+            "их выбирают отдельно, ниже."
+        )
         symbol = self.instance.currency_symbol
         if not self.is_bound:
             if symbol in PRESET_SIGNS:

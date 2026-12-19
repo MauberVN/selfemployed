@@ -136,7 +136,7 @@
   }
 
   var calendar = new FullCalendar.Calendar(host, {
-    locale: "ru",
+    locale: config.locale || "ru",
     firstDay: 1,
     timeZone: "UTC",
     now: appNow,

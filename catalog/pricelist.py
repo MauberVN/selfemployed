@@ -14,6 +14,7 @@ from xml.sax.saxutils import escape
 from django.conf import settings
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_RIGHT
@@ -195,7 +196,7 @@ def render_price_list(services, generated_on: date | None = None) -> bytes:
         author="",
         subject=updated,
         creator=_("Учёт заказов самозанятого"),
-        lang=settings.LANGUAGE_CODE,
+        lang=get_language() or settings.LANGUAGE_CODE,
         displayDocTitle=True,
     )
     # A frame without inner padding: the table and the footer share the same left and right edges.

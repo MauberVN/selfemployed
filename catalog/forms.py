@@ -4,6 +4,8 @@ from django import forms
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.utils.translation import gettext_lazy as _
 
+from core.forms import AmountField
+
 from .models import Service
 
 
@@ -35,6 +37,7 @@ class ServiceForm(forms.ModelForm):
             "price": forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
         }
         localized_fields = ("price",)
+        field_classes = {"price": AmountField}
         error_messages = {"name": {"unique": _("Услуга с таким названием уже есть.")}}
 
     def __init__(self, *args, **kwargs):

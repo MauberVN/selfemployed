@@ -342,7 +342,7 @@ class CalendarFilesTests(SimpleTestCase):
         self.assertNotRegex(js, r"#[0-9A-Fa-f]{6}")
         self.assertNotIn("innerHTML", js)
         self.assertNotIn("animation", js)
-        self.assertIn('locale: "ru"', js)
+        self.assertIn('locale: config.locale', js)
         self.assertIn("firstDay: 1", js)
         # the server sends wall-clock times of the application time zone: nothing is converted
         self.assertIn('timeZone: "UTC"', js)

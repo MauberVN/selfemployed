@@ -12,6 +12,9 @@
 }
 .form-narrow { max-width: 640px; }
 .auth-wrap { max-width: 420px; margin: 8vh auto 0; }
+/* Language choice of the first-launch wizard: two quiet text buttons, the current one is bold. */
+.lang-switch { display: flex; justify-content: flex-end; gap: 0.25rem; margin-bottom: 0.5rem; }
+.lang-switch [aria-current="true"] { font-weight: 600; color: var(--se-text); text-decoration: none; }
 
 /* ---------- Иконки ---------- */
 .bi {

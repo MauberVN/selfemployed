@@ -27,6 +27,7 @@ NEW_PASSWORD = "copper-lake-4417"
 
 def form_data(**overrides):
     data = {
+        "language": "ru",
         "completed_order_rule": "ask",
         "canceled_order_rule": "ask",
         "client_rule": "ask",

@@ -4,31 +4,32 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 
 
 class Service(models.Model):
-    name = models.CharField("название", max_length=150, unique=True)
+    name = models.CharField(_("название"), max_length=150, unique=True)
     price = models.DecimalField(
-        "цена",
+        _("цена"),
         max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0"))],
     )
     estimated_duration = models.DurationField(
-        "оценочная длительность",
+        _("оценочная длительность"),
         default=timedelta(0),
-        help_text="Календарное время на одну штуку услуги.",
+        help_text=_("Календарное время на одну штуку услуги."),
     )
     is_active = models.BooleanField(
-        "активна",
+        _("активна"),
         default=True,
-        help_text="Неактивную услугу нельзя добавить в новые заказы.",
+        help_text=_("Неактивную услугу нельзя добавить в новые заказы."),
     )
 
     class Meta:
         db_table = "services"
-        verbose_name = "услуга"
-        verbose_name_plural = "услуги"
+        verbose_name = _("услуга")
+        verbose_name_plural = _("услуги")
         ordering = ["name"]
         constraints = [
             models.CheckConstraint(condition=Q(price__gte=0), name="services_price_non_negative"),

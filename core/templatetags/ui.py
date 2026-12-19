@@ -12,6 +12,7 @@ from django.templatetags.static import static
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.html import format_html
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -52,6 +53,12 @@ def display_name(client):
 
 
 @register.simple_tag
+def decimal_mark():
+    """The decimal mark of the settings ("," or "."): the chart formats its numbers with it."""
+    return "," if get_preferences().decimal_separator == "comma" else "."
+
+
+@register.simple_tag
 def currency():
     """The currency sign shown next to amounts."""
     return get_preferences().currency_symbol
@@ -65,29 +72,33 @@ def duration(value):
     total_minutes = int(value.total_seconds() // 60)
     days, rest = divmod(total_minutes, 24 * 60)
     hours, minutes = divmod(rest, 60)
+    # the units are taken out of the f-strings so that the catalog extraction sees them
+    day_unit, hour_unit, minute_unit = _("д"), _("ч"), _("мин")
     parts = []
     if days:
-        parts.append(f"{days}{NBSP}{_('д')}")
+        parts.append(f"{days}{NBSP}{day_unit}")
     if hours:
-        parts.append(f"{hours}{NBSP}{_('ч')}")
+        parts.append(f"{hours}{NBSP}{hour_unit}")
     if minutes:
-        parts.append(f"{minutes}{NBSP}{_('мин')}")
+        parts.append(f"{minutes}{NBSP}{minute_unit}")
     return " ".join(parts) or "—"
 
 
 @register.filter
 def percent(value):
-    """0.875 -> "87,5 %" (non-breaking space, decimal comma, no trailing ",0"); None -> "—"."""
+    """0.875 -> "87,5 %" (Russian) or "87.5%" (English); the decimal mark is the one of the settings; no trailing ",0"; None -> "—"."""
     if value is None or value == "":
         return "—"
     try:
         share = (Decimal(value) * 100).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
     except (InvalidOperation, TypeError, ValueError):
         return "—"
-    text = f"{share:.1f}".replace(".", ",")
-    if text.endswith(",0"):
+    mark = "," if get_preferences().decimal_separator == "comma" else "."
+    text = f"{share:.1f}".replace(".", mark)
+    if text.endswith(f"{mark}0"):
         text = text[:-2]
-    return f"{text}{NBSP}%"
+    # Russian typography puts a non-breaking space before the percent sign, English does not.
+    return f"{text}{NBSP}%" if get_language() == "ru" else f"{text}%"
 
 
 @register.filter
@@ -98,9 +109,6 @@ def duration_avg(value):
     if value.total_seconds() < 60:
         return _("меньше минуты")
     return duration(value)
-
-
-STATUS_LABELS = {"accepted": _("Принят"), "completed": _("Завершён"), "canceled": _("Отменён")}
 
 
 @register.filter

@@ -22,8 +22,17 @@
   var currency = canvas.dataset.currency || "";
   var ordersLabel = canvas.dataset.ordersLabel || "";
   var nbsp = "\u00a0";
-  var withCents = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  var whole = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  // Same notation as the amounts in the page (settings): a non-breaking space between groups of
+  // digits and the decimal mark of the settings, whatever the language of the interface is.
+  var mark = canvas.dataset.decimal === "." ? "." : ",";
+  function format(value, digits) {
+    return value
+      .toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      .replace(/,/g, nbsp)
+      .replace(".", mark);
+  }
+  var withCents = { format: function (value) { return format(value, 2); } };
+  var whole = { format: function (value) { return format(value, 0); } };
 
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 13;
