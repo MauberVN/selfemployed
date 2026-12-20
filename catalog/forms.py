@@ -55,10 +55,27 @@ class ServiceForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if not any(name in self.errors for name in ("days", "hours", "minutes")):
-            cleaned["estimated_duration"] = timedelta(
+            duration = timedelta(
                 days=cleaned.get("days") or 0,
                 hours=cleaned.get("hours") or 0,
                 minutes=cleaned.get("minutes") or 0,
             )
-            self.instance.estimated_duration = cleaned["estimated_duration"]
+            if duration <= timedelta(0):
+                # a service without a duration cannot give an order a planned date
+                message = _("Укажите длительность: не меньше одной минуты.")
+                for name in ("days", "hours", "minutes"):
+                    self.add_error(name, message)
+            else:
+                cleaned["estimated_duration"] = duration
+                self.instance.estimated_duration = duration
         return cleaned
+
+    @property
+    def duration_errors(self):
+        """The errors of the three duration fields, each message once (they are shown as a group)."""
+        messages = []
+        for name in ("days", "hours", "minutes"):
+            for message in self.errors.get(name, []):
+                if message not in messages:
+                    messages.append(message)
+        return messages

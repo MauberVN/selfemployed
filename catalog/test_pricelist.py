@@ -165,7 +165,7 @@ class PriceListViewTests(TestCase):
         self.assertEqual(self.client.post(self.url).status_code, 405)
 
     def test_download_is_a_pdf_attachment_named_after_the_day(self):
-        Service.objects.create(name="Логотип", price=Decimal("150"))
+        Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
@@ -175,28 +175,28 @@ class PriceListViewTests(TestCase):
         self.assertTrue(response.content.startswith(b"%PDF-"))
 
     def test_page_is_not_cached(self):
-        Service.objects.create(name="Логотип", price=Decimal("150"))
+        Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
         self.assertIn("no-store", self.client.get(self.url)["Cache-Control"])
 
     def test_only_active_services_by_name_ignoring_case(self):
-        Service.objects.create(name="яблоко", price=Decimal("1"))
-        Service.objects.create(name="Баннер", price=Decimal("2"))
-        Service.objects.create(name="арка", price=Decimal("3"))
-        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False)
+        Service.objects.create(name="яблоко", price=Decimal("1"), estimated_duration=timedelta(hours=1))
+        Service.objects.create(name="Баннер", price=Decimal("2"), estimated_duration=timedelta(hours=1))
+        Service.objects.create(name="арка", price=Decimal("3"), estimated_duration=timedelta(hours=1))
+        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False, estimated_duration=timedelta(hours=1))
         with mock.patch("catalog.views.render_price_list", return_value=b"%PDF-stub") as render:
             response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual([service.name for service in render.call_args.args[0]], ["арка", "Баннер", "яблоко"])
 
     def test_inactive_service_is_not_in_the_document(self):
-        Service.objects.create(name="Логотип", price=Decimal("150"))
-        Service.objects.create(name="Скрытая услуга", price=Decimal("4"), is_active=False)
+        Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
+        Service.objects.create(name="Скрытая услуга", price=Decimal("4"), is_active=False, estimated_duration=timedelta(hours=1))
         text = pdf_text(self.client.get(self.url).content)
         self.assertIn("Логотип", text)
         self.assertNotIn("Скрытая услуга", text)
 
     def test_no_active_services_leads_back_to_the_list_with_a_reason(self):
-        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False)
+        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False, estimated_duration=timedelta(hours=1))
         response = self.client.get(self.url)
         self.assertRedirects(response, reverse("catalog:list"))
         self.assertIn("нет активных услуг", " ".join(str(m) for m in get_messages(response.wsgi_request)))
@@ -212,7 +212,7 @@ class PriceListLinkTests(TestCase):
         self.url = reverse("catalog:price_list")
 
     def test_link_is_shown_when_there_is_an_active_service(self):
-        Service.objects.create(name="Логотип", price=Decimal("150"))
+        Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
         response = self.client.get(reverse("catalog:list"))
         self.assertContains(response, f'href="{self.url}"')
         self.assertContains(response, "Скачать прайс-лист (PDF)")
@@ -221,10 +221,10 @@ class PriceListLinkTests(TestCase):
         self.assertNotContains(self.client.get(reverse("catalog:list")), self.url)
 
     def test_link_is_not_shown_when_all_services_are_inactive(self):
-        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False)
+        Service.objects.create(name="Скрытая", price=Decimal("4"), is_active=False, estimated_duration=timedelta(hours=1))
         self.assertNotContains(self.client.get(reverse("catalog:list")), self.url)
 
     def test_link_stays_when_the_list_is_filtered_to_nothing(self):
-        Service.objects.create(name="Логотип", price=Decimal("150"))
+        Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
         response = self.client.get(reverse("catalog:list"), {"q": "нет такой"})
         self.assertContains(response, f'href="{self.url}"')

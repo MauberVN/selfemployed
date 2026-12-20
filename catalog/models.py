@@ -15,9 +15,10 @@ class Service(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0"))],
     )
+    # Required and strictly positive: the planned date of an order is calculated from it
+    # (CHECK services_duration_positive). There is deliberately no default value.
     estimated_duration = models.DurationField(
         _("оценочная длительность"),
-        default=timedelta(0),
         help_text=_("Календарное время на одну штуку услуги."),
     )
     is_active = models.BooleanField(
@@ -34,8 +35,8 @@ class Service(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(price__gte=0), name="services_price_non_negative"),
             models.CheckConstraint(
-                condition=Q(estimated_duration__gte=timedelta(0)),
-                name="services_duration_non_negative",
+                condition=Q(estimated_duration__gt=timedelta(0)),
+                name="services_duration_positive",
             ),
         ]
 

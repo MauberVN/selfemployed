@@ -3,10 +3,10 @@
 Period of reference: November 2026. Hand-calculated expectations are in test_queries.py.
 
   order  accepted        closed                    items                      note
-  O1     10-28 10:00     completed 11-02 12:00     Диагностика x1, Консульт x2  late (planned 10-29 10:00), total 200
+  O1     10-28 10:00     completed 11-02 12:00     Диагностика x1, Консульт x2  late (planned 10-29 11:00), total 200
   O2     11-03 09:00     completed 11-04 18:00     Диагностика x2               in time, total 200
-  O3     11-10 09:00     completed 11-10 18:00     Консультация x1              no deadline, same day: in time, total 50
-  O4     11-12 09:00     completed 11-14 10:00     Консультация x1              no deadline, next day: late, total 50
+  O3     11-10 09:00     completed 11-10 18:00     Консультация x1              no deadline (planned = accepted by hand), same day: in time, total 50
+  O4     11-12 09:00     completed 11-14 10:00     Консультация x1              no deadline (planned = accepted by hand), next day: late, total 50
   O5     11-20 09:00     canceled  11-21 09:00     Диагностика x1
   O6     11-25 09:00     (accepted)                Диагностика x1
   O8     11-30 08:00     completed 11-30 23:59     Диагностика x1               in time, last minute of November, total 100
@@ -34,11 +34,17 @@ def at(month, day, hour=0, minute=0, year=2026):
 def build_dataset():
     client = Client.objects.create(phone="+375291234567", name="Иван")
     audit = Service.objects.create(name="Диагностика", price=Decimal("100"), estimated_duration=timedelta(days=1))
-    advice = Service.objects.create(name="Консультация", price=Decimal("50"))  # no duration
+    advice = Service.objects.create(name="Консультация", price=Decimal("50"), estimated_duration=timedelta(minutes=30))
     orders = {}
 
-    def live(key, accepted, items, status="accepted", closed=None):
-        order = create_order(client, [OrderItemData(s, q) for s, q in items], accepted_at=accepted)
+    def live(key, accepted, items, status="accepted", closed=None, no_deadline=False):
+        # "no deadline": the planned date is set by hand to the accepted date
+        order = create_order(
+            client,
+            [OrderItemData(s, q) for s, q in items],
+            accepted_at=accepted,
+            planned_at=accepted if no_deadline else None,
+        )
         if status == "completed":
             Order.objects.filter(pk=order.pk).update(status="completed", completed_at=closed)
         elif status == "canceled":
@@ -48,8 +54,8 @@ def build_dataset():
 
     live("O1", at(10, 28, 10), [(audit, 1), (advice, 2)], "completed", at(11, 2, 12))
     live("O2", at(11, 3, 9), [(audit, 2)], "completed", at(11, 4, 18))
-    live("O3", at(11, 10, 9), [(advice, 1)], "completed", at(11, 10, 18))
-    live("O4", at(11, 12, 9), [(advice, 1)], "completed", at(11, 14, 10))
+    live("O3", at(11, 10, 9), [(advice, 1)], "completed", at(11, 10, 18), no_deadline=True)
+    live("O4", at(11, 12, 9), [(advice, 1)], "completed", at(11, 14, 10), no_deadline=True)
     live("O5", at(11, 20, 9), [(audit, 1)], "canceled", at(11, 21, 9))
     live("O6", at(11, 25, 9), [(audit, 1)])
     live("O8", at(11, 30, 8), [(audit, 1)], "completed", at(11, 30, 23, 59))

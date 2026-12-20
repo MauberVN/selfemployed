@@ -3,11 +3,12 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Case, F, Q, Value, When
-from django.db.models.functions import Now
+from django.db.models.functions import Cast, Now
 from django.utils import timezone
 
 from catalog.models import Service
 from clients.models import Client
+from .fields import OrderStatusField
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -30,7 +31,8 @@ class Order(models.Model):
         Client, on_delete=models.PROTECT, related_name="orders", verbose_name=_("клиент")
     )
     description = models.TextField(_("описание"), blank=True, default="")
-    status = models.CharField(
+    # PostgreSQL ENUM type order_status: the database refuses any other value.
+    status = OrderStatusField(
         _("статус"), max_length=9, choices=Status.choices, default=Status.ACCEPTED
     )
     accepted_at = models.DateTimeField(_("принят"), default=timezone.now, db_default=Now())
@@ -60,10 +62,6 @@ class Order(models.Model):
             ),
         ]
         constraints = [
-            models.CheckConstraint(
-                condition=Q(status__in=["accepted", "completed", "canceled"]),
-                name="orders_status_valid",
-            ),
             # completed_at is filled exactly when the status is "completed" ...
             models.CheckConstraint(
                 condition=(
@@ -140,10 +138,13 @@ class ArchivedOrder(models.Model):
     # disagree with them.
     status = models.GeneratedField(
         expression=Case(
-            When(completed_at__isnull=False, then=Value("completed")),
-            default=Value("canceled"),
+            When(
+                completed_at__isnull=False,
+                then=Cast(Value("completed"), output_field=OrderStatusField(max_length=9)),
+            ),
+            default=Cast(Value("canceled"), output_field=OrderStatusField(max_length=9)),
         ),
-        output_field=models.CharField(max_length=9),
+        output_field=OrderStatusField(max_length=9),
         db_persist=True,
         verbose_name=_("статус"),
     )

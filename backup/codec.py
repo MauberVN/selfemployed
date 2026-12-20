@@ -323,6 +323,13 @@ def _reset_sequences():
 def _database_message(exc: DatabaseError) -> str:
     diag = getattr(exc.__cause__, "diag", None)
     constraint = getattr(diag, "constraint_name", None)
+    if (
+        not constraint
+        and getattr(diag, "sqlstate", None) == "22P02"  # invalid_text_representation, in any server language
+        and "order_status" in (getattr(diag, "message_primary", "") or "")
+    ):
+        # a status that is not in the database type order_status (accepted / completed / canceled)
+        constraint = "order_status"
     if constraint:
         return _(
             "Данные в архиве нарушают правило базы данных «%(name)s». "

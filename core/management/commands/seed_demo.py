@@ -23,7 +23,7 @@ from clients.models import Client
 from orders.models import ArchivedOrder, Order, OrderItem
 from orders.services import delete_order
 
-# name, price (Br), estimated duration of one unit
+# name, price (Br), estimated duration of one unit (every service has one: it is required)
 SERVICES = [
     ("Диагностика", "25.00", timedelta(hours=1)),
     ("Чистка от пыли", "60.00", timedelta(hours=2)),
@@ -36,7 +36,7 @@ SERVICES = [
     ("Настройка сети", "50.00", timedelta(hours=2)),
     ("Восстановление данных", "200.00", timedelta(days=3)),
     ("Сборка компьютера", "250.00", timedelta(days=2)),
-    ("Консультация", "20.00", timedelta(0)),  # no duration: such orders have no deadline
+    ("Консультация", "20.00", timedelta(minutes=30)),
 ]
 
 FIRST_NAMES = ["Алексей", "Анна", "Борис", "Виктория", "Глеб", "Дарья", "Евгений", "Ирина", "Кирилл",
@@ -59,7 +59,7 @@ SERVICES_EN = [
     ("Network setup", "50.00", timedelta(hours=2)),
     ("Data recovery", "200.00", timedelta(days=3)),
     ("Computer build", "250.00", timedelta(days=2)),
-    ("Consultation", "20.00", timedelta(0)),
+    ("Consultation", "20.00", timedelta(minutes=30)),
 ]
 FIRST_NAMES_EN = ["Alex", "Anna", "Boris", "Victoria", "Glen", "Daria", "Eugene", "Irene", "Kyle",
                   "Laura", "Max", "Natalie", "Oliver", "Paula", "Roman", "Sophie", "Tim", "Julia"]
@@ -161,11 +161,11 @@ class Command(BaseCommand):
 
             completed = canceled = None
             if status == "completed":
-                base = work if work else timedelta(days=rng.uniform(0, 2))
+                base = work
                 completed = accepted + base * rng.uniform(0.4, 1.5) + timedelta(minutes=rng.randint(5, 90))
                 completed = min(completed, now - timedelta(minutes=5))
             elif status == "canceled":
-                base = work if work else timedelta(days=1)
+                base = work
                 canceled = accepted + base * rng.uniform(0.1, 1.0) + timedelta(minutes=rng.randint(5, 90))
                 canceled = min(canceled, now - timedelta(minutes=5))
             if (completed or canceled or accepted) < accepted:  # cannot happen, a guard for edits

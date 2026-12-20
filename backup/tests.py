@@ -442,7 +442,7 @@ class DatabaseRulesDuringRestoreTests(BackupTestBase):
             row = next(r for r in data["orders"] if r["status"] == "accepted")
             row["status"] = "bogus"
 
-        self.assertRolledBack(repack(codec.build_backup(), change), "orders_status_valid")
+        self.assertRolledBack(repack(codec.build_backup(), change), "order_status")
 
     def test_dangling_foreign_key(self):
         def change(manifest, data):
