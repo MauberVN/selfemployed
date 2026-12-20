@@ -48,7 +48,7 @@
             <tr{% if not service.is_active %} class="is-inactive"{% endif %}>
               <td><a class="row-title" href="{% url 'catalog:edit' service.pk %}">{{ service.name }}</a>{% if not service.is_active %}<span class="d-block d-sm-none text-muted-se small">{% trans "Неактивна" %}</span>{% endif %}</td>
               <td class="num">{{ service.price|money }}</td>
-              <td class="num d-none d-sm-table-cell">{% if service.estimated_duration %}{{ service.estimated_duration|duration }}{% else %}<span class="text-muted-se">{% trans "не задана" %}</span>{% endif %}</td>
+              <td class="num d-none d-sm-table-cell">{{ service.estimated_duration|duration }}</td>
               <td class="num d-none d-sm-table-cell">{{ service.used_in }}</td>
               <td class="d-none d-sm-table-cell">{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
               <td class="col-actions">
@@ -70,7 +70,7 @@
     <div class="card"><div class="card-body empty-state">
       {% icon "tags" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Услуг пока нет." %}</p>
-      <p class="text-secondary">{% trans "Добавьте первую услугу: название, цену и, если нужно, длительность. Они понадобятся для заказов." %}</p>
+      <p class="text-secondary">{% trans "Добавьте первую услугу: название, цену и длительность. Они понадобятся для заказов." %}</p>
       <a class="btn btn-primary" href="{% url 'catalog:create' %}">{% trans "Добавить услугу" %}</a>
     </div></div>
   {% endif %}

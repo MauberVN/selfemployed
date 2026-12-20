@@ -36,7 +36,7 @@
         </thead>
         <tbody>
           {% for order in orders %}
-            <tr>
+            <tr{% if order|is_overdue_order %} class="row-overdue"{% endif %}>
               <td><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
               <td>{{ order|status_pill }}</td>
               <td class="text-nowrap d-none d-sm-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>

@@ -101,7 +101,7 @@ class CalendarTestCase(TestCase):
         self.ivan = Client.objects.create(phone="+375291234567", name="Иван")
         self.nameless = Client.objects.create(phone="+375447654321")
         self.site = Service.objects.create(name="Сайт", price=Decimal("1250"), estimated_duration=timedelta(days=3))
-        self.free = Service.objects.create(name="Консультация", price=Decimal("20"))
+        self.free = Service.objects.create(name="Консультация", price=Decimal("20"), estimated_duration=timedelta(hours=1))
         self.now = timezone.now().replace(microsecond=0)
 
     def order(self, planned, accepted=None, client=None, service=None):
@@ -201,7 +201,7 @@ class EventsEndpointTests(CalendarTestCase):
 
     def test_an_order_without_a_deadline_is_an_all_day_event_on_its_day(self):
         accepted = self.now - timedelta(days=2)
-        order = create_order(self.ivan, [OrderItemData(self.free, 1)], accepted_at=accepted)
+        order = create_order(self.ivan, [OrderItemData(self.free, 1)], accepted_at=accepted, planned_at=accepted)
         self.assertEqual(order.planned_at, order.accepted_at)
         event = self.events()[0]
         self.assertTrue(event["allDay"])
@@ -299,9 +299,9 @@ class CalendarPageTests(CalendarTestCase):
         self.assertIn("js/orders-calendar.js", html)
         self.assertNotRegex(html, r"""(?:src|href)=["']https?://""")
 
-    def test_the_page_is_wide_and_belongs_to_the_orders_section(self):
+    def test_the_page_has_the_common_width_and_belongs_to_the_orders_section(self):
         html = self.get().content.decode()
-        self.assertIn('<body class="page-wide">', html)
+        self.assertNotIn("page-wide", html)  # one width for every page
         self.assertRegex(html, r'class="nav-link active" href="/orders/" aria-current="true"')
 
     def test_no_banner_without_overdue_orders(self):

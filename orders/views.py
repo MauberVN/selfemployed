@@ -17,7 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import rules
 from .deadlines import WindowError, deadline_event, parse_window
-from .forms import OrderForm, OrderItemFormSet
+from .forms import OrderForm, OrderItemEditFormSet, OrderItemFormSet
 from .models import ArchivedOrder, ArchivedOrderItem, Order
 from preferences.store import get_preferences
 
@@ -291,7 +291,7 @@ def order_edit(request, pk):
             "canceled_at": order.canceled_at,
         },
     )
-    formset = OrderItemFormSet(request.POST if posted else None, prefix=ITEM_PREFIX, initial=item_initial)
+    formset = OrderItemEditFormSet(request.POST if posted else None, prefix=ITEM_PREFIX, initial=item_initial)
 
     if posted and form.is_valid() and formset.is_valid():
         try:

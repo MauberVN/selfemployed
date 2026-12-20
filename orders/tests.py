@@ -1,7 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db import IntegrityError, connection, transaction
+from django.db import DataError, IntegrityError, connection, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
@@ -15,7 +15,7 @@ from .models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
 class OrderTestBase(TestCase):
     def setUp(self):
         self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
-        self.service = Service.objects.create(name="Логотип", price=Decimal("150.00"))
+        self.service = Service.objects.create(name="Логотип", price=Decimal("150.00"), estimated_duration=timedelta(hours=1))
         self.t0 = timezone.now()
 
     def make_order(self, **kwargs):
@@ -69,7 +69,19 @@ class OrderConstraintTests(OrderTestBase):
         self.assertIsNotNone(accepted_at)
 
     def test_unknown_status_is_rejected(self):
-        self.assert_rejected(status="unknown")
+        # the status is a PostgreSQL ENUM: the database refuses any other value
+        with self.assertRaises(DataError), transaction.atomic():
+            self.make_order(status="unknown")
+
+    def test_the_status_column_has_the_enum_type(self):
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT table_name, udt_name FROM information_schema.columns "
+                "WHERE column_name = 'status' AND table_name IN ('orders', 'archived_orders') ORDER BY 1"
+            )
+            self.assertEqual(cursor.fetchall(), [("archived_orders", "order_status"), ("orders", "order_status")])
+            cursor.execute("SELECT enum_range(NULL::order_status)::text")
+            self.assertEqual(cursor.fetchone()[0], "{accepted,completed,canceled}")
 
     def test_completed_needs_completed_at(self):
         self.assert_rejected(status="completed")

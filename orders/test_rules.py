@@ -61,7 +61,7 @@ class RuleDatabaseTests(TestCase):
         now = at(16, 12)
         client = Client.objects.create(phone="+375291234567")
         hour = Service.objects.create(name="Час", price=Decimal("10"), estimated_duration=timedelta(hours=1))
-        none = Service.objects.create(name="Без срока", price=Decimal("10"))
+        none = Service.objects.create(name="Без срока", price=Decimal("10"), estimated_duration=timedelta(hours=1))
         cases = [
             (hour, at(16, 10)),  # planned 11:00, passed
             (hour, at(16, 11)),  # planned 12:00 = now, not passed
@@ -70,8 +70,14 @@ class RuleDatabaseTests(TestCase):
             (none, at(15, 23, 59)),  # no deadline, yesterday
             (none, at(14, 9)),  # no deadline, long ago
         ]
-        orders = [create_order(client, [OrderItemData(s, 1)], accepted_at=a) for s, a in cases]
-        done = create_order(client, [OrderItemData(none, 1)], accepted_at=at(10, 9))
+        # no deadline = the planned date was set by hand to the accepted date (a service always has a duration)
+        orders = [
+            create_order(
+                client, [OrderItemData(s, 1)], accepted_at=a, planned_at=a if s is none else None
+            )
+            for s, a in cases
+        ]
+        done = create_order(client, [OrderItemData(none, 1)], accepted_at=at(10, 9), planned_at=at(10, 9))
         Order.objects.filter(pk=done.pk).update(status="completed")
 
         by_sql = set(Order.objects.filter(rules.overdue_q(now)).values_list("pk", flat=True))

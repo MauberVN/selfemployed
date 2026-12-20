@@ -91,9 +91,28 @@ class UpdateOrderTests(EditTestCase):
         order = self.edit([self.keep(quantity=3)])
         self.assertEqual(order.items.get().quantity, 3)
 
-    def test_the_service_of_a_line_cannot_be_substituted(self):
-        with self.assertRaises(ItemError):
+    def test_the_service_of_a_line_can_be_changed(self):
+        order = self.edit([ItemChange(self.day, 2, item_id=self.item.pk)])
+        line = order.items.get()
+        self.assertEqual((line.service, line.quantity, line.unit_price), (self.day, 2, self.day.price))
+        # the planned date follows the new service
+        self.assertEqual(order.planned_at - order.accepted_at, self.day.estimated_duration * 2)
+
+    def test_two_lines_can_swap_their_services(self):
+        self.edit([self.keep(), ItemChange(self.day, 1)])
+        first, second = self.order.items.order_by("pk")
+        order = self.edit(
+            [ItemChange(self.day, 1, item_id=first.pk), ItemChange(self.hour, 1, item_id=second.pk)]
+        )
+        self.assertEqual({i.service for i in order.items.all()}, {self.hour, self.day})
+
+    def test_a_line_cannot_get_an_inactive_service(self):
+        self.day.is_active = False
+        self.day.save()
+        with self.assertRaises(InactiveServiceError):
             self.edit([ItemChange(self.day, 2, item_id=self.item.pk)])
+
+    def test_a_line_of_another_order_is_refused(self):
         with self.assertRaises(ItemError):
             self.edit([ItemChange(self.hour, 2, item_id=999999)])
 

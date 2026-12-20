@@ -14,16 +14,26 @@ from core.templatetags.ui import phone
 
 from .services import ItemChange
 
-DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
+# The date fields show and accept "dd.mm.yyyy hh:mm". On the page a styled window (a calendar and
+# the time) opens over the field; without JavaScript the value can simply be typed.
+DATETIME_FORMAT = "%d.%m.%Y %H:%M"
+INPUT_FORMATS = [DATETIME_FORMAT, "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M"]
 
 
-def _datetime_field(label, help_text=""):
+def _datetime_field(label):
     return forms.DateTimeField(
         label=label,
         required=False,
-        input_formats=[DATETIME_FORMAT, "%Y-%m-%d %H:%M", "%d.%m.%Y %H:%M"],
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format=DATETIME_FORMAT),
-        help_text=help_text,
+        input_formats=INPUT_FORMATS,
+        widget=forms.DateTimeInput(
+            attrs={
+                "autocomplete": "off",
+                "inputmode": "numeric",
+                "placeholder": _("дд.мм.гггг чч:мм"),
+                "data-datetime": "",
+            },
+            format=DATETIME_FORMAT,
+        ),
     )
 
 
@@ -62,13 +72,9 @@ class OrderForm(forms.Form):
         label=_("Описание"),
         required=False,
         widget=forms.Textarea(attrs={"rows": 3}),
-        help_text=_("Что нужно сделать, пожелания клиента."),
     )
-    accepted_at = _datetime_field(_("Дата приёма"), _("Пусто: текущий момент."))
-    planned_at = _datetime_field(
-        _("Плановая дата"),
-        _("Пусто: дата приёма плюс длительность услуг × количество. Своя дата сохраняется до следующего изменения позиций."),
-    )
+    accepted_at = _datetime_field(_("Дата приёма"))
+    planned_at = _datetime_field(_("Плановая дата"))
     completed_at = _datetime_field(_("Дата завершения"))
     canceled_at = _datetime_field(_("Дата отмены"))
 
@@ -141,7 +147,8 @@ class OrderItemForm(forms.Form):
         label=_("Количество"),
         min_value=1,
         max_value=1_000_000,
-        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
+        # "no-spin": the little up/down arrows of the number field are hidden
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off", "class": "no-spin"}),
     )
     unit_price = AmountField(
         label=_("Цена за единицу"),
@@ -161,17 +168,15 @@ class OrderItemForm(forms.Form):
         condition = Q(is_active=True) | Q(pk=own_pk) if own_pk else Q(is_active=True)
         self.fields["service"].queryset = Service.objects.filter(condition).order_by(Lower("name"))
         self.fields["quantity"].widget.attrs.setdefault("min", 1)
-        self.service_name = ""
-        if self.is_existing and own_pk:
-            self.service_name = Service.objects.filter(pk=own_pk).values_list("name", flat=True).first() or ""
-
-    @property
-    def is_existing(self):
-        """A line that is already saved: its service is shown as text and cannot be changed."""
-        return bool(self.initial.get("item_id"))
 
 
 class BaseOrderItemFormSet(BaseFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        if "DELETE" in form.fields:
+            # a saved line is removed with the "Убрать" button: the page sets this hidden flag
+            form.fields["DELETE"].widget = forms.HiddenInput()
+
     def clean(self):
         super().clean()
         if any(self.errors):
@@ -192,7 +197,20 @@ class BaseOrderItemFormSet(BaseFormSet):
         result = []
         for form in self.forms:
             data = form.cleaned_data
-            if not data or "service" not in data:
+            if not data:
+                continue
+            if data.get("DELETE") and data.get("item_id"):
+                # a removed line is removed even if the rest of its fields is not valid
+                result.append(
+                    ItemChange(
+                        service=data.get("service"),
+                        quantity=data.get("quantity") or 1,
+                        item_id=data["item_id"],
+                        delete=True,
+                    )
+                )
+                continue
+            if "service" not in data:
                 continue
             result.append(
                 ItemChange(
@@ -206,6 +224,11 @@ class BaseOrderItemFormSet(BaseFormSet):
         return result
 
 
+# A new order starts with one empty line; an order that is edited starts with its own lines only
+# (a new line is added with the button).
 OrderItemFormSet = formset_factory(
     OrderItemForm, formset=BaseOrderItemFormSet, extra=1, can_delete=True, can_delete_extra=False
+)
+OrderItemEditFormSet = formset_factory(
+    OrderItemForm, formset=BaseOrderItemFormSet, extra=0, can_delete=True, can_delete_extra=False
 )

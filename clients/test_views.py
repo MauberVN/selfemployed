@@ -71,7 +71,7 @@ class ClientListTests(LoggedInTestCase):
         self.ivan = Client.objects.create(phone="+375291234567", name="Иван")
         self.anna = Client.objects.create(phone="+375447654321", name="Анна")
         self.nameless = Client.objects.create(phone="+375331000000")
-        service = Service.objects.create(name="Логотип", price=Decimal("100"))
+        service = Service.objects.create(name="Логотип", price=Decimal("100"), estimated_duration=timedelta(hours=1))
         create_order(self.ivan, [OrderItemData(service, 1)])
 
     def names(self, response):
@@ -140,7 +140,7 @@ class ClientDeleteTests(LoggedInTestCase):
     def setUp(self):
         super().setUp()
         self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
-        self.service = Service.objects.create(name="Логотип", price=Decimal("150"))
+        self.service = Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
 
     def closed_order(self, status):
         order = create_order(self.client_obj, [OrderItemData(self.service, 1)])

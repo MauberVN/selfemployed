@@ -1,16 +1,12 @@
 {% load i18n ui %}
-{# One line of the order: service, quantity, price per unit. Saved lines show the service as text. #}
+{# One line of the order: service, quantity, price per unit, "Убрать". Saved lines can be changed too; #}
+{# removing a saved line sets its hidden DELETE flag (the page script), a new line is just dropped. #}
 <div class="item-row" data-item-row>
   {{ form.item_id }}
+  {% if form.DELETE %}{{ form.DELETE }}{% endif %}
   <div class="item-service">
-    {% if form.is_existing %}
-      <span class="form-label d-block">{% trans "Услуга" %}</span>
-      <div class="item-service-name">{{ form.service_name }}</div>
-      {{ form.service.as_hidden }}
-    {% else %}
-      <label class="form-label" for="{{ form.service.id_for_label }}">{% trans "Услуга" %}</label>
-      {{ form.service|bs }}
-    {% endif %}
+    <label class="form-label" for="{{ form.service.id_for_label }}">{% trans "Услуга" %}</label>
+    {{ form.service|bs }}
     {% if form.service.errors %}<div class="field-error" id="{{ form.service.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.service.errors|join:" " }}</div></div>{% endif %}
   </div>
   <div class="item-quantity">
@@ -25,13 +21,6 @@
     {% if form.unit_price.errors %}<div class="field-error" id="{{ form.unit_price.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.unit_price.errors|join:" " }}</div></div>{% endif %}
   </div>
   <div class="item-remove">
-    {% if form.is_existing %}
-      <div class="form-check">
-        {{ form.DELETE|bs }}
-        <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">{% trans "Удалить позицию" %}</label>
-      </div>
-    {% else %}
-      <button type="button" class="btn btn-outline-primary" data-remove-row hidden>{% icon "x-lg" "me-1" %}{% trans "Убрать" %}</button>
-    {% endif %}
+    <button type="button" class="btn btn-outline-primary" data-remove-row hidden>{% icon "x-lg" "me-1" %}{% trans "Убрать" %}</button>
   </div>
 </div>

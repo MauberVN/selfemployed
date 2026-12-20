@@ -22,7 +22,7 @@ class LoggedInTestCase(TestCase):
 
 class ServiceFormTests(TestCase):
     def data(self, **extra):
-        data = {"name": "Логотип", "price": "150,50", "days": "", "hours": "", "minutes": "", "is_active": "on"}
+        data = {"name": "Логотип", "price": "150,50", "days": "", "hours": "1", "minutes": "", "is_active": "on"}
         data.update(extra)
         return data
 
@@ -39,10 +39,17 @@ class ServiceFormTests(TestCase):
         service = form.save()
         self.assertEqual(service.estimated_duration, timedelta(days=1, hours=2, minutes=30))
 
-    def test_empty_duration_is_zero(self):
-        form = ServiceForm(self.data())
+    def test_an_empty_or_zero_duration_is_refused(self):
+        for values in ({"hours": ""}, {"days": "0", "hours": "0", "minutes": "0"}):
+            with self.subTest(values=values):
+                form = ServiceForm(self.data(**values))
+                self.assertFalse(form.is_valid())
+                self.assertEqual(form.duration_errors, ["Укажите длительность: не меньше одной минуты."])
+
+    def test_one_minute_is_enough(self):
+        form = ServiceForm(self.data(hours="", minutes="1"))
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.save().estimated_duration, timedelta(0))
+        self.assertEqual(form.save().estimated_duration, timedelta(minutes=1))
 
     def test_invalid_values(self):
         for field, value in [("price", "-1"), ("price", "abc"), ("hours", "24"), ("minutes", "60"), ("days", "-1")]:
@@ -55,7 +62,7 @@ class ServiceFormTests(TestCase):
         self.assertEqual((form.initial["days"], form.initial["hours"], form.initial["minutes"]), (2, 3, 15))
 
     def test_name_uniqueness_message(self):
-        Service.objects.create(name="Логотип", price=1)
+        Service.objects.create(name="Логотип", price=1, estimated_duration=timedelta(hours=1))
         form = ServiceForm(self.data())
         self.assertFalse(form.is_valid())
         self.assertIn("Услуга с таким названием уже есть.", form.errors["name"])
@@ -72,11 +79,20 @@ class ServiceCrudTests(LoggedInTestCase):
         self.assertEqual(service.name, "Сайт")
         self.assertEqual(service.estimated_duration, timedelta(days=3))
         self.assertTrue(service.is_active)
-        self.client.post(reverse("catalog:edit", args=[service.pk]), {"name": "Сайт", "price": "600"})
+        self.client.post(
+            reverse("catalog:edit", args=[service.pk]), {"name": "Сайт", "price": "600", "days": "2", "hours": "0", "minutes": "0"}
+        )
         service.refresh_from_db()
         self.assertEqual(service.price, Decimal("600.00"))
         self.assertFalse(service.is_active)  # an unchecked box means inactive
-        self.assertEqual(service.estimated_duration, timedelta(0))
+        self.assertEqual(service.estimated_duration, timedelta(days=2))
+
+    def test_the_page_says_that_the_duration_is_needed(self):
+        response = self.client.post(
+            reverse("catalog:create"), {"name": "Сайт", "price": "500", "days": "", "hours": "", "minutes": ""}
+        )
+        self.assertContains(response, "Укажите длительность: не меньше одной минуты.", count=1)
+        self.assertNotContains(response, "(необязательно)")  # nothing optional in the duration group
 
     def test_new_service_form_is_active_by_default(self):
         response = self.client.get(reverse("catalog:create"))
@@ -84,7 +100,7 @@ class ServiceCrudTests(LoggedInTestCase):
         self.assertTrue(response.context["form"]["is_active"].value())
 
     def test_toggle_active(self):
-        service = Service.objects.create(name="Сайт", price=1)
+        service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         self.client.post(reverse("catalog:toggle", args=[service.pk]))
         service.refresh_from_db()
         self.assertFalse(service.is_active)
@@ -93,23 +109,23 @@ class ServiceCrudTests(LoggedInTestCase):
         self.assertTrue(service.is_active)
 
     def test_toggle_ignores_foreign_redirect(self):
-        service = Service.objects.create(name="Сайт", price=1)
+        service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         response = self.client.post(reverse("catalog:toggle", args=[service.pk]), {"next": "https://evil.example/"})
         self.assertRedirects(response, reverse("catalog:list"))
 
     def test_toggle_requires_post(self):
-        service = Service.objects.create(name="Сайт", price=1)
+        service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         self.assertEqual(self.client.get(reverse("catalog:toggle", args=[service.pk])).status_code, 405)
 
     def test_delete_unused_service(self):
-        service = Service.objects.create(name="Сайт", price=1)
+        service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         url = reverse("catalog:delete", args=[service.pk])
         self.assertContains(self.client.get(url), "не используется ни в одном заказе")
         self.assertRedirects(self.client.post(url), reverse("catalog:list"))
         self.assertFalse(Service.objects.exists())
 
     def test_used_service_cannot_be_deleted(self):
-        service = Service.objects.create(name="Сайт", price=1)
+        service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(service, 1)])
         url = reverse("catalog:delete", args=[service.pk])
         self.assertContains(self.client.get(url), "Позиций заказов с этой услугой: 1")
@@ -121,7 +137,7 @@ class ServiceListTests(LoggedInTestCase):
     def setUp(self):
         super().setUp()
         self.logo = Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=2))
-        self.site = Service.objects.create(name="Сайт", price=Decimal("1250"), is_active=False)
+        self.site = Service.objects.create(name="Сайт", price=Decimal("1250"), is_active=False, estimated_duration=timedelta(hours=1))
 
     def names(self, response):
         return [s.name for s in response.context["page_obj"]]

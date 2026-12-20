@@ -15,16 +15,18 @@
     {% include "includes/field.html" with field=form.price suffix=currency_sign %}
 
     <fieldset class="mb-3" aria-describedby="duration-help">
-      <legend class="form-label fs-6">{% trans "Оценочная длительность одной единицы" %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span></legend>
+      <legend class="form-label fs-6">{% trans "Оценочная длительность одной единицы" %}</legend>
       <div class="duration-row">
         {% for field in form.visible_fields %}{% if field.name == "days" or field.name == "hours" or field.name == "minutes" %}
           <div>
             <label class="form-label text-muted-se" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field|bs }}
-            {% if field.errors %}<div class="field-error" id="{{ field.auto_id }}_error">{% icon "exclamation-circle" %} {{ field.errors|join:" " }}</div>{% endif %}
           </div>
         {% endif %}{% endfor %}
       </div>
+      {% if form.duration_errors %}
+        <div class="field-error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.duration_errors|join:" " }}</div></div>
+      {% endif %}
       <div class="form-text" id="duration-help">{% trans "По ней считается плановая дата заказа: длительность × количество. Календарное время, без учёта выходных." %}</div>
     </fieldset>
 

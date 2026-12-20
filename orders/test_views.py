@@ -43,7 +43,7 @@ class OrdersTestCase(TestCase):
         self.anna = Client.objects.create(phone="+375447654321", name="Анна")
         self.logo = Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=2))
         self.site = Service.objects.create(name="Сайт", price=Decimal("1250"), estimated_duration=timedelta(days=3))
-        self.free = Service.objects.create(name="Консультация", price=Decimal("20"))
+        self.free = Service.objects.create(name="Консультация", price=Decimal("20"), estimated_duration=timedelta(hours=1))
 
     def order(self, client=None, services=((None, 1),), **kwargs):
         services = [(s or self.logo, q) for s, q in services]
@@ -62,7 +62,7 @@ class OrderListTests(OrdersTestCase):
     def test_list_shows_status_total_and_client(self):
         order = self.order(services=[(self.logo, 2)])
         response = self.client.get(reverse("orders:index"))
-        self.assertContains(response, f"№{order.pk}")
+        self.assertContains(response, f'>{order.pk}</a>')  # the "№" is in the column header only
         self.assertContains(response, "Иван")
         self.assertContains(response, f"300,00{NBSP}Br")
         self.assertContains(response, "status-accepted")
@@ -96,8 +96,11 @@ class OrderListTests(OrdersTestCase):
         self.assertContains(self.client.get(url, {"s": "overdue"}), "status-overdue")
 
     def test_zero_duration_order_is_overdue_only_after_its_day(self):
-        today = self.order(services=[(self.free, 1)])
-        yesterday = self.order(services=[(self.free, 1)], accepted_at=timezone.now() - timedelta(days=1, hours=1))
+        # no deadline: the planned date was set by hand to the accepted date
+        now = timezone.now()
+        past = now - timedelta(days=1, hours=1)
+        today = self.order(services=[(self.free, 1)], accepted_at=now, planned_at=now)
+        yesterday = self.order(services=[(self.free, 1)], accepted_at=past, planned_at=past)
         response = self.client.get(reverse("orders:index"), {"s": "overdue"})
         self.assertEqual(self.numbers(response), [yesterday.pk])
         self.assertNotIn(today.pk, self.numbers(response))
@@ -144,7 +147,9 @@ class OrderDetailTests(OrdersTestCase):
         order = self.order()
         html = self.client.get(reverse("orders:detail", args=[order.pk])).content.decode()
         self.assertEqual(html.count("btn btn-primary"), 1)
-        self.assertLess(html.index("Другие действия"), html.index("Удалить заказ"))
+        self.assertIn("Удалить заказ", html)
+        self.assertNotIn("Другие действия", html)  # the delete button stands alone, no heading, no rule
+        self.assertNotIn("<hr", html)
 
     def test_buttons_depend_on_the_status(self):
         order = self.order()
@@ -214,7 +219,7 @@ class OrderCreateTests(OrdersTestCase):
         self.assertIn('data-price="150.00"', html)  # the price travels with the option
         self.assertIn('id="item-template"', html)
         self.assertIn("js/order-form.js", html)
-        self.assertEqual(html.count("btn btn-primary"), 1)
+        self.assertEqual(html.split("<dialog")[0].count("btn btn-primary"), 1)  # the date window has its own
 
     def test_client_can_be_preselected_from_the_client_page(self):
         response = self.client.get(self.url, {"client": self.anna.pk})
@@ -355,11 +360,14 @@ class OrderEditTests(OrdersTestCase):
     def keep(self, **extra):
         return {"service": self.logo.pk, "quantity": 2, "unit_price": "150,00", "item_id": self.item.pk, **extra}
 
-    def test_form_shows_saved_lines_as_text(self):
+    def test_form_shows_saved_lines_as_editable_rows_with_a_remove_button(self):
         html = self.client.get(self.url).content.decode()
         self.assertIn("Изменить заказ №", html)
-        self.assertIn("Удалить позицию", html)
-        self.assertIn('class="item-service-name">Логотип', html)
+        self.assertIn("Сохранить изменения", html)
+        self.assertNotIn("Удалить позицию", html)  # no checkbox: the "Убрать" button of every row
+        self.assertNotIn('type="checkbox"', html)
+        self.assertIn("data-remove-row", html)
+        self.assertRegex(html, r'<option value="\d+"[^>]*selected[^>]*>Логотип</option>')  # a saved line has a service select
         self.assertNotIn("new_phone", html)  # no new client on the edit page
         self.assertIn("Старое", html)
 
@@ -395,17 +403,42 @@ class OrderEditTests(OrdersTestCase):
         self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
         self.assertEqual(self.order_obj.items.count(), 1)
 
-    def test_the_service_of_a_saved_line_cannot_be_substituted(self):
+    def test_the_service_of_a_saved_line_can_be_changed(self):
+        response = self.post([{**self.keep(), "service": self.site.pk, "unit_price": ""}])
+        self.assertRedirects(response, reverse("orders:detail", args=[self.order_obj.pk]))
+        line = self.order_obj.items.get()
+        self.assertEqual((line.service, line.quantity, line.unit_price), (self.site, 2, self.site.price))
+
+    def test_an_inactive_service_cannot_be_chosen_for_a_saved_line(self):
+        self.site.is_active = False
+        self.site.save()
         response = self.post([{**self.keep(), "service": self.site.pk}])
         self.assertEqual(response.status_code, 200)
-        self.item.refresh_from_db()
-        self.assertEqual(self.item.service, self.logo)
+        self.assertEqual(self.order_obj.items.get().service, self.logo)
+
+    def test_the_edit_page_starts_without_an_empty_new_line(self):
+        response = self.client.get(self.url)
+        self.assertEqual(len(response.context["formset"].forms), 1)  # only the saved line
+        self.assertContains(response, 'name="items-TOTAL_FORMS" value="1"')
+
+    def test_every_line_can_be_removed_but_the_order_cannot_be_saved_empty(self):
+        response = self.post([{**self.keep(), "delete": True}])
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertEqual(self.order_obj.items.count(), 1)
+
+    def test_a_removed_line_is_deleted_even_if_its_fields_are_not_valid(self):
+        other = {"service": self.site.pk, "quantity": 1}
+        data = items_data([self.keep(delete=True, quantity="abc"), other], initial=1)
+        data.update({"client": str(self.ivan.pk), "description": ""})
+        self.assertRedirects(self.client.post(self.url, data), reverse("orders:detail", args=[self.order_obj.pk]))
+        self.assertEqual([i.service for i in self.order_obj.items.all()], [self.site])
 
     def test_an_inactive_service_stays_in_its_line(self):
         self.logo.is_active = False
         self.logo.save()
         html = self.client.get(self.url).content.decode()
-        self.assertIn('class="item-service-name">Логотип', html)
+        self.assertRegex(html, r'<option value="\d+"[^>]*selected[^>]*>Логотип</option>')
         response = self.post([self.keep(quantity=3)])
         self.assertRedirects(response, reverse("orders:detail", args=[self.order_obj.pk]))
 
@@ -547,3 +580,73 @@ class VocabularyTests(OrdersTestCase):
         self.assertNotIn("Принято", clients)
         delete = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
         self.assertIn("Принят: 1. Завершён: 1. Отменён: 0.", delete)
+
+
+class InterfaceRequirementsTests(OrdersTestCase):
+    """The requests about the look of the orders pages."""
+
+    def test_the_list_columns_and_the_sort_choices(self):
+        order = self.order()
+        html = self.client.get(reverse("orders:index")).content.decode()
+        self.assertIn('<th scope="col" class="col-id">№</th>', html)
+        self.assertNotIn(f"№{order.pk}", html.split("<tbody>")[1])  # no "№" sign in the cells
+        for header in ("Статус", "Дата приёма", "Плановая дата"):
+            self.assertRegex(html, rf'<th scope="col" class="col-mid[^"]*">{header}</th>')
+        self.assertRegex(html, r'<th scope="col" class="col-wide">Клиент</th>')
+        self.assertRegex(html, r'<th scope="col" class="col-wide num">Сумма</th>')
+        self.assertIn(">Сначала новые<", html)
+        self.assertIn(">Ближе по сроку<", html)
+        self.assertNotIn("Новые сверху", html)
+
+    def test_an_overdue_order_keeps_its_status_and_gets_a_colour(self):
+        past = timezone.now() - timedelta(days=5)
+        order = self.order(accepted_at=past)
+        self.assertEqual(Order.objects.get(pk=order.pk).status, "accepted")
+        html = self.client.get(reverse("orders:index")).content.decode()
+        row = html.split("<tbody>")[1].split("</tr>")[0]
+        self.assertIn('class="row-overdue"', row)
+        self.assertIn("status-overdue", row)
+        self.assertIn("Принят", row)
+        self.assertNotIn("Просрочен<", row)
+        self.order(accepted_at=timezone.now())
+        html = self.client.get(reverse("orders:index")).content.decode()
+        self.assertEqual(html.count('class="row-overdue"'), 1)  # the fresh order is not tinted
+
+    def test_the_detail_header_has_the_number_and_the_status_on_one_line(self):
+        order = self.order()
+        html = self.client.get(reverse("orders:detail", args=[order.pk])).content.decode()
+        header = html.split('class="page-header"')[1].split("</div>\n  </div>")[0]
+        self.assertRegex(header, r'align-items-center[^>]*>\s*<h1[^>]*>Заказ №\d+</h1>\s*<span class="status')
+
+    def test_the_edit_form_has_no_hints_and_no_optional_marks(self):
+        order = self.order()
+        html = self.client.get(reverse("orders:edit", args=[order.pk])).content.decode()
+        for gone in (
+            "(необязательно)",
+            "Что нужно сделать, пожелания клиента.",
+            "Цена копируется из услуги",
+            "Пусто: текущий момент.",
+            "Пусто: дата приёма плюс",
+        ):
+            self.assertNotIn(gone, html)
+        self.assertRegex(html, r'<label class="form-label visually-hidden" for="id_client">')  # the heading names it
+
+    def test_the_date_fields_open_the_styled_window_and_the_quantity_has_no_arrows(self):
+        order = self.order()
+        html = self.client.get(reverse("orders:edit", args=[order.pk])).content.decode()
+        self.assertEqual(html.count("data-datetime"), 2)  # accepted and planned
+        self.assertIn('id="datetime-dialog"', html)
+        self.assertIn("js/datetime-picker.js", html)
+        self.assertNotIn('type="datetime-local"', html)  # not the plain browser picker
+        self.assertRegex(html, r'name="items-0-quantity"[^>]*class="[^"]*no-spin')
+        self.assertRegex(html, r'value="\d\d\.\d\d\.\d{4} \d\d:\d\d"')
+
+    def test_dates_typed_or_chosen_in_the_window_are_read(self):
+        order = self.order()
+        data = items_data([{"service": self.logo.pk, "quantity": 1, "item_id": order.items.get().pk}], initial=1)
+        data.update({"client": str(self.ivan.pk), "accepted_at": "05.03.2026 14:30", "planned_at": "07.03.2026 09:00"})
+        response = self.client.post(reverse("orders:edit", args=[order.pk]), data)
+        self.assertRedirects(response, reverse("orders:detail", args=[order.pk]))
+        order.refresh_from_db()
+        local = timezone.localtime(order.accepted_at)
+        self.assertEqual((local.day, local.month, local.hour, local.minute), (5, 3, 14, 30))

@@ -61,7 +61,7 @@ class InvalidDatesError(OrderServiceError):
 
 
 class ItemError(OrderServiceError):
-    """An item does not belong to the order or its service was substituted."""
+    """An item does not belong to the order."""
 
 
 # SQLSTATE codes raised by the stored procedures (see migration 0004)
@@ -99,11 +99,13 @@ class OrderItemData:
 class ItemChange:
     """One line of an edited order.
 
-    item_id is None for a new line. For an existing line the service cannot be changed (remove
-    the line and add a new one); unit_price=None keeps the stored price. delete=True removes it.
+    item_id is None for a new line. An existing line can get another service: it is then replaced
+    by a new line (an inactive service is refused, as for any new line); unit_price=None keeps the
+    stored price of an unchanged service and takes the price of the new one otherwise.
+    delete=True removes the line.
     """
 
-    service: Service
+    service: Optional[Service]  # None only for a removed line whose service field was not valid
     quantity: int
     unit_price: Optional[Decimal] = None
     item_id: Optional[int] = None
@@ -240,7 +242,7 @@ def update_order(
 
     The order is read again (and locked) here, so a stale object from a form cannot overwrite
     anything. Dates: a value equal (to the minute) to the stored one is not an edit.
-      * changing the lines recalculates the planned date (database trigger);
+      * changing the lines (also the service of a line) recalculates the planned date (trigger);
       * changing the accepted date recalculates it too, unless the planned date is also edited;
       * an edited planned date is applied after the lines, so it survives until the next
         change of the lines;
@@ -258,45 +260,49 @@ def update_order(
         raise InvalidQuantityError(_("Количество должно быть больше нуля."))
 
     existing = {item.pk: item for item in order.items.all()}
-    new_changes = [change for change in kept if change.item_id is None]
+    for change in changes:
+        if change.item_id is not None and change.item_id not in existing:
+            raise ItemError(_("Позиция не относится к этому заказу."))
+
+    def is_moved(change: ItemChange) -> bool:
+        """An existing line whose service was changed."""
+        return change.item_id is not None and existing[change.item_id].service_id != change.service.pk
+
+    # a line with another service counts as a new line: the service has to be active
+    added = [change for change in kept if change.item_id is None or is_moved(change)]
     active_ids = set(
         Service.objects.filter(
-            pk__in=[change.service.pk for change in new_changes], is_active=True
+            pk__in=[change.service.pk for change in added], is_active=True
         ).values_list("pk", flat=True)
     )
-    inactive = [change.service for change in new_changes if change.service.pk not in active_ids]
+    inactive = [change.service for change in added if change.service.pk not in active_ids]
     if inactive:
         names = ", ".join(service.name for service in inactive)
         raise InactiveServiceError(_("Услуги недоступны для новых позиций: %(names)s.") % {"names": names})
-    for change in changes:
-        if change.item_id is None:
-            continue
-        item = existing.get(change.item_id)
-        if item is None or item.service_id != change.service.pk:
-            raise ItemError(_("Позиция не относится к этому заказу."))
 
     original_planned = order.planned_at
 
-    # remove first, so that a service can be removed and added again in one edit
+    # Remove first (also the lines whose service changed), then change, then add: a service can
+    # be removed and added again, or two lines can swap their services, in one edit without
+    # meeting the "one line per service" constraint.
     for change in changes:
-        if change.delete and change.item_id is not None:
+        if change.item_id is not None and (change.delete or is_moved(change)):
             existing[change.item_id].delete()
     for change in kept:
-        if change.item_id is None:
-            OrderItem.objects.create(
-                order=order,
-                service=change.service,
-                quantity=change.quantity,
-                unit_price=(
-                    change.unit_price if change.unit_price is not None else change.service.price
-                ),
-            )
+        if change.item_id is None or is_moved(change):
             continue
         item = existing[change.item_id]
         new_price = change.unit_price if change.unit_price is not None else item.unit_price
         if item.quantity != change.quantity or item.unit_price != new_price:
             item.quantity, item.unit_price = change.quantity, new_price
             item.save(update_fields=["quantity", "unit_price"])
+    for change in added:
+        OrderItem.objects.create(
+            order=order,
+            service=change.service,
+            quantity=change.quantity,
+            unit_price=change.unit_price if change.unit_price is not None else change.service.price,
+        )
 
     fields = {"client": client, "description": description}
     if accepted_at is not None and not _same_minute(accepted_at, order.accepted_at):

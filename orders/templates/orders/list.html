@@ -30,8 +30,8 @@
       <div class="filter-field">
         <label class="form-label" for="sort">{% trans "Порядок" %}</label>
         <select class="form-select" id="sort" name="sort">
-          <option value="new"{% if sort == "new" %} selected{% endif %}>{% trans "Новые сверху" %}</option>
-          <option value="deadline"{% if sort == "deadline" %} selected{% endif %}>{% trans "Сначала ближайший срок" %}</option>
+          <option value="new"{% if sort == "new" %} selected{% endif %}>{% trans "Сначала новые" %}</option>
+          <option value="deadline"{% if sort == "deadline" %} selected{% endif %}>{% trans "Ближе по сроку" %}</option>
         </select>
       </div>
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
@@ -42,27 +42,27 @@
   {% if page_obj.object_list %}
     {% trans "Список заказов" as table_label %}
     <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-      <table class="table table-sm table-hover align-middle">
+      <table class="table table-sm table-hover align-middle table-orders">
         <caption class="visually-hidden">{% trans "Список заказов" %}</caption>
         <thead>
           <tr>
-            <th scope="col">{% trans "Заказ" %}</th>
-            <th scope="col">{% trans "Клиент" %}</th>
-            <th scope="col">{% trans "Статус" %}</th>
-            <th scope="col" class="d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
-            <th scope="col" class="d-none d-sm-table-cell">{% trans "Плановая дата" %}</th>
-            <th scope="col" class="num">{% trans "Сумма" %}</th>
+            <th scope="col" class="col-id">{% trans "№" %}</th>
+            <th scope="col" class="col-wide">{% trans "Клиент" %}</th>
+            <th scope="col" class="col-mid">{% trans "Статус" %}</th>
+            <th scope="col" class="col-mid d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
+            <th scope="col" class="col-mid d-none d-sm-table-cell">{% trans "Плановая дата" %}</th>
+            <th scope="col" class="col-wide num">{% trans "Сумма" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for order in page_obj %}
-            <tr>
-              <td class="text-nowrap"><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
-              <td><a class="row-title" href="{% url 'clients:detail' order.client_id %}">{{ order.client|display_name }}</a></td>
-              <td>{{ order|status_pill }}</td>
-              <td class="text-nowrap d-none d-md-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
-              <td class="text-nowrap d-none d-sm-table-cell">{{ order|planned_display }}</td>
-              <td class="num">{{ order.total|money }}</td>
+            <tr{% if order|is_overdue_order %} class="row-overdue"{% endif %}>
+              <td class="col-id text-nowrap"><a class="row-title" href="{% url 'orders:detail' order.pk %}">{{ order.pk }}</a></td>
+              <td class="col-wide"><a class="row-title" href="{% url 'clients:detail' order.client_id %}">{{ order.client|display_name }}</a></td>
+              <td class="col-mid">{{ order|status_pill }}</td>
+              <td class="col-mid text-nowrap d-none d-md-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="col-mid d-none d-sm-table-cell">{{ order|planned_display }}</td>
+              <td class="col-wide num">{{ order.total|money }}</td>
             </tr>
           {% endfor %}
         </tbody>
