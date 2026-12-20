@@ -41,6 +41,14 @@
   --se-text-muted: #475569;
   --se-border: #DBEAFE;
   --se-field-border: #64748B;
+  /* hover: buttons and fields "light up" (brighter colour and a soft glow) */
+  --se-primary-lit: #2F5BE0;
+  --se-danger-lit: #E02D2D;
+  --se-glow: rgba(59, 130, 246, 0.5);
+  --se-glow-danger: rgba(220, 38, 38, 0.45);
+  --se-glow-soft: rgba(30, 64, 175, 0.18);
+  --se-backdrop: rgba(15, 23, 42, 0.5);
+  --se-overdue-row: #FFFBEB;
 }
 
 /* ---------- Переопределение переменных Bootstrap ---------- */
@@ -76,8 +84,8 @@
 .btn-primary {
   --bs-btn-bg: #1E40AF;
   --bs-btn-border-color: #1E40AF;
-  --bs-btn-hover-bg: #1A3799;
-  --bs-btn-hover-border-color: #1A3799;
+  --bs-btn-hover-bg: #2F5BE0;
+  --bs-btn-hover-border-color: #2F5BE0;
   --bs-btn-active-bg: #172F85;
   --bs-btn-active-border-color: #172F85;
   --bs-btn-disabled-bg: #1E40AF;
@@ -87,8 +95,8 @@
 .btn-outline-primary {
   --bs-btn-color: #1E40AF;
   --bs-btn-border-color: #1E40AF;
-  --bs-btn-hover-bg: #1E40AF;
-  --bs-btn-hover-border-color: #1E40AF;
+  --bs-btn-hover-bg: #2F5BE0;
+  --bs-btn-hover-border-color: #2F5BE0;
   --bs-btn-active-bg: #172F85;
   --bs-btn-active-border-color: #172F85;
   --bs-btn-disabled-color: #1E40AF;
@@ -98,13 +106,17 @@
 .btn-danger {
   --bs-btn-bg: #DC2626;
   --bs-btn-border-color: #DC2626;
-  --bs-btn-hover-bg: #C21F1F;
-  --bs-btn-hover-border-color: #C21F1F;
+  --bs-btn-hover-bg: #E02D2D;
+  --bs-btn-hover-border-color: #E02D2D;
   --bs-btn-active-bg: #A91B1B;
   --bs-btn-active-border-color: #A91B1B;
   --bs-btn-focus-shadow-rgb: 220, 38, 38;
 }
 .btn { font-weight: 500; }
+/* hover: the button lights up. The fill is brighter (see the variables above) and a glow appears. */
+.btn:not(:disabled):not(.disabled):hover { box-shadow: 0 0 0 0.2rem var(--se-glow), 0 0 14px 2px var(--se-glow); }
+.btn-danger:not(:disabled):not(.disabled):hover { box-shadow: 0 0 0 0.2rem var(--se-glow-danger), 0 0 14px 2px var(--se-glow-danger); }
+.btn-link:not(:disabled):not(.disabled):hover { box-shadow: none; color: var(--se-primary-lit); }
 
 /* ---------- Типографика ---------- */
 body { font-feature-settings: "kern", "liga"; }
@@ -128,12 +140,21 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   border-color: #1E40AF;
   box-shadow: 0 0 0 0.2rem rgba(30, 64, 175, 0.25);
 }
+/* hover: the field lights up (frame in the primary colour and a soft glow), focus stays stronger */
+.form-control:hover:not(:disabled):not(:focus):not([readonly]),
+.form-select:hover:not(:disabled):not(:focus),
+.form-control[readonly]:hover:not(:disabled):not(:focus),
+.form-check-input:hover:not(:disabled) {
+  border-color: var(--se-primary);
+  box-shadow: 0 0 0 0.2rem var(--se-glow-soft);
+}
+.form-control:disabled, .form-select:disabled { background-color: #E2E8F0; }
 .form-check-input { border-color: #64748B; }
 .form-check-input:checked { background-color: #1E40AF; border-color: #1E40AF; }
 
 /* ---------- Навигация ---------- */
 .navbar .nav-link { color: #475569; font-weight: 500; }
-.navbar .nav-link:hover { color: #1E40AF; }
+.navbar .nav-link:hover { color: #1E40AF; background: var(--se-border); }
 .navbar .nav-link.active { color: #1E40AF; box-shadow: inset 0 -2px 0 #1E40AF; }
 @media (forced-colors: active) {
   .navbar .nav-link.active { border-bottom: 2px solid LinkText; }
@@ -142,6 +163,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 /* ---------- Статусы заказа ---------- */
 .status {
   display: inline-block;
+  border: 1px solid transparent;
   padding: 0.2em 0.6em;
   border-radius: 999px;
   font-size: 0.8125rem;
@@ -157,7 +179,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .status-accepted  { background: var(--se-accepted-bg); color: var(--se-accepted-fg); }
 .status-completed { background: #DCFCE7; color: #166534; }
 .status-canceled  { background: #E2E8F0; color: #334155; }
-.status-overdue   { background: var(--se-overdue-bg); color: var(--se-overdue-fg); }
+.status-overdue   { background: var(--se-overdue-bg); color: var(--se-overdue-fg); border-color: var(--se-overdue-fg); }
 /* Срок близко (ближайшие 24 часа): только в календаре и его легенде. */
 .status-soon      { background: var(--se-soon-bg); color: var(--se-soon-fg); }
 

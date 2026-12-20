@@ -1,6 +1,7 @@
 {% load i18n ui %}
 {# One form field: label above, hint, widget, error text below (not only colour). #}
-{# Optional parameters: suffix (text after the input, e.g. a currency), error_link_url + error_link_text (a link inside the error message). #}
+{# Optional parameters: suffix (text after the input, e.g. a currency), error_link_url + error_link_text (a link inside the error message), #}
+{# hide_optional (no "(необязательно)" after the label), label_hidden (the label is only for screen readers). #}
 <div class="mb-3">
   {% if field.field.widget.input_type == "checkbox" %}
     <div class="form-check">
@@ -8,7 +9,7 @@
       <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
     </div>
   {% else %}
-    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span>{% endif %}</label>
+    <label class="form-label{% if label_hidden %} visually-hidden{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and not hide_optional %} <span class="text-secondary fw-normal">({% trans "необязательно" %})</span>{% endif %}</label>
     {% if suffix %}
       <div class="input-group">{{ field|bs }}<span class="input-group-text">{{ suffix }}</span></div>
     {% else %}

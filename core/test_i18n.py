@@ -172,8 +172,8 @@ class EnglishInterfaceBase(TestCase):
         self.diagnostics = Service.objects.create(
             name="Diagnostics", price=Decimal("25.00"), estimated_duration=timedelta(hours=1)
         )
-        self.advice = Service.objects.create(name="Advice", price=Decimal("20.00"))
-        self.dormant = Service.objects.create(name="Old service", price=Decimal("5.00"), is_active=False)
+        self.advice = Service.objects.create(name="Advice", price=Decimal("20.00"), estimated_duration=timedelta(hours=1))
+        self.dormant = Service.objects.create(name="Old service", price=Decimal("5.00"), is_active=False, estimated_duration=timedelta(hours=1))
         self.alex = Client.objects.create(phone="+375291234567", name="Alex Smith")
         self.nameless = Client.objects.create(phone="+375331112233")
 
@@ -465,7 +465,7 @@ class AmountInputTests(EnglishInterfaceBase):
     def test_a_price_is_accepted_with_a_comma_or_a_point_in_english(self):
         for typed, saved in (("12,50", "12.50"), ("12.5", "12.50"), ("1 250,5", "1250.50")):
             with self.subTest(typed=typed):
-                self.client.post(reverse("catalog:create"), {"name": f"S {typed}", "price": typed})
+                self.client.post(reverse("catalog:create"), {"name": f"S {typed}", "price": typed, "hours": "1"})
                 self.assertEqual(Service.objects.get(name=f"S {typed}").price, Decimal(saved))
 
     def test_garbage_is_still_rejected(self):

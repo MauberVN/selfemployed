@@ -7,12 +7,13 @@
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script>document.documentElement.classList.add("js");</script>
   {% block head %}{% endblock %}
 </head>
-<body{% block body_attrs %}{% endblock %}>
-  {% block skip_link %}<a class="visually-hidden-focusable skip-link" href="#content">{% trans "Перейти к содержимому" %}</a>{% endblock %}
+<body{% if is_embedded %} class="is-embedded"{% endif %}{% block body_attrs %}{% endblock %}>
+  {% block skip_link %}{% if not is_embedded %}<a class="visually-hidden-focusable skip-link" href="#content">{% trans "Перейти к содержимому" %}</a>{% endif %}{% endblock %}
 
-  {% block navbar %}
+  {% block navbar %}{% if not is_embedded %}
   <nav class="navbar navbar-expand-md app-navbar" aria-label="{% trans 'Основная навигация' %}">
     <div class="container-app">
       <a class="navbar-brand" href="{% url 'orders:index' %}">{% icon "journal-check" "me-2" %}{% trans "Учёт заказов" %}</a>
@@ -23,30 +24,45 @@
       <div class="collapse navbar-collapse" id="mainNav">
         {% with section=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
         <ul class="navbar-nav me-auto">
-          {% url 'orders:index' as orders_url %}{% url 'clients:list' as clients_url %}{% url 'catalog:list' as services_url %}{% url 'stats:index' as stats_url %}{% url 'backup:index' as backup_url %}{% url 'preferences:index' as settings_url %}
-          {% trans "Заказы" as label_orders %}{% trans "Клиенты" as label_clients %}{% trans "Услуги" as label_services %}{% trans "Статистика" as label_stats %}{% trans "Резервная копия" as label_backup %}{% trans "Настройки" as label_settings %}
+          {% url 'orders:index' as orders_url %}{% url 'clients:list' as clients_url %}{% url 'catalog:list' as services_url %}{% url 'stats:index' as stats_url %}{% url 'preferences:index' as settings_url %}
+          {% trans "Заказы" as label_orders %}{% trans "Клиенты" as label_clients %}{% trans "Услуги" as label_services %}{% trans "Статистика" as label_stats %}
           {% include "includes/nav_link.html" with key="orders" href=orders_url label=label_orders %}
           {% include "includes/nav_link.html" with key="clients" href=clients_url label=label_clients %}
           {% include "includes/nav_link.html" with key="catalog" href=services_url label=label_services %}
           {% include "includes/nav_link.html" with key="stats" href=stats_url label=label_stats %}
-          {% include "includes/nav_link.html" with key="backup" href=backup_url label=label_backup %}
-          {% include "includes/nav_link.html" with key="preferences" href=settings_url label=label_settings %}
         </ul>
         {% endwith %}
-        <form method="post" action="{% url 'accounts:logout' %}" class="d-flex">
-          {% csrf_token %}
-          <button type="submit" class="nav-link nav-logout">{% icon "box-arrow-right" "me-1" %}{% trans "Выход" %}</button>
-        </form>
+        <div class="nav-tools">
+          {# the gear and "Настройки" open the settings window; without JavaScript the link is a page #}
+          <a class="nav-link nav-settings{% if request.resolver_match.app_name == 'preferences' or request.resolver_match.app_name == 'backup' %} active{% endif %}" href="{% url 'preferences:index' %}" data-settings-open>{% icon "gear" "me-1" %}{% trans "Настройки" %}</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-flex">
+            {% csrf_token %}
+            <button type="submit" class="nav-link nav-logout">{% icon "box-arrow-right" "me-1" %}{% trans "Выход" %}</button>
+          </form>
+        </div>
       </div>
     </div>
   </nav>
-  {% endblock %}
+  {% endif %}{% endblock %}
 
   <main id="content" class="container-app py-4" tabindex="-1">
     {% include "includes/messages.html" %}
     {% block content %}{% endblock %}
   </main>
 
+  {% if not is_embedded and request.user.is_authenticated %}
+  {# The settings window: an <iframe> with the settings pages inside a <dialog>, loaded when it opens. #}
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-dialog-title"
+          data-src="{% url 'preferences:index' %}">
+    <div class="settings-dialog-head">
+      <h2 class="h5 mb-0" id="settings-dialog-title">{% trans "Настройки" %}</h2>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-settings-close aria-label="{% trans 'Закрыть' %}">{% icon "x-lg" %}</button>
+    </div>
+    <iframe class="settings-frame" title="{% trans 'Настройки' %}" src="about:blank"></iframe>
+  </dialog>
+  <script src="{% static 'js/settings-window.js' %}" defer></script>
+  {% endif %}
+  {% if is_embedded %}<script src="{% static 'js/embedded.js' %}" defer></script>{% endif %}
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'js/form-focus.js' %}" defer></script>
   {% block scripts %}{% endblock %}

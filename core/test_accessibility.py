@@ -114,7 +114,7 @@ class TableTests(LoggedIn):
 
     def test_secondary_columns_are_hidden_on_narrow_screens(self):
         Client.objects.create(phone="+375291234567", name="Иван")
-        Service.objects.create(name="Логотип", price=1)
+        Service.objects.create(name="Логотип", price=1, estimated_duration=timedelta(hours=1))
         clients = self.client.get(reverse("clients:list")).content.decode()
         self.assertIn('class="num d-none d-sm-table-cell">Заказов', clients)
         services = self.client.get(reverse("catalog:list")).content.decode()
@@ -122,13 +122,13 @@ class TableTests(LoggedIn):
         self.assertIn('class="d-none d-sm-table-cell">Состояние', services)
 
     def test_inactive_state_stays_visible_as_text_on_narrow_screens(self):
-        Service.objects.create(name="Логотип", price=1, is_active=False)
+        Service.objects.create(name="Логотип", price=1, is_active=False, estimated_duration=timedelta(hours=1))
         html = self.client.get(reverse("catalog:list")).content.decode()
         self.assertIn('class="d-block d-sm-none text-muted-se small">Неактивна', html)
 
-    def test_zero_duration_is_worded(self):
-        Service.objects.create(name="Логотип", price=1)
-        self.assertContains(self.client.get(reverse("catalog:list")), "не задана")
+    def test_the_duration_is_always_shown(self):
+        Service.objects.create(name="Логотип", price=1, estimated_duration=timedelta(hours=1))
+        self.assertContains(self.client.get(reverse("catalog:list")), f"1{NBSP}ч")
 
     def test_nameless_client_shows_a_formatted_phone_everywhere(self):
         client = Client.objects.create(phone="+375331000000")
@@ -194,7 +194,7 @@ class ServiceFormTests(LoggedIn):
 class ServiceDeleteTests(LoggedIn):
     def setUp(self):
         super().setUp()
-        self.service = Service.objects.create(name="Сайт", price=Decimal("10"))
+        self.service = Service.objects.create(name="Сайт", price=Decimal("10"), estimated_duration=timedelta(hours=1))
 
     def used(self):
         create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(self.service, 1)])

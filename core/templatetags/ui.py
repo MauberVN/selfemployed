@@ -112,19 +112,34 @@ def duration_avg(value):
 
 
 @register.filter
+def is_overdue_order(order):
+    """True for an accepted order whose planned date has passed (the row is highlighted)."""
+    return is_overdue(
+        order.status, getattr(order, "accepted_at", None), getattr(order, "planned_at", None)
+    )
+
+
+@register.filter
 def status_pill(order):
     """A coloured pill with the status of an order (the text always carries the meaning).
 
-    "Просрочен" is not a status in the database: it is an accepted order whose planned date
-    has passed (the rule is in orders.rules). Works for archived orders too.
+    The pill always shows the real status. "Просрочен" is not a status: it is an accepted order
+    whose planned date has passed (the rule is in orders.rules), so such an order keeps the word
+    "Принят" and gets the overdue colours, an icon and a hidden note for screen readers.
+    Works for archived orders too.
     """
     status = order.status
-    css = f"status-{status}"
     label = _STATUS_LABELS[status]
-    planned = getattr(order, "planned_at", None)
-    if is_overdue(status, getattr(order, "accepted_at", None), planned):
-        css, label = "status-overdue", _("Просрочен")
-    return format_html('<span class="status {}">{}</span>', css, label)
+    if is_overdue_order(order):
+        note = _("срок прошёл")
+        return format_html(
+            '<span class="status status-overdue" title="{note}">{icon}{label}'
+            '<span class="visually-hidden"> — {note}</span></span>',
+            note=note,
+            icon=icon("exclamation-triangle-fill"),
+            label=label,
+        )
+    return format_html('<span class="status status-{}">{}</span>', status, label)
 
 
 @register.filter

@@ -61,7 +61,10 @@ class StatusPillTests(SimpleTestCase):
     def test_overdue_only_for_accepted_orders(self):
         late = status_pill(self.make("accepted", timedelta(days=-1)))
         self.assertIn("status-overdue", late)
-        self.assertIn("Просрочен", late)
+        # the status itself is not replaced: the word stays "Принят", the colour and the note show the delay
+        self.assertIn("Принят", late)
+        self.assertNotIn("Просрочен", late)
+        self.assertIn("срок прошёл", late)
 
 
 class IconTests(SimpleTestCase):

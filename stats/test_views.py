@@ -1,6 +1,6 @@
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -40,7 +40,7 @@ class AccessTests(StatsTestCase):
         response = self.get()
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="/stats/" aria-current="page"')
-        self.assertContains(response, '<body class="page-wide">')
+        self.assertNotContains(response, "page-wide")  # one width for every page
 
     def test_other_pages_are_not_wide(self):
         self.assertNotContains(self.client.get(reverse("clients:list")), "page-wide")
@@ -117,7 +117,7 @@ class SummaryRenderingTests(StatsTestCase):
 
         client = Client.objects.get()
         for number in range(9):
-            service = Service.objects.create(name=f"Услуга {number}", price=10 + number)
+            service = Service.objects.create(name=f"Услуга {number}", price=10 + number, estimated_duration=timedelta(hours=1))
             order = create_order(client, [OrderItemData(service, 1)], accepted_at=at(11, 15, 9))
             Order.objects.filter(pk=order.pk).update(status="completed", completed_at=at(11, 15, 10))
         html = self.get(**NOVEMBER).content.decode()
