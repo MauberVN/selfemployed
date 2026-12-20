@@ -140,7 +140,7 @@ class StoreTests(TestCase):
     def test_a_page_with_many_amounts_reads_the_row_once(self):
         owner = User.objects.create_user("owner", password=PASSWORD)
         self.client.force_login(owner)
-        service = Service.objects.create(name="Логотип", price=Decimal("10"))
+        service = Service.objects.create(name="Логотип", price=Decimal("10"), estimated_duration=timedelta(hours=1))
         client = Client.objects.create(phone="+375291234567")
         for _ in range(5):
             create_order(client, [OrderItemData(service, 1)])
@@ -224,7 +224,8 @@ class SettingsPageTests(LoggedIn):
         html = self.client.get(reverse("preferences:index")).content.decode()
         for text in ["Что делать при удалении", "Валюта", "Вход", "Сменить пароль", "Резервная копия"]:
             self.assertIn(text, html)
-        self.assertEqual(html.count("btn btn-primary"), 1)
+        # one primary button in the page; the backup forms (the last section) have their own
+        self.assertEqual(html.split('id="panel-backup"')[0].count("btn btn-primary"), 1)
         self.assertIn(f"1{NBSP}250,50{NBSP}Br", html)
 
     def test_every_field_has_a_label(self):
@@ -250,7 +251,7 @@ class SettingsPageTests(LoggedIn):
                 session_timeout_minutes="60",
             ),
         )
-        self.assertRedirects(response, reverse("preferences:index"))
+        self.assertRedirects(response, reverse("preferences:index") + "?section=language")
         prefs = Preferences.objects.get()
         self.assertEqual(
             (prefs.completed_order_rule, prefs.canceled_order_rule, prefs.client_rule),
@@ -280,12 +281,12 @@ class SettingsPageTests(LoggedIn):
         from catalog.pricelist import price_list_rows
 
         Preferences.objects.filter(pk=1).update(currency_symbol="₽")
-        service = Service(name="Сайт", price=Decimal("10"))
+        service = Service(name="Сайт", price=Decimal("10"), estimated_duration=timedelta(hours=1))
         self.assertEqual(price_list_rows([service])[0].price, f"10,00{NBSP}₽")
 
     def test_chart_gets_the_currency(self):
         Preferences.objects.filter(pk=1).update(currency_symbol="zł")
-        service = Service.objects.create(name="Сайт", price=Decimal("10"))
+        service = Service.objects.create(name="Сайт", price=Decimal("10"), estimated_duration=timedelta(hours=1))
         order = create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(service, 1)])
         change_status(order.pk, "completed")
         html = self.client.get(reverse("stats:index")).content.decode()
@@ -497,3 +498,52 @@ class DeleteRuleTests(order_tests.OrdersTestCase):
         self.closed_order()
         html = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
         self.assertIn('id="mode-archive"', html)
+
+
+class SettingsWindowTests(LoggedIn):
+    """The settings are a window: the sections in a column on the left, the section on the right."""
+
+    def test_the_sections_are_listed_in_a_column_and_the_backup_is_one_of_them(self):
+        html = self.client.get(reverse("preferences:index")).content.decode()
+        self.assertIn('role="tablist" aria-orientation="vertical"', html)
+        for key in ("language", "deletion", "currency", "login", "backup"):
+            self.assertIn(f'id="tab-{key}"', html)
+            self.assertIn(f'id="panel-{key}"', html)
+        self.assertIn('action="/settings/backup/export/"', html)
+
+    def test_the_requested_section_is_open(self):
+        html = self.client.get(reverse("preferences:index"), {"section": "currency"}).content.decode()
+        self.assertIn('data-active="currency"', html)
+        html = self.client.get(reverse("preferences:index"), {"section": "nonsense"}).content.decode()
+        self.assertIn('data-active="language"', html)
+
+    def test_a_mistake_opens_the_section_with_the_wrong_field(self):
+        response = self.client.post(
+            reverse("preferences:index"),
+            form_data(currency_choice="custom", currency_custom="", section="language"),
+        )
+        self.assertContains(response, 'data-active="currency"')
+
+    def test_the_navigation_has_the_settings_button_left_of_logout_and_no_backup_item(self):
+        html = self.client.get(reverse("orders:index")).content.decode()
+        gear = html.index('class="nav-link nav-settings')
+        logout = html.index('class="nav-link nav-logout')
+        self.assertLess(gear, logout)
+        self.assertIn("#gear", html[gear:logout])  # the icon is left of the word
+        self.assertLess(html[gear:logout].index("#gear"), html[gear:logout].index("Настройки"))
+        self.assertIn('id="settings-dialog"', html)  # the window that the button opens
+        self.assertNotIn('href="/settings/backup/"', html.split('id="mainNav"')[1].split("nav-tools")[0])
+
+    def test_inside_the_window_the_page_has_no_navigation(self):
+        response = self.client.get(reverse("preferences:index"), headers={"Sec-Fetch-Dest": "iframe"})
+        html = response.content.decode()
+        self.assertNotIn("<nav", html)
+        self.assertNotIn('id="settings-dialog"', html)
+        self.assertIn("is-embedded", html)
+        self.assertIn("js/embedded.js", html)
+        self.assertEqual(response["X-Frame-Options"], "SAMEORIGIN")
+
+    def test_a_normal_page_has_the_navigation(self):
+        html = self.client.get(reverse("preferences:index")).content.decode()
+        self.assertIn("<nav", html)
+        self.assertNotIn("is-embedded", html)

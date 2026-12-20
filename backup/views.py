@@ -1,25 +1,21 @@
 from django.contrib import messages
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
+
+from preferences.views import render_settings
 
 from . import codec
 from .forms import ExportForm, ImportForm
 
 
 def _render_page(request, export_form=None, import_form=None, status=200):
-    return render(
-        request,
-        "backup/index.html",
-        {
-            "export_form": export_form or ExportForm(prefix="export"),
-            "import_form": import_form or ImportForm(prefix="import"),
-            "counts": codec.current_counts(),
-        },
-        status=status,
+    """The backup is a section of the settings window."""
+    return render_settings(
+        request, active="backup", export_form=export_form, import_form=import_form, status=status
     )
 
 

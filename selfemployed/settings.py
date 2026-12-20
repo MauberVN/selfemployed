@@ -45,6 +45,9 @@ INSTALLED_APPS = [
     "preferences",
 ]
 
+# The settings window is an <iframe> of this same site, so the pages may be framed by themselves.
+X_FRAME_OPTIONS = "SAMEORIGIN"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # The interface language and the per-request settings cache.  It wraps everything below it
@@ -74,6 +77,7 @@ TEMPLATES = [
                 "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context.embedded",
             ],
         },
     },

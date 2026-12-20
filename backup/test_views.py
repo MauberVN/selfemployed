@@ -108,12 +108,14 @@ class PageTests(BackupPageTestCase):
         self.assertNotContains(response, "a-long-password", status_code=400)
         self.assertNotContains(response, "different-one", status_code=400)
 
-    def test_navigation_has_the_backup_link(self):
+    def test_the_backup_is_a_section_of_the_settings_and_not_a_menu_item(self):
+        self.assertEqual(reverse("backup:index"), "/settings/backup/")
         html = self.client.get(reverse("backup:index")).content.decode()
-        self.assertIn('href="/backup/" aria-current="page"', html)
+        self.assertIn('data-settings-window data-active="backup"', html)
         other = self.client.get(reverse("clients:list")).content.decode()
-        self.assertIn('href="/backup/"', other)
-        self.assertEqual(other.count('href="/backup/" aria-current'), 0)
+        self.assertNotIn("Резервная копия</a>", other)  # no link of its own in the navigation
+        settings = self.client.get(reverse("preferences:index")).content.decode()
+        self.assertIn('id="panel-backup"', settings)  # the section is in the settings window
 
     def test_pages_are_not_cached(self):
         response = self.client.get(reverse("backup:index"))
@@ -237,5 +239,7 @@ class ImportTests(BackupPageTestCase):
     def test_error_page_keeps_the_export_form_working(self):
         response = self.upload(b"garbage")
         html = response.content.decode()
-        self.assertEqual(len(re.findall(r"<form ", html)), 3)  # logout + export + import
-        self.assertIn('action="/backup/export/"', html)
+        # logout + settings + export + import
+        self.assertEqual(len(re.findall(r"<form ", html)), 4)
+        self.assertIn('action="/settings/backup/export/"', html)
+        self.assertIn('data-settings-window data-active="backup"', html)

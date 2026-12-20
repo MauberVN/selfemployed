@@ -79,7 +79,7 @@ class PreferencesForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["language"].help_text = _(
             "Действует сразу после сохранения. Язык не связан с валютой и форматом чисел: "
-            "их выбирают отдельно, ниже."
+            "их выбирают отдельно, в разделе «Валюта»."
         )
         symbol = self.instance.currency_symbol
         if not self.is_bound:
