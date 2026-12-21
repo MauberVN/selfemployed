@@ -2,10 +2,10 @@
 {% load static i18n tz ui %}
 {% block title %}{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}{% endblock %}
 {% block content %}
-  <a class="breadcrumb-back" href="{% if order %}{% url 'orders:detail' order.pk %}{% else %}{% url 'orders:index' %}{% endif %}">{% icon "arrow-left" "me-1" %}{% if order %}{% trans "К заказу" %}{% else %}{% trans "К списку заказов" %}{% endif %}</a>
+  {% if order %}{% trans "К заказу" as back_label %}{% back_link "orders:detail" back_label order.pk %}{% else %}{% trans "К списку заказов" as back_label %}{% back_link "orders:index" back_label %}{% endif %}
   <h1 class="h3 mb-3">{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}</h1>
 
-  <form method="post" class="form-order" novalidate>
+  <form method="post" class="form-order" data-guard novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
 

@@ -93,7 +93,7 @@ class OrderListTests(OrdersTestCase):
         self.assertEqual(self.numbers(self.client.get(url, {"s": "overdue"})), [overdue.pk])
         self.assertEqual(self.numbers(self.client.get(url, {"s": "completed"})), [done.pk])
         self.assertEqual(self.numbers(self.client.get(url, {"s": "canceled"})), [gone.pk])
-        self.assertContains(self.client.get(url, {"s": "overdue"}), "status-overdue")
+        self.assertContains(self.client.get(url, {"s": "overdue"}), "row-overdue")
 
     def test_zero_duration_order_is_overdue_only_after_its_day(self):
         # no deadline: the planned date was set by hand to the accepted date
@@ -104,7 +104,10 @@ class OrderListTests(OrdersTestCase):
         response = self.client.get(reverse("orders:index"), {"s": "overdue"})
         self.assertEqual(self.numbers(response), [yesterday.pk])
         self.assertNotIn(today.pk, self.numbers(response))
-        self.assertContains(self.client.get(reverse("orders:index")), "без срока")
+        html = self.client.get(reverse("orders:index")).content.decode()
+        # no "no deadline" note: such an order is due at 23:59 of the day it was accepted
+        self.assertNotIn("без срока", html)
+        self.assertIn("23:59", html)
 
     def test_search(self):
         a = self.order(self.ivan, [(self.logo, 1)])
@@ -143,10 +146,12 @@ class OrderDetailTests(OrdersTestCase):
         self.assertContains(response, "Завершить заказ")
         self.assertNotContains(response, "Вернуть в «Принят»")
 
-    def test_one_primary_button_and_delete_is_separate(self):
+    def test_the_actions_look_alike_and_delete_is_separate(self):
         order = self.order()
         html = self.client.get(reverse("orders:detail", args=[order.pk])).content.decode()
-        self.assertEqual(html.count("btn btn-primary"), 1)
+        main = html.split("<main")[1].split("</main>")[0]  # not the windows of the page frame
+        self.assertEqual(main.count("btn btn-primary"), 0)
+        self.assertEqual(main.count("btn btn-outline-primary"), 3)  # complete, cancel, edit; delete is the danger button
         self.assertIn("Удалить заказ", html)
         self.assertNotIn("Другие действия", html)  # the delete button stands alone, no heading, no rule
         self.assertNotIn("<hr", html)
@@ -164,7 +169,7 @@ class OrderDetailTests(OrdersTestCase):
     def test_overdue_note(self):
         order = self.order(accepted_at=timezone.now() - timedelta(days=3))
         response = self.client.get(reverse("orders:detail", args=[order.pk]))
-        self.assertContains(response, "status-overdue")
+        self.assertNotContains(response, "status-overdue")  # the pill does not change
         self.assertContains(response, "срок прошёл")
 
     def test_missing_order_is_404(self):
@@ -605,7 +610,8 @@ class InterfaceRequirementsTests(OrdersTestCase):
         html = self.client.get(reverse("orders:index")).content.decode()
         row = html.split("<tbody>")[1].split("</tr>")[0]
         self.assertIn('class="row-overdue"', row)
-        self.assertIn("status-overdue", row)
+        self.assertNotIn("status-overdue", row)  # the pill looks like any accepted one: only the row is tinted
+        self.assertIn("status-accepted", row)
         self.assertIn("Принят", row)
         self.assertNotIn("Просрочен<", row)
         self.order(accepted_at=timezone.now())

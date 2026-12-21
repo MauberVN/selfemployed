@@ -2,7 +2,7 @@
 {% load i18n ui %}
 {% block title %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% endblock %}
 {% block content %}
-  <a class="breadcrumb-back" href="{% url 'orders:index' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку заказов" %}</a>
+  {% trans "К списку заказов" as back_label %}{% back_link "orders:index" back_label %}
   <div class="page-header">
     {# number and status share one line and one vertical centre with the buttons on the right #}
     <div class="d-flex flex-wrap align-items-center gap-3">
@@ -10,11 +10,12 @@
       {{ order|status_pill }}
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
+      {# every action looks the same: an outlined button of one size (forms and links alike) #}
       {% for value, label in transitions %}
-        <form method="post" action="{% url 'orders:status' order.pk %}">
+        <form method="post" action="{% url 'orders:status' order.pk %}" class="d-flex">
           {% csrf_token %}
           <input type="hidden" name="status" value="{{ value }}">
-          <button type="submit" class="btn {% if value == 'completed' and order.status == 'accepted' %}btn-primary{% else %}btn-outline-primary{% endif %}">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в «Принят»" %}{% endif %}</button>
+          <button type="submit" class="btn btn-outline-primary">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в «Принят»" %}{% endif %}</button>
         </form>
       {% endfor %}
       <a class="btn btn-outline-primary" href="{% url 'orders:edit' order.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить заказ" %}</a>

@@ -17,7 +17,7 @@
   <div class="item-price">
     <label class="form-label" for="{{ form.unit_price.id_for_label }}">{% trans "Цена за единицу" %}</label>
     {% currency as currency_sign %}
-    <div class="input-group">{{ form.unit_price|bs }}<span class="input-group-text">{{ currency_sign }}</span></div>
+    {% if currency_sign %}<div class="input-group">{{ form.unit_price|bs }}<span class="input-group-text">{{ currency_sign }}</span></div>{% else %}{{ form.unit_price|bs }}{% endif %}
     {% if form.unit_price.errors %}<div class="field-error" id="{{ form.unit_price.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.unit_price.errors|join:" " }}</div></div>{% endif %}
   </div>
   <div class="item-remove">

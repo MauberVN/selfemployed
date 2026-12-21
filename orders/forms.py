@@ -188,6 +188,16 @@ class BaseOrderItemFormSet(BaseFormSet):
                 continue
             services.append(data["service"].pk)
         if not services:
+            # Lines were added on the page but none is filled in: Django skips such lines as "not
+            # filled in", so they have no errors of their own.  Mark what is missing in them (the
+            # fields turn red) instead of the general message, which is only for an order that has
+            # no lines at all.
+            blank = [form for form in self.forms if not form.cleaned_data and not self._should_delete_form(form)]
+            if blank:
+                for form in blank:
+                    for name in ("service", "quantity"):
+                        form.add_error(name, form.fields[name].error_messages["required"])
+                return
             raise forms.ValidationError(_("Добавьте в заказ хотя бы одну услугу."))
         if len(set(services)) != len(services):
             raise forms.ValidationError(_("Одна услуга указана в заказе несколько раз."))

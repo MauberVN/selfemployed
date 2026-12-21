@@ -311,7 +311,7 @@ def order_edit(request, pk):
         except OrderServiceError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, _("Заказ №%(n)d сохранён.") % {"n": order.pk})
+            messages.success(request, _("Изменения заказа №%(n)d сохранены.") % {"n": order.pk})
             return redirect("orders:detail", pk=order.pk)
     return render(request, "orders/form.html", {"form": form, "formset": formset, "order": order, "item_prefix": ITEM_PREFIX})
 
