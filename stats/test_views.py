@@ -92,11 +92,10 @@ class SummaryRenderingTests(StatsTestCase):
     def test_average_duration_is_worded(self):
         self.assertContains(self.get(**NOVEMBER), f"1{NBSP}д 14{NBSP}ч")  # ~38 hours
 
-    def test_period_is_written_out(self):
+    def test_the_period_is_not_repeated_in_a_sentence(self):
         html = self.get(**NOVEMBER).content.decode()
-        self.assertIn('<time datetime="2026-11-01">01.11.2026</time>', html)
-        self.assertIn('<time datetime="2026-11-30">30.11.2026</time>', html)
-        self.assertIn("заказы, удалённые без сохранения, не учитываются", html)
+        self.assertNotIn("Данные за период", html)
+        self.assertNotIn("по дате приёма", html)
 
     def test_services_are_ranked_with_text_values_and_hidden_bars(self):
         html = self.get(**NOVEMBER).content.decode()
@@ -109,7 +108,7 @@ class SummaryRenderingTests(StatsTestCase):
         orders = html[html.index('id="top-orders-title"'):]
         self.assertIn('<td class="num">5</td>', orders)
 
-    def test_only_the_top_is_shown_and_the_rest_is_announced(self):
+    def test_the_lists_show_every_service(self):
         from catalog.models import Service
         from clients.models import Client
         from orders.services import OrderItemData, create_order
@@ -121,7 +120,8 @@ class SummaryRenderingTests(StatsTestCase):
             order = create_order(client, [OrderItemData(service, 1)], accepted_at=at(11, 15, 9))
             Order.objects.filter(pk=order.pk).update(status="completed", completed_at=at(11, 15, 10))
         html = self.get(**NOVEMBER).content.decode()
-        self.assertEqual(html.count("Показаны первые 8 из 12 услуг."), 2)
+        self.assertEqual(html.count("Услуга 0"), 2)  # even the smallest one is in both lists
+        self.assertNotIn("Показаны первые", html)
 
 
 class ChartTests(StatsTestCase):
@@ -129,14 +129,30 @@ class ChartTests(StatsTestCase):
         super().setUp()
         build_dataset()
 
-    def test_twelve_months_ending_with_the_period(self):
-        data = self.chart_data(self.get(**NOVEMBER))
+    def test_twelve_months_ending_with_a_longer_period(self):
+        data = self.chart_data(self.get(**{"from": "2026-09-15", "to": "2026-11-30"}))
         self.assertEqual(len(data["labels"]), 12)
         self.assertEqual(data["labels"][-1], "ноя 2026")
         self.assertEqual(data["labels"][0], "дек 2025")
         self.assertEqual(data["values"][-1], 830.0)
         self.assertEqual(data["counts"][-1], 7)
-        self.assertEqual(data["inPeriod"], [False] * 11 + [True])
+        self.assertEqual(data["inPeriod"], [False] * 9 + [True] * 3)
+
+    def test_the_step_follows_the_length_of_the_period(self):
+        cases = [
+            ("2026-11-02", "2026-11-08", "day", 7),
+            ("2026-11-01", "2026-11-30", "week", 6),
+            ("2026-01-01", "2026-12-31", "month", 12),
+            ("2024-01-01", "2026-12-31", "year", 3),
+        ]
+        for start, end, unit, steps in cases:
+            with self.subTest(unit=unit):
+                response = self.get(**{"from": start, "to": end})
+                self.assertEqual(response.context["unit"], unit)
+                self.assertEqual(len(response.context["month_rows"]), steps)
+
+    def test_a_step_that_does_not_fit_the_period_is_ignored(self):
+        self.assertEqual(self.get(**NOVEMBER, g="year").context["unit"], "week")
 
     def test_months_of_the_period_are_marked(self):
         data = self.chart_data(self.get(**{"from": "2026-10-15", "to": "2026-12-02"}))
@@ -145,35 +161,34 @@ class ChartTests(StatsTestCase):
         self.assertEqual(data["inPeriod"][:-3], [False] * 9)
 
     def test_a_long_period_widens_the_chart(self):
-        data = self.chart_data(self.get(**{"from": "2024-01-01", "to": "2026-12-31"}))
+        data = self.chart_data(self.get(**{"from": "2024-01-01", "to": "2026-12-31", "g": "month"}))
         self.assertEqual(len(data["labels"]), 36)
         self.assertTrue(all(data["inPeriod"]))
 
     def test_chart_has_a_text_alternative_and_a_table(self):
         html = self.get(**NOVEMBER).content.decode()
-        self.assertRegex(html, r'<canvas id="income-chart" role="img" aria-label="Доход по месяцам, всего месяцев: 12\.')
-        self.assertIn("Ноябрь 2026", html)
+        self.assertRegex(html, r'<canvas id="income-chart" role="img" aria-label="Больше всего заработано')
+        self.assertIn("Данные по неделям", html)
         self.assertIn('data-currency="Br"', html)
         self.assertIn("js/stats-chart.js", html)
         self.assertIn("vendor/chartjs/chart.umd.js", html)
 
-    def test_table_lists_the_newest_month_first_and_marks_the_period(self):
-        html = self.get(**NOVEMBER).content.decode()
+    def test_table_lists_the_newest_step_first_and_marks_the_period(self):
+        html = self.get(**NOVEMBER, g="day").content.decode()
         table = html[html.index('id="months-title"'):html.index('id="counts-title"')]
-        self.assertLess(table.index("Ноябрь 2026"), table.index("Октябрь 2026"))
-        self.assertIn('<tr class="is-in-period">', table)
-        self.assertEqual(table.count("is-in-period"), 1)
+        self.assertLess(table.index("30.11.2026"), table.index("01.11.2026"))
+        self.assertEqual(table.count("is-in-period"), 30)
         self.assertIn("(в периоде)", table)
 
     def test_no_chart_when_the_window_has_no_completed_orders(self):
         response = self.get(**{"from": "2010-01-01", "to": "2010-01-31"})
         self.assertNotContains(response, "income-chart")
         self.assertNotContains(response, "chart.umd.js")
-        self.assertContains(response, "В этих месяцах нет завершённых заказов.")
+        self.assertContains(response, "Здесь нет завершённых заказов.")
         self.assertNotContains(response, 'id="months-title"')
 
     def test_month_names_are_nominative(self):
-        html = self.get(**NOVEMBER).content.decode()
+        html = self.get(**{"from": "2026-08-01", "to": "2026-11-30"}).content.decode()
         self.assertIn("Август 2026", html)
         self.assertNotIn("Августа 2026", html)
 
@@ -189,16 +204,17 @@ class FilterTests(StatsTestCase):
         response = self.get()
         self.assertEqual(response.context["period"].start, first)
         html = response.content.decode()
-        self.assertIn(f'name="from" value="{first.isoformat()}"', html)
+        self.assertIn(f'name="from" value="{first:%d.%m.%Y}"', html)
         self.assertRegex(html, r'<a class="chip is-selected" href="[^"]+" aria-current="true"><svg[^>]*>.*?</svg>Этот месяц</a>')
 
     def test_a_preset_is_selected_only_when_the_dates_match(self):
         today = timezone.localdate()
         year = self.get(**{"from": f"{today.year}-01-01", "to": f"{today.year}-12-31"}).content.decode()
+        year = year.split('class="period-fields"')[0]  # the chips of the period
         self.assertEqual(year.count("is-selected"), 1)
         self.assertRegex(year, r'is-selected" href="[^"]+" aria-current="true"><svg[^>]*>.*?</svg>Этот год')
         custom = self.get(**{"from": "2026-11-02", "to": "2026-11-30"}).content.decode()
-        self.assertNotIn("is-selected", custom)
+        self.assertNotIn("is-selected", custom.split('class="period-fields"')[0])
         self.assertNotIn("aria-current=\"true\"><svg", custom)
 
     def test_all_time_starts_with_the_oldest_order(self):
@@ -217,9 +233,9 @@ class FilterTests(StatsTestCase):
         self.assertContains(response, "Начало периода позже его конца.")
         self.assertContains(response, "Пока показан текущий месяц.")
         self.assertEqual(html.count('aria-invalid="true" aria-describedby="period-error"'), 2)
-        self.assertIn('value="2026-11-30"', html)  # what was typed is kept
+        self.assertIn('value="30.11.2026"', html)  # what was typed is kept
         self.assertEqual(response.context["period"].start, timezone.localdate().replace(day=1))
-        self.assertNotRegex(html, r'class="chip is-selected"')
+        self.assertNotRegex(html.split('class="period-fields"')[0], r'class="chip is-selected"')
 
     def test_garbage_dates_do_not_break_the_page(self):
         for params in ({"from": "abc", "to": "def"}, {"from": "2026-02-30", "to": "2026-03-01"}, {"from": "2026-11-01"}):
@@ -232,7 +248,7 @@ class FilterTests(StatsTestCase):
         html = self.get().content.decode()
         self.assertIn('<label class="form-label" for="from">С</label>', html)
         self.assertIn('<label class="form-label" for="to">По</label>', html)
-        self.assertIn('type="date" id="from" name="from"', html)
+        self.assertIn('type="text" id="from" name="from"', html)
 
     def test_chips_may_wrap(self):
         css = open("static/css/app.css", encoding="utf-8").read()
@@ -275,7 +291,7 @@ class AccessibilityTests(StatsTestCase):
         html = self.get(**NOVEMBER).content.decode()
         self.assertIn("заполненные точки на графике и полужирный шрифт в таблице", html)
         css = open("static/css/app.css", encoding="utf-8").read()
-        self.assertIn(".table tr.is-in-period > * { font-weight: 600; }", css)
+        self.assertIn(".table tr.is-in-period > td { font-weight: 600; }", css)
 
     def test_app_css_keeps_colours_in_variables(self):
         css = open("static/css/app.css", encoding="utf-8").read()

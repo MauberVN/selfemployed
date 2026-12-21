@@ -24,9 +24,6 @@
       </tbody>
     </table>
   </div>
-  {% if services_total > top_limit %}
-    <p class="text-secondary small mt-2 mb-0">{% blocktrans with limit=top_limit total=services_total %}Показаны первые {{ limit }} из {{ total }} услуг.{% endblocktrans %}</p>
-  {% endif %}
 {% else %}
   <p class="text-secondary mb-0">{% trans "За этот период нет завершённых заказов." %}</p>
 {% endif %}

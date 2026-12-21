@@ -1,27 +1,54 @@
+from datetime import date
+
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from . import queries
-from .periods import Period, build_presets, month_end, read_period
+from .periods import build_presets, chart_range, chart_units, read_period, step_end
 
-TOP_LIMIT = 8
+# unit: (title of the chart, title of the table, column head, choice)
+UNITS = {
+    "day": (gettext_lazy("Доход по дням"), gettext_lazy("Данные по дням"), gettext_lazy("День"), gettext_lazy("По дням")),
+    "week": (gettext_lazy("Доход по неделям"), gettext_lazy("Данные по неделям"), gettext_lazy("Неделя"), gettext_lazy("По неделям")),
+    "month": (gettext_lazy("Доход по месяцам"), gettext_lazy("Данные по месяцам"), gettext_lazy("Месяц"), gettext_lazy("По месяцам")),
+    "year": (gettext_lazy("Доход по годам"), gettext_lazy("Данные по годам"), gettext_lazy("Год"), gettext_lazy("По годам")),
+}
 
 
-def _month_label(month):
-    return date_format(month, "F Y").capitalize()
+def _label(start, unit):
+    if unit == "day":
+        return date_format(start, "SHORT_DATE_FORMAT")
+    if unit == "week":
+        return f'{date_format(start, "SHORT_DATE_FORMAT")} – {date_format(step_end(start, unit), "SHORT_DATE_FORMAT")}'
+    if unit == "month":
+        return date_format(start, "F Y").capitalize()
+    return str(start.year)
 
 
-def _short_month_label(month):
-    # Translators: a date format. Russian "дек 2026", English "Dec 2026" ("M Y").
-    return date_format(month, _("b Y"))
+def _short_label(start, unit):
+    if unit in ("day", "week"):
+        return f"{start:%d.%m}"
+    if unit == "month":
+        # Translators: a date format. Russian "дек 2026", English "Dec 2026" ("M Y").
+        return date_format(start, _("b Y"))
+    return str(start.year)
 
 
 def _bars(rows, value):
     """Rows with the width of their bar (percent of the largest value in the list)."""
     largest = max((value(row) for row in rows), default=0)
     return [(row, round(float(value(row)) / float(largest) * 100) if largest else 0) for row in rows]
+
+
+def _field_date(value):
+    """"2026-12-01" -> "01.12.2026" for the date field; anything else is shown as typed."""
+    try:
+        return f"{date.fromisoformat(value):%d.%m.%Y}"
+    except ValueError:
+        return value
 
 
 def index(request):
@@ -45,33 +72,36 @@ def index(request):
             for p in presets
         ],
         "choice": choice,
+        "start_text": _field_date(choice.start_value),
+        "end_text": _field_date(choice.end_value),
         "period": period,
     }
     if earliest is None:
         return render(request, "stats/index.html", context)
 
     summary = queries.summary(period)
-    first_month, last_month = period.chart_months()
-    months = queries.monthly(first_month, last_month)
-    chart_total = sum(m.completed_count for m in months)
-    period_first = period.start.replace(day=1)
-    period_last = period.end.replace(day=1)
+    units = chart_units(period)
+    unit = request.GET.get("g") if request.GET.get("g") in units else units[0]
+    first, last = chart_range(period, unit)
+    steps = queries.monthly(first, last) if unit == "month" else queries.series(unit, first, last)
+    chart_total = sum(m.completed_count for m in steps)
 
     month_rows = [
         {
-            "label": _month_label(m.month),
-            "short": _short_month_label(m.month),
+            "label": _label(m.month, unit),
+            "short": _short_label(m.month, unit),
             "income": m.income,
             "count": m.completed_count,
-            "in_period": period_first <= m.month <= period_last,
+            "in_period": m.month <= period.end and step_end(m.month, unit) >= period.start,
         }
-        for m in months
+        for m in steps
     ]
-    best = max(months, key=lambda m: m.income) if chart_total else None
+    best = max(steps, key=lambda m: m.income) if chart_total else None
 
     service_rows = queries.services(period)
-    by_revenue = queries.top_by_revenue(service_rows, TOP_LIMIT)
-    by_orders = queries.top_by_orders(service_rows, TOP_LIMIT)
+    by_revenue = queries.top_by_revenue(service_rows)
+    by_orders = queries.top_by_orders(service_rows)
+    title, table_title, column, _choice = UNITS[unit]
 
     context.update(
         {
@@ -88,7 +118,7 @@ def index(request):
             "chart_summary": (
                 {
                     "months": len(month_rows),
-                    "best_label": _month_label(best.month),
+                    "best_label": _label(best.month, unit),
                     "best_income": best.income,
                 }
                 if best
@@ -96,8 +126,11 @@ def index(request):
             ),
             "revenue_rows": _bars(by_revenue, lambda r: r.revenue),
             "orders_rows": _bars(by_orders, lambda r: r.orders_count),
-            "services_total": len(service_rows),
-            "top_limit": TOP_LIMIT,
+            "unit": unit,
+            "unit_choices": [(key, UNITS[key][3]) for key in units] if len(units) > 1 else [],
+            "chart_title": title,
+            "table_title": table_title,
+            "column_title": column,
         }
     )
     return render(request, "stats/index.html", context)

@@ -94,9 +94,8 @@ class KnownDataTests(TestCase):
 
     def test_top_lists_are_sorted_descending_with_stable_ties(self):
         rows = queries.services(NOVEMBER)
-        self.assertEqual([r.name for r in queries.top_by_revenue(rows, 8)], ["Диагностика", "Консультация", "Старая услуга"])
-        self.assertEqual([r.name for r in queries.top_by_orders(rows, 8)], ["Диагностика", "Консультация", "Старая услуга"])
-        self.assertEqual(len(queries.top_by_revenue(rows, 2)), 2)
+        self.assertEqual([r.name for r in queries.top_by_revenue(rows)], ["Диагностика", "Консультация", "Старая услуга"])
+        self.assertEqual([r.name for r in queries.top_by_orders(rows)], ["Диагностика", "Консультация", "Старая услуга"])
 
     def test_canceled_orders_do_not_count_in_services(self):
         # O5 and AO2 are canceled and contain "Диагностика": 5 orders, not 7

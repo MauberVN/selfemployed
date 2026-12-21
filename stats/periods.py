@@ -96,7 +96,10 @@ class PeriodChoice:
 
 
 def _parse(value: str) -> Optional[date]:
+    # the date fields send "dd.mm.yyyy", the links of the ready-made periods "yyyy-mm-dd"
     try:
+        if "." in value:
+            return datetime.strptime(value, "%d.%m.%Y").date()
         return date.fromisoformat(value)
     except ValueError:
         return None
@@ -130,3 +133,49 @@ def read_period(params, default: Period) -> PeriodChoice:
     if start_error or end_error or order_error:
         return PeriodChoice(default, raw_start, raw_end, start_error, end_error, order_error)
     return PeriodChoice(Period(start, end), start.isoformat(), end.isoformat())
+
+
+# ---- the chart follows the length of the period ----
+
+MAX_MONTH_BUCKETS = 600
+
+
+def chart_units(period: Period) -> list[str]:
+    """The steps the chart offers for the period; the first one is used unless chosen."""
+    days = (period.end - period.start).days + 1
+    if days <= 7:
+        return ["day"]
+    if days <= 31:
+        return ["week", "day"]
+    if days <= 366:
+        return ["month"]
+    return ["year", "month"]
+
+
+def chart_range(period: Period, unit: str) -> tuple[date, date]:
+    """The first day of the first and of the last step shown: a little more than the period, so
+    that the period can be seen among its neighbours."""
+    monday = lambda day: day - timedelta(days=day.weekday())
+    if unit == "day":
+        if (period.end - period.start).days < 7:
+            return monday(period.start), monday(period.end) + timedelta(days=6)
+        return period.start.replace(day=1), month_end(period.end)
+    if unit == "week":
+        return monday(period.start.replace(day=1)), monday(month_end(period.end))
+    if unit == "year":
+        return date(period.start.year, 1, 1), date(period.end.year, 1, 1)
+    if (period.end - period.start).days < 366:
+        return period.chart_months()
+    last = period.end.replace(day=1)
+    return max(period.start.replace(day=1), add_months(last, -(MAX_MONTH_BUCKETS - 1))), last
+
+
+def step_end(start: date, unit: str) -> date:
+    """The last day of the step that begins on ``start``."""
+    if unit == "day":
+        return start
+    if unit == "week":
+        return start + timedelta(days=6)
+    if unit == "month":
+        return month_end(start)
+    return date(start.year, 12, 31)

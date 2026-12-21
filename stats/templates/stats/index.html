@@ -26,32 +26,26 @@
       <div class="period-fields">
         <div class="period-field">
           <label class="form-label" for="from">{% trans "С" %}</label>
-          <input class="form-control{% if choice.start_error or choice.order_error %} is-invalid{% endif %}" type="date" id="from" name="from" value="{{ choice.start_value }}"{% if choice.start_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+          <input class="form-control{% if choice.start_error or choice.order_error %} is-invalid{% endif %}" type="text" id="from" name="from" value="{{ start_text }}" data-date autocomplete="off"{% if choice.start_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
         </div>
         <div class="period-field">
           <label class="form-label" for="to">{% trans "По" %}</label>
-          <input class="form-control{% if choice.end_error or choice.order_error %} is-invalid{% endif %}" type="date" id="to" name="to" value="{{ choice.end_value }}"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+          <input class="form-control{% if choice.end_error or choice.order_error %} is-invalid{% endif %}" type="text" id="to" name="to" value="{{ end_text }}" data-date autocomplete="off"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
         </div>
         <button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button>
       </div>
       {% if choice.has_errors %}
         <div class="field-error" id="period-error" role="alert">
-          {% icon "exclamation-circle" %}
+          {% if choice.order_error %}{% icon "exclamation-circle" %}{% endif %}
           <div>
-            {% if choice.start_error %}<span class="d-block">{{ choice.start_error }}</span>{% endif %}
-            {% if choice.end_error %}<span class="d-block">{{ choice.end_error }}</span>{% endif %}
+            {% if choice.start_error %}<span class="visually-hidden">{{ choice.start_error }}</span>{% endif %}
+            {% if choice.end_error %}<span class="visually-hidden">{{ choice.end_error }}</span>{% endif %}
             {% if choice.order_error %}<span class="d-block">{{ choice.order_error }}</span>{% endif %}
             <span class="d-block">{% trans "Пока показан текущий месяц." %}</span>
           </div>
         </div>
       {% endif %}
     </form>
-    <p class="text-secondary mb-3">
-      {% trans "Данные за период" %}
-      <time datetime="{{ period.start|date:'Y-m-d' }}">{{ period.start|date:"SHORT_DATE_FORMAT" }}</time> –
-      <time datetime="{{ period.end|date:'Y-m-d' }}">{{ period.end|date:"SHORT_DATE_FORMAT" }}</time>.
-      {% trans "Входят заказы из архива; заказы, удалённые без сохранения, не учитываются." %}
-    </p>
 
     {# ------------------------------------------------------------ summary #}
     <section class="mb-3" aria-labelledby="summary-title">
@@ -90,16 +84,25 @@
       <div class="col-12{% if has_chart_data %} col-lg-7{% endif %}">
         <section class="card h-100" aria-labelledby="chart-title">
           <div class="card-body">
-            <h2 class="h6" id="chart-title">{% trans "Доход по месяцам" %}</h2>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <h2 class="h6 mb-0" id="chart-title">{{ chart_title }}</h2>
+              {% if unit_choices %}
+                <ul class="chip-list" aria-label="{% trans 'Шаг графика' %}">
+                  {% for key, label in unit_choices %}
+                    <li><a class="chip{% if key == unit %} is-selected{% endif %}" href="?from={{ period.start|date:'Y-m-d' }}&amp;to={{ period.end|date:'Y-m-d' }}&amp;g={{ key }}"{% if key == unit %} aria-current="true"{% endif %}>{{ label }}</a></li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
             {% if has_chart_data %}
-              <p class="text-secondary small">{% trans "Месяцы выбранного периода: заполненные точки на графике и полужирный шрифт в таблице." %}</p>
-              {% blocktrans asvar chart_label with months=chart_summary.months best=chart_summary.best_label income=chart_summary.best_income|money %}Доход по месяцам, всего месяцев: {{ months }}. Больше всего заработано в месяце «{{ best }}»: {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
+              <p class="text-secondary small">{% trans "Выбранный период: заполненные точки на графике и полужирный шрифт в таблице." %}</p>
+              {% blocktrans asvar chart_label with best=chart_summary.best_label income=chart_summary.best_income|money %}Больше всего заработано: {{ best }}, {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
               <div class="chart-box">
                 <canvas id="income-chart" role="img" aria-label="{{ chart_label }}" data-currency="{% currency %}" data-decimal="{% decimal_mark %}" data-orders-label="{% trans 'Завершено заказов' %}">{{ chart_label }}</canvas>
               </div>
               {{ chart_data|json_script:"stats-monthly" }}
             {% else %}
-              <p class="text-secondary mb-0">{% trans "В этих месяцах нет завершённых заказов. Выберите другой период." %}</p>
+              <p class="text-secondary mb-0">{% trans "Здесь нет завершённых заказов. Выберите другой период." %}</p>
             {% endif %}
           </div>
         </section>
@@ -110,14 +113,13 @@
       <div class="col-12 col-lg-5">
         <section class="card h-100" aria-labelledby="months-title">
           <div class="card-body">
-            <h2 class="h6" id="months-title">{% trans "Данные по месяцам" %}</h2>
-            {% trans "Доход по месяцам" as months_label %}
-            <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ months_label }}">
+            <h2 class="h6" id="months-title">{{ table_title }}</h2>
+            <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ table_title }}">
               <table class="table table-sm table-hover align-middle mb-0">
-                <caption class="visually-hidden">{{ months_label }}</caption>
+                <caption class="visually-hidden">{{ table_title }}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{% trans "Месяц" %}</th>
+                    <th scope="col">{{ column_title }}</th>
                     <th scope="col" class="num">{% trans "Завершено" %}</th>
                     <th scope="col" class="num">{% trans "Доход" %}</th>
                   </tr>
@@ -152,15 +154,15 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">{% trans "Принято" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате приёма" %}</span></th>
+                  <th scope="row">{% trans "Принято" %}</th>
                   <td class="num fs-5 fw-semibold">{{ summary.accepted_count }}</td>
                 </tr>
                 <tr>
-                  <th scope="row">{% trans "Завершено" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате завершения" %}</span></th>
+                  <th scope="row">{% trans "Завершено" %}</th>
                   <td class="num fs-5 fw-semibold">{{ summary.completed_count }}</td>
                 </tr>
                 <tr>
-                  <th scope="row">{% trans "Отменено" %}<span class="d-block fw-normal text-muted-se small">{% trans "по дате отмены" %}</span></th>
+                  <th scope="row">{% trans "Отменено" %}</th>
                   <td class="num fs-5 fw-semibold">{{ summary.canceled_count }}</td>
                 </tr>
               </tbody>
@@ -192,9 +194,11 @@
       </div>
     </div>
   {% endif %}
+  {% if has_data %}{% include "includes/datetime_dialog.html" %}{% endif %}
 {% endblock %}
 
 {% block scripts %}
+  {% if has_data %}<script src="{% static 'js/datetime-picker.js' %}" defer></script>{% endif %}
   {% if has_data and has_chart_data %}
     <script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script>
     <script src="{% static 'js/stats-chart.js' %}" defer></script>

@@ -1,4 +1,5 @@
-/* A styled window for the date fields of the order form (input[data-datetime]).
+/* A styled window for date fields: input[data-datetime] (date and time) and input[data-date]
+   (the date only, "dd.mm.yyyy").
 
    The native date-time pickers of browsers cannot be styled and look different everywhere, so
    the fields open one <dialog> instead: a month calendar, the time and the buttons
@@ -10,7 +11,7 @@
    (data-tz), not of the browser, so it agrees with the dates the server shows. */
 (function () {
   var dialog = document.getElementById("datetime-dialog");
-  var fields = document.querySelectorAll("input[data-datetime]");
+  var fields = document.querySelectorAll("input[data-datetime], input[data-date]");
   if (!dialog || !fields.length || typeof dialog.showModal !== "function") return;
 
   var lang = document.documentElement.lang || "ru";
@@ -44,9 +45,9 @@
   }
 
   function parse(text) {
-    var found = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})\s*$/.exec(text || "");
+    var found = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?\s*$/.exec(text || "");
     if (!found) return null;
-    return { y: +found[3], m: +found[2] - 1, d: +found[1], h: +found[4], min: +found[5] };
+    return { y: +found[3], m: +found[2] - 1, d: +found[1], h: +(found[4] || 0), min: +(found[5] || 0) };
   }
 
   function format(v) {
@@ -183,6 +184,7 @@
   // ---- open, apply, clear
   function open(input) {
     target = input;
+    dialog.querySelector(".picker-time").hidden = input.hasAttribute("data-date");
     var label = document.querySelector('label[for="' + input.id + '"]');
     title.textContent = label ? label.textContent.trim() : "";
     var value = parse(input.value) || now();
@@ -206,7 +208,8 @@
   }
 
   dialog.querySelector("[data-picker-apply]").addEventListener("click", function () {
-    commit(format({ y: chosen.y, m: chosen.m, d: chosen.d, h: +hourSelect.value, min: +minuteSelect.value }));
+    var text = format({ y: chosen.y, m: chosen.m, d: chosen.d, h: +hourSelect.value, min: +minuteSelect.value });
+    commit(target.hasAttribute("data-date") ? text.slice(0, 10) : text);
   });
   dialog.querySelector("[data-picker-clear]").addEventListener("click", function () { commit(""); });
   dialog.querySelector("[data-picker-now]").addEventListener("click", function () {

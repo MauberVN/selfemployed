@@ -84,17 +84,32 @@ def monthly(first_month: date, last_month: date) -> list[MonthRow]:
     return [MonthRow(*row) for row in rows]
 
 
+def series(unit: str, first: date, last: date) -> list[MonthRow]:
+    """Income by day, week or year (``month`` is the first day of the step)."""
+    step = {"day": "1 day", "week": "1 week", "year": "1 year"}[unit]
+    rows = _rows(
+        "SELECT b.d::date, COALESCE(SUM(c.total_amount), 0), COUNT(c.order_id)"
+        "  FROM generate_series(%s::date::timestamp, %s::date::timestamp, %s::interval) AS b(d)"
+        "  LEFT JOIN v_completed_orders c"
+        "    ON c.completed_at >= (b.d AT TIME ZONE %s)"
+        "   AND c.completed_at < ((b.d + %s::interval) AT TIME ZONE %s)"
+        " GROUP BY b.d ORDER BY b.d",
+        [first, last, step, settings.TIME_ZONE, step, settings.TIME_ZONE],
+    )
+    return [MonthRow(*row) for row in rows]
+
+
 def services(period: Period) -> list[ServiceRow]:
     rows = _rows("SELECT * FROM stats_top_services(%s, %s)", [period.start_at, period.end_at])
     return [ServiceRow(*row) for row in rows]
 
 
-def top_by_revenue(rows: list[ServiceRow], limit: int) -> list[ServiceRow]:
-    return sorted(rows, key=lambda r: (-r.revenue, r.name))[:limit]
+def top_by_revenue(rows: list[ServiceRow]) -> list[ServiceRow]:
+    return sorted(rows, key=lambda r: (-r.revenue, r.name))
 
 
-def top_by_orders(rows: list[ServiceRow], limit: int) -> list[ServiceRow]:
-    return sorted(rows, key=lambda r: (-r.orders_count, -r.revenue, r.name))[:limit]
+def top_by_orders(rows: list[ServiceRow]) -> list[ServiceRow]:
+    return sorted(rows, key=lambda r: (-r.orders_count, -r.revenue, r.name))
 
 
 def earliest_order_date() -> Optional[date]:
