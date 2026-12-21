@@ -26,7 +26,18 @@
   }
 
   openers.forEach(function (link) { link.addEventListener("click", open); });
-  dialog.querySelector("[data-settings-close]").addEventListener("click", function () { dialog.close(); });
-  dialog.addEventListener("click", function (event) { if (event.target === dialog) dialog.close(); });
+  // closing the window asks first when the page inside has unsaved changes
+  function tryClose() {
+    var inside = null;
+    try { inside = frame.contentWindow && frame.contentWindow.seGuard; } catch (error) { inside = null; }
+    if (inside && inside.isDirty() && typeof window.seConfirmLeave === "function") {
+      window.seConfirmLeave(function () { dialog.close(); });
+    } else {
+      dialog.close();
+    }
+  }
+  dialog.querySelector("[data-settings-close]").addEventListener("click", tryClose);
+  dialog.addEventListener("click", function (event) { if (event.target === dialog) tryClose(); });
+  dialog.addEventListener("cancel", function (event) { event.preventDefault(); tryClose(); });
   dialog.addEventListener("close", closed);
 })();

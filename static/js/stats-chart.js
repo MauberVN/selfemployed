@@ -70,7 +70,7 @@
           displayColors: false,
           callbacks: {
             label: function (item) {
-              return withCents.format(item.parsed.y) + nbsp + currency;
+              return withCents.format(item.parsed.y) + (currency ? nbsp + currency : "");
             },
             afterLabel: function (item) {
               return ordersLabel + ": " + data.counts[item.dataIndex];

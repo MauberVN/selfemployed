@@ -40,7 +40,7 @@ class Preferences(models.Model):
     client_rule = models.CharField(max_length=7, choices=Rule.choices, default=Rule.ASK)
 
     # Currency: only a label, no amounts are ever converted.
-    currency_symbol = models.CharField(max_length=6, default="Br")
+    currency_symbol = models.CharField(max_length=6, blank=True, default="Br")
     currency_position = models.CharField(
         max_length=6, choices=CurrencyPosition.choices, default=CurrencyPosition.AFTER
     )
@@ -70,7 +70,7 @@ class Preferences(models.Model):
                 name="preferences_format_valid",
             ),
             models.CheckConstraint(
-                condition=Q(currency_symbol__regex=r"^\S{1,6}$"), name="preferences_symbol_valid"
+                condition=Q(currency_symbol__regex=r"^\S{0,6}$"), name="preferences_symbol_valid"
             ),
             models.CheckConstraint(
                 condition=Q(language__in=["ru", "en"]), name="preferences_language_valid"

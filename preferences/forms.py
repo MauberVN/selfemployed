@@ -1,5 +1,3 @@
-import unicodedata
-
 from django import forms
 from django.contrib.auth import password_validation
 from django.utils.translation import gettext_lazy as _
@@ -7,10 +5,8 @@ from django.utils.translation import gettext_lazy as _
 from accounts import passphrase, throttle
 from accounts.forms import ThrottledForm
 
-from .currency import PRESETS, PRESET_SIGNS
+from .currency import NO_SIGN, PRESETS, PRESET_SIGNS
 from .models import Preferences
-
-CUSTOM = "custom"
 
 TIMEOUT_CHOICES = [
     (5, _("5 минут")),
@@ -24,30 +20,13 @@ TIMEOUT_CHOICES = [
 ]
 
 
-def _pdf_font_supports(symbol: str) -> bool:
-    """The price list is a PDF with its own font: a sign missing there would print as a box."""
-    from reportlab.pdfbase import pdfmetrics
-
-    from catalog.pricelist import FONT_REGULAR, register_fonts
-
-    register_fonts()
-    glyphs = pdfmetrics.getFont(FONT_REGULAR).face.charToGlyph
-    return all(ord(char) in glyphs for char in symbol)
-
-
 class PreferencesForm(forms.ModelForm):
-    """The whole settings page except the password: one form, one button."""
+    """The settings except the password and the code phrase: one form, one button."""
 
     currency_choice = forms.ChoiceField(
         label=_("Валюта"),
-        choices=[*PRESETS, (CUSTOM, _("Другой знак…"))],
+        choices=[*PRESETS, (NO_SIGN, _("Без знака"))],
         help_text=_("Это только подпись у сумм: уже введённые цены и суммы не пересчитываются."),
-    )
-    currency_custom = forms.CharField(
-        label=_("Свой знак валюты"),
-        required=False,
-        max_length=6,
-        help_text=_("Используется, если выше выбрано «Другой знак…». До 6 символов, без пробелов."),
     )
     session_timeout_minutes = forms.TypedChoiceField(
         label=_("Автоматический выход после бездействия"),
@@ -82,12 +61,15 @@ class PreferencesForm(forms.ModelForm):
             "их выбирают отдельно, в разделе «Валюта»."
         )
         symbol = self.instance.currency_symbol
+        if symbol and symbol not in PRESET_SIGNS:
+            # a sign that is not in the list (typed in an older version, or set in the database)
+            # stays valid and selected
+            self.fields["currency_choice"].choices = [
+                (symbol, symbol),
+                *self.fields["currency_choice"].choices,
+            ]
         if not self.is_bound:
-            if symbol in PRESET_SIGNS:
-                self.initial["currency_choice"] = symbol
-            else:
-                self.initial["currency_choice"] = CUSTOM
-                self.initial["currency_custom"] = symbol
+            self.initial["currency_choice"] = symbol if symbol else NO_SIGN
         # a saved timeout that is not in the list (for example set in the database) stays valid
         current = self.instance.session_timeout_minutes
         if current not in dict(TIMEOUT_CHOICES):
@@ -96,38 +78,9 @@ class PreferencesForm(forms.ModelForm):
                 *TIMEOUT_CHOICES,
             ]
 
-    def clean(self):
-        cleaned = super().clean()
-        choice = cleaned.get("currency_choice")
-        if choice == CUSTOM:
-            custom = (cleaned.get("currency_custom") or "").strip()
-            if not custom:
-                self.add_error("currency_custom", _("Введите знак валюты."))
-            else:
-                error = self._symbol_error(custom)
-                if error:
-                    self.add_error("currency_custom", error)
-                else:
-                    cleaned["currency_symbol"] = custom
-        elif choice:
-            cleaned["currency_symbol"] = choice
-        return cleaned
-
-    @staticmethod
-    def _symbol_error(symbol: str):
-        if any(char.isspace() for char in symbol):
-            return _("В знаке валюты не должно быть пробелов.")
-        allowed = all(
-            char.isalpha() or unicodedata.category(char) == "Sc" or char == "." for char in symbol
-        )
-        if not allowed:
-            return _("Знак валюты может состоять из букв, точки и денежных знаков ($, €, £ и т. п.).")
-        if not _pdf_font_supports(symbol):
-            return _("Этого знака нет в шрифте прайс-листа (PDF). Выберите другой знак.")
-        return None
-
     def save(self, commit=True):
-        self.instance.currency_symbol = self.cleaned_data["currency_symbol"]
+        choice = self.cleaned_data["currency_choice"]
+        self.instance.currency_symbol = "" if choice == NO_SIGN else choice
         return super().save(commit=commit)
 
 
@@ -141,7 +94,6 @@ class ChangePasswordForm(ThrottledForm):
         label=_("Новый пароль"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-        help_text=_("Не короче 8 символов, не только цифры, не из списка распространённых паролей."),
     )
     password2 = forms.CharField(
         label=_("Повторите новый пароль"),
@@ -149,9 +101,11 @@ class ChangePasswordForm(ThrottledForm):
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
 
-    def __init__(self, user, *args, **kwargs):
+    def __init__(self, user, *args, autofocus=True, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+        if not autofocus:
+            self.fields["current_password"].widget.attrs.pop("autofocus", None)
 
     def clean(self):
         cleaned = super().clean()

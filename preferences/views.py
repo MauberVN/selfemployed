@@ -6,8 +6,8 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
-from accounts.views import render_form
 from accounts import passphrase
+from accounts.forms import PassphraseForm
 
 from .forms import ChangePasswordForm, PreferencesForm
 from .store import get_preferences
@@ -31,7 +31,6 @@ FIELD_SECTIONS = {
     "canceled_order_rule": "deletion",
     "client_rule": "deletion",
     "currency_choice": "currency",
-    "currency_custom": "currency",
     "currency_position": "currency",
     "decimal_separator": "currency",
     "session_timeout_minutes": "login",
@@ -42,7 +41,20 @@ def _valid_section(value):
     return value if value in SECTION_KEYS else None
 
 
-def render_settings(request, active=None, form=None, export_form=None, import_form=None, status=200):
+PASSWORD_PREFIX = "pw"
+PHRASE_PREFIX = "phrase"
+
+
+def render_settings(
+    request,
+    active=None,
+    form=None,
+    export_form=None,
+    import_form=None,
+    password_form=None,
+    passphrase_form=None,
+    status=200,
+):
     """The settings window: all sections on one page (also used by the backup views).
 
     ``active`` is the section that is open; the others are one click away (no page load).
@@ -56,6 +68,10 @@ def render_settings(request, active=None, form=None, export_form=None, import_fo
         "sections": [(key, _(title), icon) for key, title, icon in SECTIONS],
         "active": _valid_section(active) or "language",
         "passphrase_set_at": passphrase.passphrase_set_at(),
+        "password_form": password_form
+        or ChangePasswordForm(request.user, prefix=PASSWORD_PREFIX, autofocus=False),
+        "passphrase_form": passphrase_form
+        or PassphraseForm(request.user, prefix=PHRASE_PREFIX, autofocus=False),
         "export_form": export_form or ExportForm(prefix="export"),
         "import_form": import_form or ImportForm(prefix="import"),
         "counts": codec.current_counts(),
@@ -73,7 +89,7 @@ def index(request):
             form.save()
             # The page that follows is shown in the new language, so the confirmation must be too.
             translation.activate(form.instance.language)
-            messages.success(request, _("Настройки сохранены."))
+            messages.success(request, _("Изменения настроек сохранены."))
             return redirect(f"{reverse('preferences:index')}?section={posted_section or 'language'}")
         # an error opens the section that holds the first wrong field
         wrong = next((FIELD_SECTIONS[name] for name in form.errors if name in FIELD_SECTIONS), None)
@@ -81,12 +97,37 @@ def index(request):
     return render_settings(request, active=_valid_section(request.GET.get("section")))
 
 
+def _locked(response_form, response):
+    """429 and ``Retry-After`` while the attempt limiter refuses (see accounts.views.render_form)."""
+    locked_for = getattr(response_form, "locked_for", 0)
+    if locked_for:
+        response.status_code = 429
+        response["Retry-After"] = str(locked_for)
+    return response
+
+
 @require_http_methods(["GET", "POST"])
 def change_password(request):
-    form = ChangePasswordForm(request.user, request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        update_session_auth_hash(request, user)  # keep this session, end the others
-        messages.success(request, _("Пароль изменён."))
-        return redirect("preferences:index")
-    return render_form(request, "preferences/password.html", {"form": form}, form)
+    """The password form of the "Вход" section; the section is the only page it has."""
+    if request.method == "POST":
+        form = ChangePasswordForm(request.user, request.POST, prefix=PASSWORD_PREFIX, autofocus=False)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # keep this session, end the others
+            messages.success(request, _("Пароль изменён."))
+            return redirect(f"{reverse('preferences:index')}?section=login")
+        return _locked(form, render_settings(request, active="login", password_form=form))
+    return redirect(f"{reverse('preferences:index')}?section=login")
+
+
+@require_http_methods(["GET", "POST"])
+def change_passphrase(request):
+    """The code phrase form of the "Вход" section."""
+    if request.method == "POST":
+        form = PassphraseForm(request.user, request.POST, prefix=PHRASE_PREFIX, autofocus=False)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Кодовая фраза сохранена."))
+            return redirect(f"{reverse('preferences:index')}?section=login")
+        return _locked(form, render_settings(request, active="login", passphrase_form=form))
+    return redirect(f"{reverse('preferences:index')}?section=login")

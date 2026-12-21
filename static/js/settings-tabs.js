@@ -22,6 +22,10 @@
     });
     // the sections of the settings form share one form and one save button; the backup has its own forms
     if (prefsForm) prefsForm.hidden = key === "backup";
+    // the password and the code phrase belong to the section "login"
+    root.querySelectorAll("[data-extra]").forEach(function (extra) {
+      extra.classList.toggle("is-inactive", extra.dataset.extra !== key);
+    });
     if (sectionField) sectionField.value = key;
   }
 

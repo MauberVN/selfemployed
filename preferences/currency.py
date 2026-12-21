@@ -16,6 +16,8 @@ PRESETS = [
     ("zł", _("zł — польский злотый")),
 ]
 PRESET_SIGNS = [sign for sign, _label in PRESETS]
+# the choice "no sign": the amount is shown as a plain number
+NO_SIGN = "none"
 
 
 def format_amount(value, symbol: str, position: str, separator: str) -> str:
@@ -34,6 +36,8 @@ def format_amount(value, symbol: str, position: str, separator: str) -> str:
         whole = whole[:-3]
     mark = "," if separator == "comma" else "."
     number = f"{NBSP.join(groups)}{mark}{cents}"
+    if not symbol:
+        return f"{sign}{number}"
     if position == "before":
         return f"{sign}{symbol}{NBSP}{number}"
     return f"{sign}{number}{NBSP}{symbol}"

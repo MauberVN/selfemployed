@@ -32,7 +32,6 @@ def form_data(**overrides):
         "canceled_order_rule": "ask",
         "client_rule": "ask",
         "currency_choice": "Br",
-        "currency_custom": "",
         "currency_position": "after",
         "decimal_separator": "comma",
         "session_timeout_minutes": "30",
@@ -93,7 +92,6 @@ class ModelTests(TestCase):
             ("currency_position", "middle"),
             ("decimal_separator", "space"),
             ("currency_symbol", "a b"),
-            ("currency_symbol", ""),
             ("session_timeout_minutes", 5000),
         ]:
             with self.subTest(field=field), self.assertRaises(IntegrityError), transaction.atomic():
@@ -165,26 +163,25 @@ class PreferencesFormTests(TestCase):
         self.assertTrue(form.is_valid())
         self.assertEqual(form.save().currency_symbol, "€")
 
-    def test_custom_currency(self):
-        form = self.form(currency_choice="custom", currency_custom=" Kč ")
+    def test_no_sign_is_a_choice(self):
+        form = self.form(currency_choice="none")
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.save().currency_symbol, "Kč")
+        self.assertEqual(form.save().currency_symbol, "")
 
-    def test_custom_currency_is_required_when_chosen(self):
-        form = self.form(currency_choice="custom", currency_custom="")
-        self.assertFalse(form.is_valid())
-        self.assertIn("currency_custom", form.errors)
+    def test_there_is_no_custom_sign_any_more(self):
+        self.assertNotIn("currency_custom", PreferencesForm().fields)
+        self.assertFalse(self.form(currency_choice="custom").is_valid())
 
-    def test_custom_currency_rules(self):
-        for bad in ["a b", "12", "<b>", "Br1", "₸"]:  # ₸ is not in the font of the price list
-            with self.subTest(bad=bad):
-                form = self.form(currency_choice="custom", currency_custom=bad)
-                self.assertFalse(form.is_valid())
-                self.assertIn("currency_custom", form.errors)
+    def test_the_database_accepts_an_empty_sign_but_not_spaces(self):
+        Preferences.objects.filter(pk=1).update(currency_symbol="")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Preferences.objects.filter(pk=1).update(currency_symbol="a b")
 
-    def test_custom_currency_too_long(self):
-        form = self.form(currency_choice="custom", currency_custom="ABCDEFG")
-        self.assertFalse(form.is_valid())
+    def test_amounts_without_a_sign_are_plain_numbers(self):
+        from preferences.currency import format_amount
+
+        self.assertEqual(format_amount(1250.5, "", "after", "comma"), f"1{NBSP}250,50")
+        self.assertEqual(format_amount(-3, "", "before", "point"), "−3.00")
 
     def test_unknown_choices_are_refused(self):
         for key, value in [
@@ -197,13 +194,19 @@ class PreferencesFormTests(TestCase):
             with self.subTest(key=key):
                 self.assertFalse(self.form(**{key: value}).is_valid())
 
-    def test_initial_values_show_a_saved_custom_sign(self):
+    def test_initial_values_show_no_sign(self):
+        prefs = get_preferences()
+        prefs.currency_symbol = ""
+        prefs.save()
+        self.assertEqual(PreferencesForm(instance=prefs).initial["currency_choice"], "none")
+
+    def test_a_saved_sign_outside_the_list_stays_selectable(self):
         prefs = get_preferences()
         prefs.currency_symbol = "Kč"
         prefs.save()
-        form = PreferencesForm(instance=prefs)
-        self.assertEqual(form.initial["currency_choice"], "custom")
-        self.assertEqual(form.initial["currency_custom"], "Kč")
+        form = PreferencesForm(form_data(currency_choice="Kč"), instance=prefs)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(PreferencesForm(instance=prefs).initial["currency_choice"], "Kč")
 
     def test_a_saved_timeout_outside_the_list_stays_selectable(self):
         prefs = get_preferences()
@@ -224,8 +227,9 @@ class SettingsPageTests(LoggedIn):
         html = self.client.get(reverse("preferences:index")).content.decode()
         for text in ["Что делать при удалении", "Валюта", "Вход", "Сменить пароль", "Резервная копия"]:
             self.assertIn(text, html)
-        # one primary button in the page; the backup forms (the last section) have their own
-        self.assertEqual(html.split('id="panel-backup"')[0].count("btn btn-primary"), 1)
+        # the settings form has one primary button; the password and the phrase have their own
+        # forms, and so do the backup forms (the last section)
+        self.assertEqual(html.split('id="panel-backup"')[0].count("btn btn-primary"), 3)
         self.assertIn(f"1{NBSP}250,50{NBSP}Br", html)
 
     def test_every_field_has_a_label(self):
@@ -234,9 +238,10 @@ class SettingsPageTests(LoggedIn):
         for name, field in response.context["form"].fields.items():
             self.assertIn(f'for="id_{name}"', html, name)
 
-    def test_menu_has_a_settings_link(self):
+    def test_menu_has_a_settings_button_that_is_not_a_link(self):
         html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertIn(f'href="{reverse("preferences:index")}"', html)
+        self.assertIn("data-settings-open", html)
+        self.assertNotIn(f'href="{reverse("preferences:index")}"', html)
 
     def test_saving(self):
         response = self.client.post(
@@ -263,10 +268,10 @@ class SettingsPageTests(LoggedIn):
     def test_a_mistake_is_explained_and_nothing_is_saved(self):
         response = self.client.post(
             reverse("preferences:index"),
-            form_data(currency_choice="custom", currency_custom="a b", client_rule="archive"),
+            form_data(currency_choice="XYZ", client_rule="archive"),
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "не должно быть пробелов")
+        self.assertContains(response, "field-error")
         self.assertEqual(Preferences.objects.get().client_rule, "ask")
 
     def test_amounts_follow_the_currency(self):
@@ -294,6 +299,8 @@ class SettingsPageTests(LoggedIn):
 
 
 class PasswordChangeTests(LoggedIn):
+    """The form is in the section "Вход" of the settings window; its fields have the prefix pw."""
+
     url = None
 
     def setUp(self):
@@ -303,14 +310,24 @@ class PasswordChangeTests(LoggedIn):
     def post(self, **overrides):
         data = {"current_password": PASSWORD, "password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
         data.update(overrides)
-        return self.client.post(self.url, data)
+        return self.client.post(self.url, {f"pw-{key}": value for key, value in data.items()})
 
-    def test_page_opens(self):
-        self.assertEqual(self.client.get(self.url).status_code, 200)
+    def test_the_form_is_in_the_settings(self):
+        html = self.client.get(reverse("preferences:index")).content.decode()
+        self.assertIn('name="pw-current_password"', html)
+        self.assertIn('name="pw-password1"', html)
+        self.assertIn("data-rules", html)  # the list of requirements that turns green and red
+        self.assertNotIn("Не короче 8 символов, не только цифры", html)
+
+    def test_opening_the_old_address_leads_back_to_the_settings(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse("preferences:index") + "?section=login", fetch_redirect_response=False)
 
     def test_success_keeps_the_session_and_changes_the_password(self):
         response = self.post()
-        self.assertRedirects(response, reverse("preferences:index"))
+        self.assertRedirects(
+            response, reverse("preferences:index") + "?section=login", fetch_redirect_response=False
+        )
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(NEW_PASSWORD))
         self.assertEqual(self.client.get(reverse("orders:index")).status_code, 200)
@@ -318,6 +335,7 @@ class PasswordChangeTests(LoggedIn):
     def test_wrong_current_password(self):
         response = self.post(current_password="wrong-password-1")
         self.assertContains(response, "Текущий пароль указан неверно.")
+        self.assertContains(response, 'data-active="login"')
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(PASSWORD))
 
@@ -520,7 +538,7 @@ class SettingsWindowTests(LoggedIn):
     def test_a_mistake_opens_the_section_with_the_wrong_field(self):
         response = self.client.post(
             reverse("preferences:index"),
-            form_data(currency_choice="custom", currency_custom="", section="language"),
+            form_data(currency_choice="XYZ", section="language"),
         )
         self.assertContains(response, 'data-active="currency"')
 
@@ -543,7 +561,16 @@ class SettingsWindowTests(LoggedIn):
         self.assertIn("js/embedded.js", html)
         self.assertEqual(response["X-Frame-Options"], "SAMEORIGIN")
 
-    def test_a_normal_page_has_the_navigation(self):
-        html = self.client.get(reverse("preferences:index")).content.decode()
-        self.assertIn("<nav", html)
-        self.assertNotIn("is-embedded", html)
+    def test_the_settings_have_no_page_of_their_own(self):
+        from django.test import Client as PlainClient
+
+        plain = PlainClient()
+        plain.force_login(self.owner)
+        for name in ("preferences:index", "preferences:password", "preferences:passphrase", "backup:index"):
+            with self.subTest(name=name):
+                self.assertEqual(plain.get(reverse(name)).status_code, 404)
+        self.assertEqual(plain.get("/settings/").status_code, 404)
+        self.assertEqual(plain.post(reverse("backup:export"), {}).status_code, 404)
+
+    def test_the_window_opens_them(self):
+        self.assertEqual(self.client.get(reverse("preferences:index")).status_code, 200)

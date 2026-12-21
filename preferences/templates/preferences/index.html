@@ -2,10 +2,8 @@
 {% load static i18n ui %}
 {% block title %}{% trans "Настройки" %}{% endblock %}
 {% block content %}
-  {% if not is_embedded %}<h1 class="h3 mb-3">{% trans "Настройки" %}</h1>{% endif %}
-
   {# The window: the sections in a column on the left, the section itself on the right. #}
-  {# Without JavaScript every section is simply shown one under another. #}
+  {# The settings have no page of their own: they open only in their window (see core/middleware.py). #}
   <div class="settings-window" data-settings-window data-active="{{ active }}">
     <div class="settings-nav" role="tablist" aria-orientation="vertical" aria-label="{% trans 'Разделы настроек' %}">
       {% for key, label, icon_name in sections %}
@@ -16,45 +14,36 @@
     </div>
 
     <div class="settings-content">
-      <form method="post" action="{% url 'preferences:index' %}" id="prefs-form" novalidate{% if active == "backup" %} hidden{% endif %}>
+      <form method="post" action="{% url 'preferences:index' %}" id="prefs-form" data-guard novalidate{% if active == "backup" %} hidden{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="section" value="{{ active }}" data-section-field>
         {% include "includes/form_errors.html" %}
 
         <section class="settings-panel{% if active == 'language' %} is-active{% endif %}" role="tabpanel" id="panel-language" aria-labelledby="tab-language" data-section="language">
           <h2 class="h5">{% trans "Язык / Language" %}</h2>
-          {% include "includes/field.html" with field=form.language %}
+          {% include "includes/field.html" with field=form.language inline=True %}
         </section>
 
         <section class="settings-panel{% if active == 'deletion' %} is-active{% endif %}" role="tabpanel" id="panel-deletion" aria-labelledby="tab-deletion" data-section="deletion">
           <h2 class="h5">{% trans "Что делать при удалении" %}</h2>
           <p class="text-secondary">{% blocktrans %}«Сохранять в статистике» переносит заказ в архив без имени клиента, телефона и описания. «Спрашивать» оставляет выбор в диалоге удаления. Подтверждение удаления нужно всегда.{% endblocktrans %}</p>
-          {% include "includes/field.html" with field=form.completed_order_rule %}
-          {% include "includes/field.html" with field=form.canceled_order_rule %}
-          {% include "includes/field.html" with field=form.client_rule %}
+          {% include "includes/field.html" with field=form.completed_order_rule inline=True %}
+          {% include "includes/field.html" with field=form.canceled_order_rule inline=True %}
+          {% include "includes/field.html" with field=form.client_rule inline=True %}
           <p class="form-text">{% blocktrans %}Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения: в статистике им пока нечего учитывать.{% endblocktrans %}</p>
         </section>
 
         <section class="settings-panel{% if active == 'currency' %} is-active{% endif %}" role="tabpanel" id="panel-currency" aria-labelledby="tab-currency" data-section="currency">
           <h2 class="h5">{% trans "Валюта" %}</h2>
-          {% include "includes/field.html" with field=form.currency_choice %}
-          {% include "includes/field.html" with field=form.currency_custom %}
-          {% include "includes/field.html" with field=form.currency_position %}
-          {% include "includes/field.html" with field=form.decimal_separator %}
+          {% include "includes/field.html" with field=form.currency_choice inline=True %}
+          {% include "includes/field.html" with field=form.currency_position inline=True %}
+          {% include "includes/field.html" with field=form.decimal_separator inline=True %}
           <p class="form-text">{% trans "Пример:" %} <span class="tnum">{{ 1250.5|money }}</span></p>
         </section>
 
         <section class="settings-panel{% if active == 'login' %} is-active{% endif %}" role="tabpanel" id="panel-login" aria-labelledby="tab-login" data-section="login">
           <h2 class="h5">{% trans "Вход" %}</h2>
-          {% include "includes/field.html" with field=form.session_timeout_minutes %}
-          <h3 class="h6 mt-4">{% trans "Пароль и кодовая фраза" %}</h3>
-          <ul class="list-unstyled d-grid gap-2">
-            <li><a href="{% url 'preferences:password' %}">{% trans "Сменить пароль" %}</a></li>
-            <li>
-              <a href="{% url 'preferences:passphrase' %}">{% if passphrase_set_at %}{% trans "Сменить кодовую фразу" %}{% else %}{% trans "Задать кодовую фразу" %}{% endif %}</a>
-              <div class="form-text mt-0">{% if passphrase_set_at %}{% blocktrans with when=passphrase_set_at|date:"j E Y" %}Задана {{ when }} г. Она возвращает доступ, если забыт пароль.{% endblocktrans %}{% else %}{% trans "Не задана: без неё забытый пароль можно сбросить только командой на компьютере." %}{% endif %}</div>
-            </li>
-          </ul>
+          {% include "includes/field.html" with field=form.session_timeout_minutes inline=True %}
         </section>
 
         <div class="form-actions settings-save">
@@ -62,10 +51,39 @@
         </div>
       </form>
 
+      {# The password and the code phrase: forms of their own in the same section, below the settings form. #}
+      <div class="settings-extra{% if active != 'login' %} is-inactive{% endif %}" data-extra="login">
+        <form method="post" action="{% url 'preferences:password' %}" class="settings-card" data-guard novalidate>
+          {% csrf_token %}
+          <h3 class="h6">{% trans "Сменить пароль" %}</h3>
+          {% include "includes/form_errors.html" with form=password_form %}
+          {% include "includes/field.html" with field=password_form.current_password inline=True %}
+          {% include "includes/field.html" with field=password_form.password1 inline=True %}
+          {% include "accounts/_rules.html" with kind="password" input_id=password_form.password1.id_for_label repeat_id=password_form.password2.id_for_label %}
+          {% include "includes/field.html" with field=password_form.password2 inline=True %}
+          <div class="form-actions mt-2"><button type="submit" class="btn btn-primary">{% trans "Сменить пароль" %}</button></div>
+        </form>
+
+        <form method="post" action="{% url 'preferences:passphrase' %}" class="settings-card" data-guard novalidate>
+          {% csrf_token %}
+          <h3 class="h6">{% if passphrase_set_at %}{% trans "Сменить кодовую фразу" %}{% else %}{% trans "Задать кодовую фразу" %}{% endif %}</h3>
+          <p class="form-text mt-0">{% if passphrase_set_at %}{% blocktrans with when=passphrase_set_at|date:"j E Y" %}Задана {{ when }} г. Она возвращает доступ, если забыт пароль.{% endblocktrans %}{% else %}{% trans "Не задана: без неё забытый пароль можно сбросить только командой на компьютере." %}{% endif %}</p>
+          {% include "includes/form_errors.html" with form=passphrase_form %}
+          {% include "includes/field.html" with field=passphrase_form.current_password inline=True %}
+          {% include "includes/field.html" with field=passphrase_form.phrase1 inline=True %}
+          {% include "accounts/_rules.html" with kind="phrase" input_id=passphrase_form.phrase1.id_for_label repeat_id=passphrase_form.phrase2.id_for_label %}
+          {% include "includes/field.html" with field=passphrase_form.phrase2 inline=True %}
+          <div class="form-actions mt-2"><button type="submit" class="btn btn-primary">{% trans "Сохранить кодовую фразу" %}</button></div>
+        </form>
+      </div>
+
       <section class="settings-panel{% if active == 'backup' %} is-active{% endif %}" role="tabpanel" id="panel-backup" aria-labelledby="tab-backup" data-section="backup">
         {% include "backup/_sections.html" %}
       </section>
     </div>
   </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/settings-tabs.js' %}" defer></script>{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/settings-tabs.js' %}" defer></script>
+  <script src="{% static 'js/password-rules.js' %}" defer></script>
+{% endblock %}

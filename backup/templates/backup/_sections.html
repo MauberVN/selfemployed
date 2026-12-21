@@ -11,8 +11,8 @@
       <form method="post" action="{% url 'backup:export' %}" novalidate>
         {% csrf_token %}
         {% include "includes/form_errors.html" with form=export_form %}
-        {% include "includes/field.html" with field=export_form.password %}
-        {% include "includes/field.html" with field=export_form.password_confirm %}
+        {% include "includes/field.html" with field=export_form.password inline=True %}
+        {% include "includes/field.html" with field=export_form.password_confirm inline=True %}
         <div class="alert alert-warning d-flex gap-2 align-items-start" role="note">
           {% icon "exclamation-triangle-fill" "mt-1" %}
           <div>
@@ -36,9 +36,9 @@
       <form method="post" action="{% url 'backup:import' %}" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {% include "includes/form_errors.html" with form=import_form %}
-        {% include "includes/field.html" with field=import_form.file %}
-        {% include "includes/field.html" with field=import_form.password %}
-        {% include "includes/field.html" with field=import_form.confirm %}
+        {% include "includes/field.html" with field=import_form.file inline=True %}
+        {% include "includes/field.html" with field=import_form.password inline=True %}
+        {% include "includes/field.html" with field=import_form.confirm inline=True %}
         <button type="submit" class="btn btn-danger">{% trans "Заменить данные" %}</button>
       </form>
     </div>

@@ -239,7 +239,7 @@ class ImportTests(BackupPageTestCase):
     def test_error_page_keeps_the_export_form_working(self):
         response = self.upload(b"garbage")
         html = response.content.decode()
-        # logout + settings + export + import
-        self.assertEqual(len(re.findall(r"<form ", html)), 4)
+        # logout + settings + password + phrase + export + import
+        self.assertEqual(len(re.findall(r"<form ", html)), 6)
         self.assertIn('action="/settings/backup/export/"', html)
         self.assertIn('data-settings-window data-active="backup"', html)
