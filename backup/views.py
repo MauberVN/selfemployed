@@ -9,13 +9,13 @@ from django.views.decorators.http import require_GET, require_POST
 from preferences.views import render_settings
 
 from . import codec
-from .forms import ExportForm, ImportForm
+from .forms import ImportForm
 
 
-def _render_page(request, export_form=None, import_form=None, status=200):
+def _render_page(request, import_form=None, status=200):
     """The backup is a section of the settings window."""
     return render_settings(
-        request, active="backup", export_form=export_form, import_form=import_form, status=status
+        request, active="backup", import_form=import_form, status=status
     )
 
 
@@ -26,15 +26,12 @@ def index(request):
 
 @require_POST
 def export_backup(request):
-    """Download a backup. POST, so that the password never appears in a URL or in the history."""
-    form = ExportForm(request.POST, prefix="export")
-    if not form.is_valid():
-        return _render_page(request, export_form=form, status=400)
-    content = codec.build_backup(form.cleaned_data["password"])
+    """Download a backup (POST: the file holds personal data, so no plain link to it)."""
+    content = codec.build_backup()
     stamp = timezone.localtime().strftime("%Y-%m-%d-%H%M")
-    response = HttpResponse(content, content_type="application/zip")
+    response = HttpResponse(content, content_type="application/octet-stream")
     response["Content-Disposition"] = content_disposition_header(
-        as_attachment=True, filename=f"selfemployed-backup-{stamp}.zip"
+        as_attachment=True, filename=f"selfemployed-backup-{stamp}.sebak"
     )
     return response
 
@@ -43,21 +40,22 @@ def export_backup(request):
 def import_backup(request):
     form = ImportForm(request.POST, request.FILES, prefix="import")
     if form.is_valid():
+        mode = form.cleaned_data["mode"]
         try:
-            counts = codec.restore_backup(
-                form.cleaned_data["file"].read(), form.cleaned_data["password"]
-            )
-        except codec.BackupPasswordError as exc:
-            form.add_error("password", str(exc))
+            counts = codec.restore_backup(form.cleaned_data["file"].read(), mode)
         except codec.BackupError as exc:
             form.add_error(None, str(exc))
         else:
+            text = (
+                _("Данные добавлены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, "
+                  "архивных заказов: %(archived)d.")
+                if mode == codec.MODE_MERGE
+                else _("Данные заменены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, "
+                       "архивных заказов: %(archived)d.")
+            )
             messages.success(
                 request,
-                _(
-                    "Данные заменены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, "
-                    "архивных заказов: %(archived)d."
-                )
+                text
                 % {
                     "clients": counts["clients"],
                     "services": counts["services"],

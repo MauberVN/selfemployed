@@ -21,7 +21,5 @@ own licenses; none of them is modified, except the PDF fonts described below.
 | Django | BSD-3-Clause |
 | psycopg (used as a library, not modified) | LGPL-3.0 |
 | python-dotenv | BSD-3-Clause |
-| pyzipper (encrypted backup archives) | MIT |
-| pycryptodomex (dependency of pyzipper) | BSD-2-Clause / public domain |
 | reportlab (PDF price list) | BSD-3-Clause |
 | pypdf (tests only: reads the text of the generated PDF) | BSD-3-Clause |

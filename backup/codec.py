@@ -1,38 +1,35 @@
-"""Backup format, export and import (stage 2).
+"""Backup format, export and import.
 
-A backup is a ZIP archive with two JSON files:
+A backup is one binary file of the application (``*.sebak``): the signature ``MAGIC`` followed by
+a zlib-compressed JSON document ``{"manifest": {...}, "data": {table name: [row, ...]}}``. It is
+NOT encrypted: compression only makes it unreadable at a glance.
 
-* ``manifest.json`` - what the archive is: application id, format version, creation time, the
-  latest migration of every data app and the number of rows per table;
-* ``data.json``     - ``{table name: [row, ...]}`` for the six data tables (parents first).
-
-The archive can be encrypted with AES-256 (WinZip AES, library ``pyzipper``).  The password hash of
-the owner is **not** part of the backup: only the six data tables are exported.
+The password hash of the owner is **not** part of the backup: only the data tables and the
+settings are exported.
 
 Why not ``dumpdata``: Django's JSON encoder cuts times to milliseconds, so a restored
 ``planned_at`` could differ from the original.  Here every field is written by one small codec
 (``_encode`` / ``_decode``); a new model field is exported automatically.
 
-Import mode is "replace all data": the six tables are emptied and filled from the archive in ONE
-transaction, so a bad archive leaves the current data untouched.
+Two import modes, each in ONE transaction (a bad file leaves the current data untouched):
+
+* "replace": the six tables are emptied and filled from the file;
+* "merge":   the content of the file is added to the current data.  A client with the same phone
+  and a service with the same name are the same record; an order or archive record that is already
+  there (all its values and lines equal) is not added twice.  The current settings stay.
 
 Triggers and import: the trigger on ``order_items`` recalculates ``planned_at`` of an order every
 time an item is inserted, which would overwrite a planned date typed by hand.  So the import first
-inserts everything and then writes the exported ``planned_at`` back with one more UPDATE (the
-UPDATE trigger keeps it, because the status and ``accepted_at`` do not change).  This needs no
-DDL and no extra privileges, unlike ``ALTER TABLE ... DISABLE TRIGGER``.
+inserts everything and then writes the exported ``planned_at`` back with one more UPDATE.
 """
 
-import io
 import json
-import zipfile
 import zlib
+from collections import Counter
 from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
 from decimal import Decimal
 
-import pyzipper
-import pyzipper.zipfile as pyzipper_zipfile
 from django.core.exceptions import ValidationError
 from django.core.management.color import no_style
 from django.db import DatabaseError, connection, models, transaction
@@ -46,9 +43,10 @@ from orders.models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
 from preferences.models import Preferences
 
 APP_ID = "selfemployed-backup"
-FORMAT_VERSION = 1
-MANIFEST_NAME = "manifest.json"
-DATA_NAME = "data.json"
+FORMAT_VERSION = 2
+MAGIC = b"SEBACKUP\x00\x02"
+MODE_REPLACE = "replace"
+MODE_MERGE = "merge"
 
 # Parents first: this is also the order of insertion.
 MODELS = [Service, Client, Order, OrderItem, ArchivedOrder, ArchivedOrderItem]
@@ -63,17 +61,9 @@ MAX_ARCHIVE_BYTES = 50 * 1024 * 1024  # size of the uploaded file
 MAX_UNPACKED_BYTES = 200 * 1024 * 1024  # size of every file inside, after unpacking (zip bomb guard)
 BATCH_SIZE = 1000
 
-# pyzipper ships its own copy of the zipfile module, so its BadZipFile is a different class
-# from zipfile.BadZipFile: both have to be caught.
-_BAD_ZIP = (zipfile.BadZipFile, pyzipper_zipfile.BadZipFile)
-
 
 class BackupError(Exception):
     """The archive cannot be used. The message is meant for the person and is in Russian."""
-
-
-class BackupPasswordError(BackupError):
-    """The archive is encrypted and the password is missing or wrong."""
 
 
 def table_name(model) -> str:
@@ -109,7 +99,7 @@ def _decode(field, raw):
         raise ValidationError(_("недопустимое значение"))
     if isinstance(field, models.DurationField):
         if isinstance(raw, bool) or not isinstance(raw, int):
-            raise ValidationError(_("длительность должна быть целым числом микросекунд"))
+            raise ValidationError(_("продолжительность должна быть целым числом микросекунд"))
         return timedelta(microseconds=raw)
     if isinstance(field, models.DateTimeField):
         if not isinstance(raw, str):
@@ -181,8 +171,8 @@ def current_counts() -> dict:
     return {table_name(model): model.objects.count() for model in MODELS}
 
 
-def build_backup(password: str = "") -> bytes:
-    """Return the bytes of a backup archive; encrypted when `password` is not empty."""
+def build_backup() -> bytes:
+    """Return the bytes of a backup file."""
     outermost = not connection.in_atomic_block
     with transaction.atomic():
         if outermost:
@@ -207,69 +197,36 @@ def build_backup(password: str = "") -> bytes:
         "schema": current_schema(),
         "counts": {name: len(rows) for name, rows in data.items() if name != SETTINGS_KEY},
     }
-    return _pack(
-        json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"),
-        json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
-        password,
-    )
+    return _pack(manifest, data)
 
 
-def _pack(manifest: bytes, data: bytes, password: str) -> bytes:
-    buffer = io.BytesIO()
-    with pyzipper.AESZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        if password:
-            archive.setpassword(password.encode("utf-8"))
-            archive.setencryption(pyzipper.WZ_AES, nbits=256)
-        archive.writestr(MANIFEST_NAME, manifest)
-        archive.writestr(DATA_NAME, data)
-    return buffer.getvalue()
+def _pack(manifest: dict, data: dict) -> bytes:
+    document = {"manifest": manifest, "data": data}
+    text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+    return MAGIC + zlib.compress(text.encode("utf-8"), 9)
 
 
-# ---------------------------------------------------------------- reading an archive
+# ---------------------------------------------------------------- reading a file
 
-def _read_member(archive, name: str) -> bytes:
-    with archive.open(name) as member:
-        content = member.read(MAX_UNPACKED_BYTES + 1)
+def read_archive(raw: bytes):
+    """Open a backup file and return ``(manifest, data)``; nothing is written to the database."""
+    if not raw.startswith(MAGIC):
+        raise BackupError(_("Это не файл резервной копии этого приложения."))
+    unpacker = zlib.decompressobj()
+    try:
+        # never more than the limit is unpacked (a "zip bomb" guard)
+        content = unpacker.decompress(raw[len(MAGIC):], MAX_UNPACKED_BYTES + 1)
+    except zlib.error as exc:
+        raise BackupError(_("Файл резервной копии повреждён.")) from exc
     if len(content) > MAX_UNPACKED_BYTES:
-        raise BackupError(_("Файл в архиве слишком большой."))
-    return content
-
-
-def read_archive(raw: bytes, password: str = ""):
-    """Open an archive and return ``(manifest, data)``; nothing is written to the database."""
+        raise BackupError(_("Файл слишком большой после распаковки."))
+    if not unpacker.eof:
+        raise BackupError(_("Файл резервной копии повреждён."))
     try:
-        archive = pyzipper.AESZipFile(io.BytesIO(raw))
-    except (*_BAD_ZIP, EOFError, OSError, NotImplementedError) as exc:
-        raise BackupError(_("Это не архив резервной копии (файл не открывается как ZIP).")) from exc
-
-    with archive:
-        members = archive.infolist()
-        names = sorted(info.filename for info in members)
-        if names != sorted([MANIFEST_NAME, DATA_NAME]):
-            raise BackupError(
-                _("В архиве должны быть ровно два файла: %(a)s и %(b)s.")
-                % {"a": MANIFEST_NAME, "b": DATA_NAME}
-            )
-        if sum(info.file_size for info in members) > MAX_UNPACKED_BYTES:
-            raise BackupError(_("Архив слишком большой после распаковки."))
-
-        if any(info.flag_bits & 0x1 for info in members):
-            if not password:
-                raise BackupPasswordError(_("Архив зашифрован: введите пароль."))
-            archive.setpassword(password.encode("utf-8"))
-        try:
-            manifest_raw = _read_member(archive, MANIFEST_NAME)
-            data_raw = _read_member(archive, DATA_NAME)
-        except RuntimeError as exc:
-            raise BackupPasswordError(_("Неверный пароль.")) from exc
-        except (*_BAD_ZIP, zlib.error, EOFError, OSError) as exc:
-            raise BackupError(_("Архив повреждён.")) from exc
-
-    try:
-        manifest = json.loads(manifest_raw.decode("utf-8"))
-        data = json.loads(data_raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise BackupError(_("Файлы в архиве повреждены (это не JSON).")) from exc
+        document = json.loads(content.decode("utf-8"))
+        manifest, data = document["manifest"], document["data"]
+    except (UnicodeDecodeError, ValueError, KeyError, TypeError) as exc:
+        raise BackupError(_("Файл резервной копии повреждён.")) from exc
 
     _check_manifest(manifest)
     if not isinstance(data, dict):
@@ -338,13 +295,82 @@ def _database_message(exc: DatabaseError) -> str:
     return _("База данных отклонила данные из архива. Текущие данные не изменены.")
 
 
-def restore_backup(raw: bytes, password: str = "") -> dict:
-    """Replace all data with the content of the archive. Returns ``{table: row count}``.
+def _signature(instance, items, item_fields):
+    values = tuple(getattr(instance, f.attname) for f in _fields(type(instance)) if not f.primary_key)
+    lines = sorted(tuple(getattr(item, name) for name in item_fields) for item in items)
+    return values, tuple(lines)
+
+
+def _grouped(items, key):
+    groups = {}
+    for item in items:
+        groups.setdefault(getattr(item, key), []).append(item)
+    return groups
+
+
+def _merge(instances) -> dict:
+    """Add the records of the file to the current data. Returns ``{table: added rows}``."""
+    added = Counter({table_name(model): 0 for model in MODELS})
+    ids = {Service: {}, Client: {}}
+    for model, key in ((Service, "name"), (Client, "phone")):
+        for record in instances[model]:
+            old_id = record.pk
+            current = model.objects.filter(**{key: getattr(record, key)}).first()
+            if current is None:
+                record.pk = None
+                record.save(force_insert=True)
+                added[table_name(model)] += 1
+                current = record
+            elif model is Client and record.name and not current.name:
+                current.name = record.name
+                current.save(update_fields=["name"])
+            ids[model][old_id] = current.pk
+
+    specs = (
+        (Order, OrderItem, "order_id", ("service_id", "quantity", "unit_price")),
+        (ArchivedOrder, ArchivedOrderItem, "archived_order_id", ("service_name", "quantity", "unit_price")),
+    )
+    for model, item_model, parent, item_fields in specs:
+        current_items = _grouped(item_model.objects.all(), parent)
+        present = Counter(
+            _signature(record, current_items.get(record.pk, []), item_fields)
+            for record in model.objects.all()
+        )
+        new_items = _grouped(instances[item_model], parent)
+        for record in instances[model]:
+            items = new_items.get(record.pk, [])
+            if model is Order:
+                try:
+                    record.client_id = ids[Client][record.client_id]
+                    for item in items:
+                        item.service_id = ids[Service][item.service_id]
+                except KeyError as exc:
+                    raise BackupError(_("Файл резервной копии повреждён.")) from exc
+            signature = _signature(record, items, item_fields)
+            if present[signature]:
+                present[signature] -= 1
+                continue
+            planned = record.planned_at
+            record.pk = None
+            model.objects.bulk_create([record])
+            for item in items:
+                item.pk = None
+                setattr(item, parent, record.pk)
+            item_model.objects.bulk_create(items, batch_size=BATCH_SIZE)
+            if model is Order and planned is not None:
+                Order.objects.filter(pk=record.pk).update(planned_at=planned)
+            added[table_name(model)] += 1
+            added[table_name(item_model)] += len(items)
+    return dict(added)
+
+
+def restore_backup(raw: bytes, mode: str = MODE_REPLACE) -> dict:
+    """Replace the data with, or add to it, the content of the file. Returns ``{table: row count}``.
 
     Everything is checked and converted in memory first; the database is touched only after
     that, inside one transaction.
     """
-    _manifest, data = read_archive(raw, password)
+    _manifest, data = read_archive(raw)
     instances = {
         model: [
             _row_to_instance(model, row, index)
@@ -363,6 +389,10 @@ def restore_backup(raw: bytes, password: str = "") -> dict:
         settings_instance.language = next(iter(current), settings_instance.language)
     try:
         with transaction.atomic():
+            if mode == MODE_MERGE:
+                added = _merge(instances)
+                connection.check_constraints()
+                return added
             _wipe_tables()
             for model in MODELS:
                 model.objects.bulk_create(instances[model], batch_size=BATCH_SIZE)

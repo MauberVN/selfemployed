@@ -1,60 +1,24 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .codec import MAX_ARCHIVE_BYTES
-
-MIN_PASSWORD_LENGTH = 8
-
-
-class ExportForm(forms.Form):
-    password = forms.CharField(
-        label=_("Пароль архива"),
-        required=False,
-        min_length=MIN_PASSWORD_LENGTH,
-        strip=False,
-        widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}),
-        help_text=_("Если оставить пустым, архив не шифруется. Не короче 8 символов."),
-        error_messages={
-            "min_length": _("Пароль архива — не короче %(limit_value)d символов (сейчас %(show_value)d).")
-        },
-    )
-    password_confirm = forms.CharField(
-        label=_("Повторите пароль"),
-        required=False,
-        strip=False,
-        widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}),
-    )
-
-    def clean(self):
-        cleaned = super().clean()
-        password = cleaned.get("password") or ""
-        confirm = cleaned.get("password_confirm") or ""
-        if "password" not in self.errors and password != confirm:
-            self.add_error("password_confirm", _("Пароли не совпадают."))
-        return cleaned
+from .codec import MAX_ARCHIVE_BYTES, MODE_MERGE, MODE_REPLACE
 
 
 class ImportForm(forms.Form):
     file = forms.FileField(
         label=_("Файл резервной копии"),
-        help_text=_("Архив ZIP, сохранённый этим приложением."),
         error_messages={"required": _("Выберите файл резервной копии.")},
-        widget=forms.ClearableFileInput(attrs={"accept": ".zip,application/zip"}),
+        widget=forms.ClearableFileInput(attrs={"accept": ".sebak"}),
     )
-    password = forms.CharField(
-        label=_("Пароль архива"),
+    mode = forms.ChoiceField(
+        label=_("Что сделать с содержимым файла"),
+        choices=[(MODE_MERGE, _("Добавить к текущим данным")), (MODE_REPLACE, _("Заменить текущие данные"))],
+        initial=MODE_MERGE,
         required=False,
-        strip=False,
-        widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "off"}),
-        help_text=_("Нужен только для зашифрованного архива."),
     )
-    confirm = forms.BooleanField(
-        label=_(
-            "Я понимаю: все текущие клиенты, услуги, заказы и архив будут удалены "
-            "и заменены данными из файла."
-        ),
-        error_messages={"required": _("Подтвердите замену данных.")},
-    )
+
+    def clean_mode(self):
+        return self.cleaned_data["mode"] or MODE_MERGE
 
     def clean_file(self):
         upload = self.cleaned_data["file"]

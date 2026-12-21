@@ -1,7 +1,6 @@
 Django>=5.2,<5.3
 psycopg[binary]>=3.2
 python-dotenv>=1.0
-pyzipper>=0.3.6
 reportlab>=4.4,<6
 # Used only by the tests that read the text of the generated PDF. It is listed here (not in a
 # separate dev file) so that a plain "pip install -r requirements.txt" runs ALL tests.

@@ -1,8 +1,7 @@
 """Tests of the backup format and of the export / import logic (backup/codec.py)."""
 
-import io
 import json
-import zipfile
+import zlib
 from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
 from decimal import Decimal
@@ -30,13 +29,16 @@ def snapshot():
     }
 
 
+def unpack(raw: bytes):
+    document = json.loads(zlib.decompress(raw[len(codec.MAGIC):]))
+    return document["manifest"], document["data"]
+
+
 def repack(raw: bytes, change) -> bytes:
-    """Open a plain archive, let `change(manifest, data)` edit it and pack it again."""
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        manifest = json.loads(archive.read(codec.MANIFEST_NAME))
-        data = json.loads(archive.read(codec.DATA_NAME))
+    """Open a backup, let `change(manifest, data)` edit it and pack it again."""
+    manifest, data = unpack(raw)
     change(manifest, data)
-    return codec._pack(json.dumps(manifest).encode(), json.dumps(data).encode(), "")
+    return codec._pack(manifest, data)
 
 
 class BackupTestBase(TestCase):
@@ -77,13 +79,6 @@ class BackupTestBase(TestCase):
 
         # an inactive service cannot be put into new orders, so it is deactivated last
         Service.objects.filter(pk=self.fix.pk).update(is_active=False)
-
-    def unzip(self, raw):
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            return (
-                json.loads(archive.read(codec.MANIFEST_NAME)),
-                json.loads(archive.read(codec.DATA_NAME)),
-            )
 
     def wipe_and_add_noise(self):
         """Replace the data with something else, so that a restore has real work to do."""
@@ -185,7 +180,7 @@ class RoundTripTests(BackupTestBase):
 
 class ArchiveContentTests(BackupTestBase):
     def test_manifest_describes_the_archive(self):
-        manifest, _data = self.unzip(codec.build_backup())
+        manifest, _data = unpack(codec.build_backup())
         self.assertEqual(manifest["app"], codec.APP_ID)
         self.assertEqual(manifest["format_version"], codec.FORMAT_VERSION)
         self.assertEqual(manifest["counts"]["clients"], 2)
@@ -196,11 +191,11 @@ class ArchiveContentTests(BackupTestBase):
         self.assertLess(abs(datetime.now(dt_timezone.utc) - created), timedelta(minutes=1))
 
     def test_only_the_six_data_tables_and_the_settings_are_exported(self):
-        _manifest, data = self.unzip(codec.build_backup())
+        _manifest, data = unpack(codec.build_backup())
         self.assertEqual(sorted(data), sorted([*TABLES, codec.SETTINGS_KEY]))
 
     def test_counts_list_only_the_data_tables(self):
-        manifest, _data = self.unzip(codec.build_backup())
+        manifest, _data = unpack(codec.build_backup())
         self.assertEqual(sorted(manifest["counts"]), sorted(TABLES))
 
     def test_no_password_hash_in_the_archive(self):
@@ -208,18 +203,17 @@ class ArchiveContentTests(BackupTestBase):
 
         get_user_model().objects.create_user("owner", password="river-stone-2026")
         raw = codec.build_backup()
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            text = b"".join(archive.read(n) for n in archive.namelist()).decode()
+        text = zlib.decompress(raw[len(codec.MAGIC):]).decode()
         self.assertNotIn("pbkdf2", text)
         self.assertNotIn("password", text)
         self.assertNotIn("owner", text)
 
     def test_generated_column_is_not_exported(self):
-        _manifest, data = self.unzip(codec.build_backup())
+        _manifest, data = unpack(codec.build_backup())
         self.assertNotIn("status", data["archived_orders"][0])
 
     def test_dates_are_utc_with_full_precision(self):
-        _manifest, data = self.unzip(codec.build_backup())
+        _manifest, data = unpack(codec.build_backup())
         row = next(r for r in data["orders"] if r["id"] == self.accepted.pk)
         self.assertTrue(row["planned_at"].endswith("+00:00"))
         self.assertEqual(
@@ -227,80 +221,70 @@ class ArchiveContentTests(BackupTestBase):
         )
         self.assertRegex(row["planned_at"], r"\.\d{6}\+00:00$")
 
-    def test_plain_archive_opens_with_any_zip_tool(self):
+    def test_the_file_is_binary_with_a_signature(self):
         raw = codec.build_backup()
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            self.assertEqual(archive.testzip(), None)
-            self.assertEqual(sorted(archive.namelist()), [codec.DATA_NAME, codec.MANIFEST_NAME])
+        self.assertTrue(raw.startswith(codec.MAGIC))
+        self.assertNotIn(b"+375291234567", raw)
 
 
-class EncryptionTests(BackupTestBase):
-    PASSWORD = "correct horse battery"
-
-    def test_encrypted_round_trip(self):
+class MergeTests(BackupTestBase):
+    def test_merging_the_same_data_adds_nothing(self):
         before = snapshot()
-        raw = codec.build_backup(self.PASSWORD)
-        self.wipe_and_add_noise()
-        codec.restore_backup(raw, self.PASSWORD)
+        counts = codec.restore_backup(codec.build_backup(), codec.MODE_MERGE)
         self.assertEqual(snapshot(), before)
+        self.assertEqual(set(counts.values()), {0})
 
-    def test_encrypted_archive_cannot_be_read_without_the_password(self):
-        raw = codec.build_backup(self.PASSWORD)
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            with self.assertRaises((RuntimeError, NotImplementedError)):
-                archive.read(codec.DATA_NAME)  # the standard zip module cannot decrypt AES
-        self.assertNotIn("Секретное".encode(), raw)
-        self.assertNotIn("+375291234567".encode(), raw)
-
-    def test_missing_password_is_asked_for(self):
-        raw = codec.build_backup(self.PASSWORD)
-        with self.assertRaises(codec.BackupPasswordError) as caught:
-            codec.restore_backup(raw)
-        self.assertIn("зашифрован", str(caught.exception))
-
-    def test_wrong_password_is_rejected(self):
-        raw = codec.build_backup(self.PASSWORD)
-        self.wipe_and_add_noise()
-        with self.assertRaises(codec.BackupPasswordError):
-            codec.restore_backup(raw, "not the password")
-        self.assertTrue(Client.objects.filter(name="Чужой").exists(), "data must stay as it was")
-
-    def test_password_for_a_plain_archive_is_ignored(self):
+    def test_merge_adds_to_the_current_data(self):
         raw = codec.build_backup()
         self.wipe_and_add_noise()
-        codec.restore_backup(raw, "anything")
-        self.assertEqual(Client.objects.count(), 2)
+        counts = codec.restore_backup(raw, codec.MODE_MERGE)
+        self.assertEqual(Client.objects.count(), 3)
+        self.assertEqual(counts["orders"], 3)
+        self.assertEqual(counts["archived_orders"], 2)
+        order = Order.objects.get(description="Секретное описание")
+        self.assertEqual(order.planned_at, self.manual_planned)
+        self.assertEqual(order.client.phone, "+375291234567")
+        self.assertEqual(order.items.count(), 2)
 
-    def test_non_ascii_password(self):
-        raw = codec.build_backup("пароль-№1-долгий")
+    def test_merge_reuses_clients_and_services_and_keeps_names(self):
+        raw = codec.build_backup()
+        Client.objects.filter(pk=self.ivan.pk).update(name="Другое имя")
+        codec.restore_backup(raw, codec.MODE_MERGE)
+        self.assertEqual(Client.objects.count(), 2)
+        self.assertEqual(Service.objects.count(), 2)
+        self.assertEqual(Client.objects.get(pk=self.ivan.pk).name, "Другое имя")
+
+    def test_a_bad_file_changes_nothing(self):
+        def change(manifest, data):
+            data["order_items"][0]["quantity"] = 0
+
+        raw = repack(codec.build_backup(), change)
         self.wipe_and_add_noise()
-        codec.restore_backup(raw, "пароль-№1-долгий")
-        self.assertEqual(Client.objects.count(), 2)
-
-    def test_corrupted_encrypted_archive_is_reported(self):
-        raw = bytearray(codec.build_backup(self.PASSWORD))
-        middle = len(raw) // 2
-        raw[middle] ^= 0xFF
+        before = snapshot()
         with self.assertRaises(codec.BackupError):
-            codec.restore_backup(bytes(raw), self.PASSWORD)
+            codec.restore_backup(raw, codec.MODE_MERGE)
+        self.assertEqual(snapshot(), before)
 
 
 class RejectedArchiveTests(BackupTestBase):
     """A bad archive must raise BackupError and leave the current data exactly as it was."""
 
-    def assertRejected(self, raw, password="", text=None):
+    def assertRejected(self, raw, text=None):
         before = snapshot()
         with self.assertRaises(codec.BackupError) as caught:
-            codec.restore_backup(raw, password)
+            codec.restore_backup(raw)
         if text:
             self.assertIn(text, str(caught.exception))
         self.assertEqual(snapshot(), before)
 
-    def test_not_a_zip(self):
-        self.assertRejected(b"this is not a zip file", text="не архив")
+    def test_foreign_file(self):
+        self.assertRejected(b"PK this is some other file", text="не файл резервной копии")
 
     def test_empty_file(self):
-        self.assertRejected(b"", text="не архив")
+        self.assertRejected(b"", text="не файл резервной копии")
+
+    def test_truncated_file(self):
+        self.assertRejected(codec.build_backup()[:-20], text="повреждён")
 
     def test_wrong_application(self):
         raw = repack(codec.build_backup(), lambda m, d: m.update(app="something-else"))
@@ -336,35 +320,12 @@ class RejectedArchiveTests(BackupTestBase):
         raw = repack(codec.build_backup(), lambda m, d: d.update(clients={"a": 1}))
         self.assertRejected(raw, text="clients")
 
-    def test_missing_file_inside(self):
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr(codec.MANIFEST_NAME, "{}")
-        self.assertRejected(buffer.getvalue(), text="ровно два файла")
-
-    def test_extra_file_inside(self):
-        raw = codec.build_backup()
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(io.BytesIO(raw)) as source, zipfile.ZipFile(buffer, "w") as target:
-            for name in source.namelist():
-                target.writestr(name, source.read(name))
-            target.writestr("../../evil.txt", "x")
-        self.assertRejected(buffer.getvalue(), text="ровно два файла")
-
     def test_invalid_json(self):
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr(codec.MANIFEST_NAME, "{not json")
-            archive.writestr(codec.DATA_NAME, "{}")
-        self.assertRejected(buffer.getvalue(), text="не JSON")
+        self.assertRejected(codec.MAGIC + zlib.compress(b"{not json"), text="повреждён")
 
     def test_data_is_not_an_object(self):
-        buffer = io.BytesIO()
         manifest = {"app": codec.APP_ID, "format_version": 1, "schema": codec.current_schema()}
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr(codec.MANIFEST_NAME, json.dumps(manifest))
-            archive.writestr(codec.DATA_NAME, "[1, 2]")
-        self.assertRejected(buffer.getvalue(), text="структуру")
+        self.assertRejected(codec._pack(manifest, [1, 2]), text="структуру")
 
     def test_unpacked_size_limit(self):
         raw = codec.build_backup()
@@ -541,9 +502,9 @@ class OutsideTransactionTests(TransactionTestCase):
         self.assertFalse(connection.in_atomic_block)
         order, planned = self.make_data()
         before = snapshot()
-        raw = codec.build_backup("secret-password")
+        raw = codec.build_backup()
         Client.objects.create(phone="+375445556677")
-        codec.restore_backup(raw, "secret-password")
+        codec.restore_backup(raw)
         self.assertEqual(snapshot(), before)
         self.assertEqual(Order.objects.get(pk=order.pk).planned_at, planned)
 
@@ -578,8 +539,7 @@ class SettingsInBackupTests(BackupTestBase):
 
     def test_the_settings_row_is_in_the_archive(self):
         self.change_settings()
-        with zipfile.ZipFile(io.BytesIO(codec.build_backup())) as archive:
-            data = json.loads(archive.read(codec.DATA_NAME))
+        _manifest, data = unpack(codec.build_backup())
         (row,) = data[codec.SETTINGS_KEY]
         self.assertEqual(row["id"], 1)
         self.assertEqual(row["currency_symbol"], "€")
@@ -652,8 +612,7 @@ class SecretsAreNotInBackupsTests(TestCase):
 
     def archive_text(self):
         raw = codec.build_backup()
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            return "\n".join(archive.read(name).decode() for name in archive.namelist())
+        return zlib.decompress(raw[len(codec.MAGIC):]).decode()
 
     def test_no_hash_and_no_security_table_in_the_archive(self):
         from accounts.models import OwnerSecurity

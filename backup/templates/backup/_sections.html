@@ -1,24 +1,12 @@
 {% load i18n ui %}
-<h2 class="h5">{% trans "Резервная копия" %}</h2>
-  <p class="text-muted-se">{% trans "Сохраните клиентов, услуги, заказы, архив и настройки в один файл или восстановите их из такого файла. Пароль для входа в приложение в файл не попадает." %}</p>
-
   <section class="card mb-4" aria-labelledby="export-title">
     <div class="card-body">
       <h3 class="h6" id="export-title">{% icon "download" "me-2" %}{% trans "Сохранить данные в файл" %}</h3>
       <p class="text-muted-se">
         {% blocktrans with c=counts.clients s=counts.services o=counts.orders a=counts.archived_orders %}Сейчас в базе: клиентов — {{ c }}, услуг — {{ s }}, заказов — {{ o }}, архивных заказов — {{ a }}.{% endblocktrans %}
       </p>
-      <form method="post" action="{% url 'backup:export' %}" novalidate>
+      <form method="post" action="{% url 'backup:export' %}">
         {% csrf_token %}
-        {% include "includes/form_errors.html" with form=export_form %}
-        {% include "includes/field.html" with field=export_form.password inline=True %}
-        {% include "includes/field.html" with field=export_form.password_confirm inline=True %}
-        <div class="alert alert-warning d-flex gap-2 align-items-start" role="note">
-          {% icon "exclamation-triangle-fill" "mt-1" %}
-          <div>
-            {% trans "В файле — имена и телефоны клиентов. Без пароля они лежат в открытом виде: храните файл в надёжном месте. Забытый пароль восстановить нельзя — архив не откроется." %}
-          </div>
-        </div>
         <button type="submit" class="btn btn-primary">{% trans "Скачать резервную копию" %}</button>
       </form>
     </div>
@@ -27,19 +15,26 @@
   <section class="card mb-4" aria-labelledby="import-title">
     <div class="card-body">
       <h3 class="h6" id="import-title">{% icon "upload" "me-2" %}{% trans "Восстановить данные из файла" %}</h3>
-      <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
-        {% icon "exclamation-triangle-fill" "mt-1" %}
-        <div>
-          {% trans "Все текущие данные будут удалены и заменены данными из файла. Это нельзя отменить — сначала скачайте копию текущих данных выше. Если файл окажется неисправным, ничего не изменится." %}
-        </div>
-      </div>
-      <form method="post" action="{% url 'backup:import' %}" enctype="multipart/form-data" novalidate>
+      <form method="post" action="{% url 'backup:import' %}" enctype="multipart/form-data" class="import-form" novalidate>
         {% csrf_token %}
         {% include "includes/form_errors.html" with form=import_form %}
-        {% include "includes/field.html" with field=import_form.file inline=True %}
-        {% include "includes/field.html" with field=import_form.password inline=True %}
-        {% include "includes/field.html" with field=import_form.confirm inline=True %}
-        <button type="submit" class="btn btn-danger">{% trans "Заменить данные" %}</button>
+        {% include "includes/field.html" with field=import_form.file inline=True hide_optional=True %}
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">{{ import_form.mode.label }}</legend>
+          {% for value, label in import_form.mode.field.choices %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="{{ import_form.mode.html_name }}" id="mode-{{ value }}" value="{{ value }}"{% if import_form.mode.value == value %} checked{% endif %}>
+              <label class="form-check-label" for="mode-{{ value }}">{{ label }}</label>
+            </div>
+          {% endfor %}
+        </fieldset>
+        <div class="alert alert-danger gap-2 align-items-start replace-warning" role="note">
+          {% icon "exclamation-triangle-fill" "mt-1" %}
+          <div>
+            {% trans "Все текущие данные будут удалены и заменены данными из файла. Это нельзя отменить — сначала скачайте копию текущих данных выше. Если файл окажется неисправным, ничего не изменится." %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{% trans "Восстановить" %}</button>
       </form>
     </div>
   </section>

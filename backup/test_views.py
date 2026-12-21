@@ -3,7 +3,7 @@
 import io
 import json
 import re
-import zipfile
+import zlib
 from datetime import timedelta
 from decimal import Decimal
 
@@ -33,22 +33,14 @@ class BackupPageTestCase(TestCase):
         self.person = Client.objects.create(phone="+375291234567", name="Иван")
         self.order = services.create_order(self.person, [OrderItemData(self.service, 1)])
 
-    def export(self, password="", confirm=None):
-        return self.client.post(
-            reverse("backup:export"),
-            {
-                "export-password": password,
-                "export-password_confirm": password if confirm is None else confirm,
-            },
-        )
+    def export(self):
+        return self.client.post(reverse("backup:export"))
 
-    def upload(self, content, password="", confirm=True, name="backup.zip"):
+    def upload(self, content, mode="replace", name="backup.sebak"):
         data = {
-            "import-file": SimpleUploadedFile(name, content, content_type="application/zip"),
-            "import-password": password,
+            "import-file": SimpleUploadedFile(name, content, content_type="application/octet-stream"),
+            "import-mode": mode,
         }
-        if confirm:
-            data["import-confirm"] = "on"
         return self.client.post(reverse("backup:import"), data)
 
 
@@ -90,6 +82,13 @@ class AccessTests(BackupPageTestCase):
 
 
 class PageTests(BackupPageTestCase):
+    def test_page_offers_both_modes_and_warns_about_replacing(self):
+        page = self.client.get(reverse("backup:index"))
+        self.assertContains(page, 'value="merge" checked')
+        self.assertContains(page, 'value="replace"')
+        self.assertContains(page, "Все текущие данные будут удалены")
+        self.assertNotContains(page, "Пароль архива")
+
     def test_page_shows_both_forms_and_the_current_counts(self):
         response = self.client.get(reverse("backup:index"))
         self.assertContains(response, "Сохранить данные в файл")
@@ -98,15 +97,6 @@ class PageTests(BackupPageTestCase):
         self.assertContains(response, 'enctype="multipart/form-data"')
         self.assertContains(response, 'type="file"')
 
-    def test_page_warns_about_replacing_data_and_about_passwords(self):
-        html = self.client.get(reverse("backup:index")).content.decode()
-        self.assertIn("будут удалены и заменены", html)
-        self.assertIn("Забытый пароль восстановить нельзя", html)
-
-    def test_password_fields_are_never_prefilled(self):
-        response = self.export("a-long-password", confirm="different-one")
-        self.assertNotContains(response, "a-long-password", status_code=400)
-        self.assertNotContains(response, "different-one", status_code=400)
 
     def test_the_backup_is_a_section_of_the_settings_and_not_a_menu_item(self):
         self.assertEqual(reverse("backup:index"), "/settings/backup/")
@@ -123,42 +113,17 @@ class PageTests(BackupPageTestCase):
 
 
 class ExportTests(BackupPageTestCase):
-    def test_download_without_a_password(self):
+    def test_download(self):
         response = self.export()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Content-Type"], "application/zip")
-        disposition = response["Content-Disposition"]
-        self.assertRegex(disposition, r'^attachment; filename="selfemployed-backup-\d{4}-\d{2}-\d{2}-\d{4}\.zip"$')
+        self.assertEqual(response["Content-Type"], "application/octet-stream")
+        self.assertRegex(
+            response["Content-Disposition"],
+            r'^attachment; filename="selfemployed-backup-\d{4}-\d{2}-\d{2}-\d{4}\.sebak"$',
+        )
         self.assertIn("no-store", response["Cache-Control"])
-        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
-            data = json.loads(archive.read(codec.DATA_NAME))
+        _manifest, data = codec.read_archive(response.content)
         self.assertEqual(data["clients"][0]["phone"], "+375291234567")
-
-    def test_download_with_a_password_is_encrypted(self):
-        response = self.export("a-long-password")
-        self.assertEqual(response.status_code, 200)
-        self.assertNotIn("+375291234567".encode(), response.content)
-        with self.assertRaises(codec.BackupPasswordError):
-            codec.read_archive(response.content)
-        codec.read_archive(response.content, "a-long-password")
-
-    def test_passwords_must_match(self):
-        response = self.export("a-long-password", confirm="a-long-passwore")
-        self.assertEqual(response.status_code, 400)
-        self.assertContains(response, "Пароли не совпадают", status_code=400)
-        self.assertNotEqual(response.get("Content-Type"), "application/zip")
-
-    def test_short_password_is_rejected(self):
-        response = self.export("short")
-        self.assertContains(response, "не короче 8 символов", status_code=400)
-
-    def test_confirmation_without_a_password_is_rejected(self):
-        response = self.export("", confirm="something")
-        self.assertContains(response, "Пароли не совпадают", status_code=400)
-
-    def test_password_with_spaces_is_not_trimmed(self):
-        response = self.export("  spaced out  ")
-        codec.read_archive(response.content, "  spaced out  ")
 
 
 class ImportTests(BackupPageTestCase):
@@ -178,51 +143,32 @@ class ImportTests(BackupPageTestCase):
         self.assertEqual(self.client.get(reverse("backup:index")).status_code, 200)
         self.assertEqual(User.objects.count(), 1)
 
-    def test_confirmation_is_required(self):
+    def test_adding_is_the_default_and_keeps_the_current_data(self):
         raw = codec.build_backup()
         Client.objects.create(phone="+375445556677", name="Лишний")
-        response = self.upload(raw, confirm=False)
-        self.assertContains(response, "Подтвердите замену данных", status_code=400)
+        response = self.upload(raw, mode="")
+        self.assertRedirects(response, reverse("backup:index"), fetch_redirect_response=False)
         self.assertTrue(Client.objects.filter(name="Лишний").exists())
+        page = self.client.get(reverse("backup:index"))
+        self.assertContains(page, "Данные добавлены. Клиентов: 0, услуг: 0, заказов: 0, архивных заказов: 0.")
 
     def test_file_is_required(self):
-        response = self.client.post(reverse("backup:import"), {"import-confirm": "on"})
+        response = self.client.post(reverse("backup:import"), {"import-mode": "replace"})
         self.assertContains(response, "Выберите файл резервной копии", status_code=400)
 
     def test_garbage_file_is_explained_and_data_stays(self):
         response = self.upload(b"definitely not a zip")
-        self.assertContains(response, "не архив резервной копии", status_code=400)
+        self.assertContains(response, "не файл резервной копии", status_code=400)
         self.assertEqual(Client.objects.count(), 1)
-
-    def test_encrypted_archive_asks_for_the_password(self):
-        raw = codec.build_backup("a-long-password")
-        response = self.upload(raw)
-        self.assertContains(response, "Архив зашифрован: введите пароль", status_code=400)
-        self.assertContains(response, 'id="id_import-password_error"', status_code=400)
-
-    def test_wrong_password_is_shown_at_the_password_field(self):
-        raw = codec.build_backup("a-long-password")
-        Client.objects.create(phone="+375445556677", name="Лишний")
-        response = self.upload(raw, password="wrong-password")
-        self.assertContains(response, "Неверный пароль", status_code=400)
-        self.assertTrue(Client.objects.filter(name="Лишний").exists())
-
-    def test_right_password_restores(self):
-        raw = codec.build_backup("a-long-password")
-        Client.objects.create(phone="+375445556677", name="Лишний")
-        self.upload(raw, password="a-long-password")
-        self.assertFalse(Client.objects.filter(name="Лишний").exists())
 
     def test_database_rule_violation_is_explained_and_data_stays(self):
         def change(manifest, data):
             data["order_items"][0]["quantity"] = 0
 
         raw = codec.build_backup()
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            manifest = json.loads(archive.read(codec.MANIFEST_NAME))
-            data = json.loads(archive.read(codec.DATA_NAME))
+        manifest, data = codec.read_archive(raw)
         change(manifest, data)
-        bad = codec._pack(json.dumps(manifest).encode(), json.dumps(data).encode(), "")
+        bad = codec._pack(manifest, data)
         response = self.upload(bad)
         self.assertContains(response, "order_items_quantity", status_code=400)
         self.assertContains(response, "не изменены", status_code=400)
