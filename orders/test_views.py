@@ -152,7 +152,7 @@ class OrderDetailTests(OrdersTestCase):
         main = html.split("<main")[1].split("</main>")[0]  # not the windows of the page frame
         self.assertEqual(main.count("btn btn-primary"), 0)
         self.assertEqual(main.count("btn btn-outline-primary"), 3)  # complete, cancel, edit; delete is the danger button
-        self.assertIn("Удалить заказ", html)
+        self.assertIn("btn btn-danger", main)
         self.assertNotIn("Другие действия", html)  # the delete button stands alone, no heading, no rule
         self.assertNotIn("<hr", html)
 
@@ -368,7 +368,7 @@ class OrderEditTests(OrdersTestCase):
     def test_form_shows_saved_lines_as_editable_rows_with_a_remove_button(self):
         html = self.client.get(self.url).content.decode()
         self.assertIn("Изменить заказ №", html)
-        self.assertIn("Сохранить изменения", html)
+        self.assertIn(">Сохранить</button>", html)
         self.assertNotIn("Удалить позицию", html)  # no checkbox: the "Убрать" button of every row
         self.assertNotIn('type="checkbox"', html)
         self.assertIn("data-remove-row", html)
@@ -500,7 +500,8 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         html = self.client.get(reverse("orders:delete", args=[order.pk])).content.decode()
         self.assertTrue(Order.objects.exists())
-        self.assertLess(html.index("Отмена"), html.index("Удалить заказ</button>"))
+        self.assertIn(">Удалить</button>", html)
+        self.assertNotIn(">Отмена</a>", html)
 
     def test_messages(self):
         order = self.order()
@@ -581,7 +582,7 @@ class VocabularyTests(OrdersTestCase):
         change_status(order.pk, "completed")
         self.order()
         clients = self.client.get(reverse("clients:list")).content.decode()
-        self.assertIn(">Принят</th>", clients)
+        self.assertIn(">Незавершённых</th>", clients)
         self.assertNotIn("Принято", clients)
         delete = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
         self.assertIn("Принят: 1. Завершён: 1. Отменён: 0.", delete)

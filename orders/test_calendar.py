@@ -265,7 +265,6 @@ class CalendarPageTests(CalendarTestCase):
     def test_the_page_has_a_named_region_a_status_line_and_a_fallback_link(self):
         html = self.get().content.decode()
         self.assertIn('<div id="calendar" role="region" aria-label="Календарь сроков заказов">', html)
-        self.assertIn('id="calendar-summary" class="cal-summary" role="status" aria-atomic="true"', html)
         self.assertIn('id="calendar-fallback"', html)
         self.assertIn("s=accepted&amp;sort=deadline", html)
 
@@ -277,10 +276,10 @@ class CalendarPageTests(CalendarTestCase):
     def test_one_primary_button(self):
         self.assertEqual(self.get().content.decode().count("btn btn-primary"), 1)
 
-    def test_the_legend_names_every_state_in_words(self):
+    def test_there_is_no_legend_and_the_day_list_is_beside_the_grid(self):
         html = self.get().content.decode()
-        for word in ("Просрочен", "Скоро", "В срок"):
-            self.assertIn(f"</svg>{word}</span>" if word != "В срок" else f">{word}</span>", html)
+        self.assertNotIn("cal-legend", html)
+        self.assertIn('id="day-list"', html)
 
     def test_the_config_carries_the_urls_and_translated_texts(self):
         html = self.get().content.decode()
@@ -289,7 +288,7 @@ class CalendarPageTests(CalendarTestCase):
         self.assertEqual(config["eventsUrl"], reverse("orders:calendar_events"))
         self.assertTrue(config["spriteUrl"].endswith("bootstrap-icons.svg"))
         self.assertEqual(config["timeZone"], "Europe/Minsk")
-        self.assertEqual(config["labels"]["month"], "Месяц")
+        self.assertEqual(config["labels"]["today"], "Сегодня")
         self.assertEqual(config["states"]["overdue"], "Просрочен")
 
     def test_scripts_are_local(self):
@@ -308,13 +307,9 @@ class CalendarPageTests(CalendarTestCase):
         self.order(self.now + timedelta(days=2))
         self.assertNotContains(self.get(), "cal-alert")
 
-    def test_the_banner_counts_overdue_orders_and_links_to_them(self):
+    def test_there_is_no_banner_about_overdue_orders(self):
         self.order(self.now - timedelta(days=1))
-        self.order(self.now - timedelta(days=2))
-        self.order(self.now + timedelta(days=2))
-        response = self.get()
-        self.assertContains(response, "Просрочено заказов: 2.")
-        self.assertContains(response, "s=overdue&amp;sort=deadline")
+        self.assertNotContains(self.get(), "Просрочено заказов")
 
     def test_completed_orders_do_not_count_as_overdue_in_the_banner(self):
         order = self.order(self.now - timedelta(days=1))
@@ -351,7 +346,7 @@ class CalendarFilesTests(SimpleTestCase):
     def test_the_script_never_claims_there_are_no_orders_after_a_failed_load(self):
         js = open("static/js/orders-calendar.js", encoding="utf-8").read()
         self.assertIn("loadFailed = true", js)
-        self.assertRegex(js, r"if \(loadFailed\) \{\s*return;")
+        self.assertIn("!loadFailed", js)
 
     def test_every_state_has_a_colour_pair_in_the_stylesheets(self):
         css = open("static/css/app.css", encoding="utf-8").read()

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n ui %}
-{% block title %}{% trans "Удалить запись архива" %}{% endblock %}
+{% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:archive' %}">{% icon "arrow-left" "me-1" %}{% trans "К архиву" %}</a>
   <h1 class="h3 mb-3">{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}?{% endblocktrans %}</h1>
@@ -14,8 +14,7 @@
       <div>{% trans "Это действие нельзя отменить." %}</div>
     </div>
     <div class="form-actions">
-      <a class="btn btn-outline-primary order-2" href="{% url 'orders:archive' %}">{% trans "Отмена" %}</a>
-      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить запись" %}</button>
+      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
     </div>
   </form>
 {% endblock %}

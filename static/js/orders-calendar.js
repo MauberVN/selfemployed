@@ -1,29 +1,28 @@
 /*
-  Calendar of deadlines (step 4). Progressive enhancement: the page always has a link to the
-  list of orders by deadline; this script draws the calendar when FullCalendar is available.
-  Texts come from the server (json_script "calendar-config"), colours from CSS classes
-  (static/css/app.css); the script has no colours of its own and no motion.
+  Calendar of deadlines: a month grid with equal cells and, beside it, the list of the orders of
+  the chosen day (a cell shows only as many as fit). Without FullCalendar the page keeps its link
+  to the list of orders by deadline. Texts come from the server (json_script "calendar-config"),
+  colours from CSS classes.
 */
 (function () {
   "use strict";
 
   var host = document.getElementById("calendar");
   var configNode = document.getElementById("calendar-config");
-  if (!host || !configNode || typeof FullCalendar === "undefined") {
-    return;
-  }
+  if (!host || !configNode || typeof FullCalendar === "undefined") return;
 
   var config = JSON.parse(configNode.textContent);
   var labels = config.labels;
   var SVG_NS = "http://www.w3.org/2000/svg";
+  var ICONS = { overdue: "exclamation-triangle-fill", soon: "clock-fill" };
 
   var fallback = document.getElementById("calendar-fallback");
   var errorBox = document.getElementById("calendar-error");
   var retry = document.getElementById("calendar-retry");
-  var summary = document.getElementById("calendar-summary");
-
-  var narrowQuery = window.matchMedia("(max-width: 767.98px)");
-  var ICONS = { overdue: "exclamation-triangle-fill", soon: "clock-fill" };
+  var dayTitle = document.getElementById("day-title");
+  var dayList = document.getElementById("day-list");
+  var selected = null;  // "yyyy-mm-dd"
+  var loadFailed = false;
 
   // The calendar works in "UTC" so that it converts nothing: the server sends wall-clock times
   // of the application time zone. "Now" must be the wall-clock time of that zone as well.
@@ -41,98 +40,75 @@
     }
   }
 
-  // The week opens near the current hour, not at midnight.
-  function scrollTime() {
-    return String(Math.max(appNow().getUTCHours() - 1, 0)).padStart(2, "0") + ":00:00";
-  }
-
-  var loadFailed = false;
-
-  function fill(template, count) {
-    return template.replace("%(count)s", String(count));
-  }
+  function key(date) { return date.toISOString().slice(0, 10); }
 
   function icon(name) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", "bi");
     svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
     var use = document.createElementNS(SVG_NS, "use");
     use.setAttribute("href", config.spriteUrl + "#" + name);
     svg.appendChild(use);
     return svg;
   }
 
-  function text(tag, className, value) {
-    var node = document.createElement(tag);
-    node.className = className;
-    node.textContent = value;
-    return node;
+  function node(tag, className, value) {
+    var element = document.createElement(tag);
+    element.className = className;
+    element.textContent = value || "";
+    return element;
   }
 
-  // Content of one event. Names come from the database: only textContent is used here.
+  // Names come from the database: only textContent is used.
   function eventContent(arg) {
     var props = arg.event.extendedProps;
-    var wrap = document.createElement("span");
-    var inList = arg.view.type.indexOf("list") === 0;
-
-    if (inList) {
-      wrap.appendChild(text("span", "fw-semibold", props.order));
-      wrap.appendChild(document.createTextNode(" " + arg.event.title));
-      wrap.appendChild(document.createTextNode(" "));
-      var pill = text("span", "status status-" + (props.state === "ontime" ? "accepted" : props.state), "");
-      if (ICONS[props.state]) {
-        pill.appendChild(icon(ICONS[props.state]));
-      }
-      pill.appendChild(document.createTextNode(props.stateLabel));
-      wrap.appendChild(pill);
-      return { domNodes: [wrap] };
-    }
-
-    wrap.className = "cal-ev";
-    if (ICONS[props.state]) {
-      wrap.appendChild(icon(ICONS[props.state]));
-    }
-    if (arg.timeText) {
-      wrap.appendChild(text("span", "cal-ev-time", arg.timeText));
-    }
-    wrap.appendChild(text("span", "cal-ev-name", arg.event.title));
-    // the state in words for screen readers (a tooltip does not reach them)
-    wrap.appendChild(text("span", "visually-hidden", ", " + props.stateLabel));
+    var wrap = node("span", "cal-ev");
+    if (ICONS[props.state]) wrap.appendChild(icon(ICONS[props.state]));
+    if (arg.timeText) wrap.appendChild(node("span", "cal-ev-time", arg.timeText));
+    wrap.appendChild(node("span", "cal-ev-name", arg.event.title));
+    wrap.appendChild(node("span", "visually-hidden", ", " + props.stateLabel));
     return { domNodes: [wrap] };
   }
 
-  // Counts for the period on screen (not for the grey days of neighbouring months).
-  function updateSummary() {
-    var view = calendar.view;
-    var total = 0;
-    var overdue = 0;
-    var soon = 0;
-    calendar.getEvents().forEach(function (event) {
-      if (event.start >= view.currentStart && event.start < view.currentEnd) {
-        total += 1;
-        if (event.extendedProps.state === "overdue") { overdue += 1; }
-        if (event.extendedProps.state === "soon") { soon += 1; }
-      }
-    });
+  function renderDay() {
+    var date = new Date(selected + "T00:00:00Z");
+    var title = new Intl.DateTimeFormat(config.locale, {
+      day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+    }).format(date);
+    dayTitle.textContent = title;
+    dayList.textContent = "";
+    calendar.getEvents()
+      .filter(function (event) { return key(event.start) === selected; })
+      .sort(function (a, b) { return a.start - b.start; })
+      .forEach(function (event) {
+        var props = event.extendedProps;
+        var item = node("li", "day-item");
+        var link = node("a", "row-title", props.order + " " + event.title);
+        link.href = event.url;
+        var state = node("span", "status status-" + (props.state === "ontime" ? "accepted" : props.state));
+        if (ICONS[props.state]) state.appendChild(icon(ICONS[props.state]));
+        state.appendChild(document.createTextNode(props.stateLabel));
+        if (!event.allDay) item.appendChild(node("span", "day-time", event.start.toISOString().slice(11, 16)));
+        item.appendChild(link);
+        item.appendChild(state);
+        dayList.appendChild(item);
+      });
+    // never claim "no orders" when nothing loaded
+    if (!dayList.children.length && !loadFailed) dayList.appendChild(node("li", "text-muted-se", labels.noEvents));
+  }
 
-    var message;
-    summary.textContent = "";
-    if (loadFailed) {
-      return;  // the alert says what went wrong; never claim "no orders" when nothing loaded
-    }
-    if (total === 0) {
-      summary.appendChild(document.createTextNode(labels.noEvents + " "));
-      var link = document.createElement("a");
-      link.href = config.newOrderUrl;
-      link.textContent = labels.newOrder;
-      summary.appendChild(link);
-      return;
-    }
-    message = fill(labels.total, total);
-    if (overdue) { message += ", " + fill(labels.overdue, overdue); }
-    if (soon) { message += ", " + fill(labels.soon, soon); }
-    summary.textContent = message + ".";
+  function mark() {
+    host.querySelectorAll(".fc-daygrid-day").forEach(function (cell) {
+      var on = cell.dataset.date === selected;
+      cell.classList.toggle("is-selected", on);
+      cell.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function select(day) {
+    selected = day;
+    mark();
+    renderDay();
   }
 
   var calendar = new FullCalendar.Calendar(host, {
@@ -140,71 +116,53 @@
     firstDay: 1,
     timeZone: "UTC",
     now: appNow,
-    initialView: narrowQuery.matches ? "listMonth" : "dayGridMonth",
-    headerToolbar: {
-      left: "prev,next today",
-      center: "title",
-      right: "dayGridMonth,timeGridWeek,listMonth"
-    },
-    buttonText: {
-      today: labels.today,
-      month: labels.month,
-      week: labels.week,
-      list: labels.list
-    },
-    buttonHints: { prev: labels.prev, next: labels.next, today: labels.currentPeriod },
-    moreLinkHint: labels.moreHint,
+    initialView: "dayGridMonth",
+    headerToolbar: { left: "title", center: "", right: "prev,today,next" },
+    buttonText: { today: "" },
+    buttonHints: { prev: labels.prev, next: labels.next, today: labels.today },
+    height: "38rem",      // a fixed height: six equal rows
+    expandRows: true,
+    fixedWeekCount: true,
+    dayMaxEvents: true,   // what does not fit a cell is counted; the list beside shows all
     moreLinkText: function (count) { return labels.more.replace("%d", String(count)); },
-    allDayText: labels.allDay,
-    noEventsText: labels.noEvents,
-    height: "auto",
-    dayMaxEvents: true,
+    moreLinkClick: function (info) { select(key(info.date)); return "none"; },
     eventDisplay: "block",
-    nowIndicator: true,
-    slotMinTime: "00:00:00",
-    slotMaxTime: "24:00:00",
-    slotDuration: "00:30:00",
-    scrollTime: scrollTime(),
-    defaultTimedEventDuration: "00:30:00",
-    displayEventEnd: false,
     eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
-    slotLabelFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
     events: {
       url: config.eventsUrl,
       success: function () { loadFailed = false; errorBox.hidden = true; },
-      failure: function () { loadFailed = true; errorBox.hidden = false; updateSummary(); }
+      failure: function () { loadFailed = true; errorBox.hidden = false; if (selected) renderDay(); }
     },
     eventContent: eventContent,
     eventDidMount: function (info) {
-      var tooltip = info.event.extendedProps.tooltip;
-      info.el.setAttribute("title", tooltip);
-      if (info.view.type.indexOf("list") !== 0) {
-        info.el.setAttribute("aria-label", tooltip);
-      }
+      info.el.setAttribute("title", info.event.extendedProps.tooltip);
+      info.el.setAttribute("aria-label", info.event.extendedProps.tooltip);
     },
-    viewDidMount: function (info) {
-      // height is a calendar option, not a view option: 24 hours scroll inside a fixed height
-      var week = info.view.type === "timeGridWeek";
-      calendar.setOption("height", week ? "70vh" : "auto");
-      if (week) {
-        window.requestAnimationFrame(function () { calendar.scrollToTime(scrollTime()); });
-      }
+    dateClick: function (info) { select(info.dateStr.slice(0, 10)); },
+    dayCellDidMount: function (info) {
+      info.el.tabIndex = 0;
+      info.el.addEventListener("keydown", function (event) {
+        if (event.target === info.el && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          select(info.el.dataset.date);
+        }
+      });
     },
-    eventsSet: updateSummary,
-    datesSet: updateSummary
+    eventsSet: function () { if (selected) renderDay(); },
+    datesSet: function (info) {
+      // another month: today if it is in it, else its first day
+      var today = key(appNow());
+      var first = key(info.view.currentStart);
+      var day = today.slice(0, 7) === first.slice(0, 7) ? today : first;
+      setTimeout(function () {
+        select(day);
+        var button = host.querySelector(".fc-today-button");
+        if (button) button.setAttribute("aria-label", labels.today);
+      }, 0);
+    }
   });
 
   calendar.render();
-  if (fallback) { fallback.hidden = true; }
-
-  retry.addEventListener("click", function () {
-    calendar.refetchEvents();
-  });
-
-  // A narrow screen has no room for a grid: switch to the list once.
-  narrowQuery.addEventListener("change", function (event) {
-    if (event.matches && calendar.view.type === "dayGridMonth") {
-      calendar.changeView("listMonth");
-    }
-  });
+  if (fallback) fallback.hidden = true;
+  retry.addEventListener("click", function () { calendar.refetchEvents(); });
 })();

@@ -15,13 +15,13 @@
       {% include "includes/field.html" with field=form.client hide_optional=True label_hidden=True %}
       {% if not order %}
         <div id="new-client">
-          {% include "includes/field.html" with field=form.new_phone hide_optional=True %}
+          {% include "includes/phone_field.html" with code=form.new_code field=form.new_phone %}
           {% if form.existing_client %}
             <div class="mb-3">
               <button type="submit" name="use_client" value="{{ form.existing_client.pk }}" class="btn btn-outline-primary">{% blocktrans with name=form.existing_client|display_name %}Использовать клиента «{{ name }}» и сохранить заказ{% endblocktrans %}</button>
             </div>
           {% endif %}
-          {% include "includes/field.html" with field=form.new_name hide_optional=True %}
+          {% include "includes/field.html" with field=form.new_name %}
         </div>
       {% endif %}
     </section>
@@ -38,63 +38,32 @@
       {# shown by the page script when every line has been removed: the order cannot be saved like that #}
       <p class="items-empty" id="items-empty" role="status" hidden>{% trans "В заказе нет услуг. Добавьте хотя бы одну, чтобы сохранить заказ." %}</p>
       <template id="item-template">{% include "orders/_item_row.html" with form=formset.empty_form %}</template>
-      <button type="button" class="btn btn-outline-primary mt-3" id="add-item" hidden>{% icon "plus-lg" "me-1" %}{% trans "Добавить услугу" %}</button>
+      <button type="button" class="btn btn-outline-primary mt-3" id="add-item" hidden>{% icon "plus-lg" "me-1" %}{% trans "Добавить" %}</button>
     </section>
 
     <section class="mb-3 form-narrow">
-      {% include "includes/field.html" with field=form.description hide_optional=True %}
+      {% include "includes/field.html" with field=form.description %}
 
       <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
         <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
         <div class="pt-3">
-          {% include "includes/field.html" with field=form.accepted_at hide_optional=True %}
-          {% include "includes/field.html" with field=form.planned_at hide_optional=True %}
-          {% if form.completed_at %}{% include "includes/field.html" with field=form.completed_at hide_optional=True %}{% endif %}
-          {% if form.canceled_at %}{% include "includes/field.html" with field=form.canceled_at hide_optional=True %}{% endif %}
+          {% include "includes/field.html" with field=form.accepted_at %}
+          {% include "includes/field.html" with field=form.planned_at %}
+          {% if form.completed_at %}{% include "includes/field.html" with field=form.completed_at %}{% endif %}
+          {% if form.canceled_at %}{% include "includes/field.html" with field=form.canceled_at %}{% endif %}
         </div>
       </details>
     </section>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" id="save-order">{% if order %}{% trans "Сохранить изменения" %}{% else %}{% trans "Сохранить заказ" %}{% endif %}</button>
-      <a class="btn btn-outline-primary" href="{% if order %}{% url 'orders:detail' order.pk %}{% else %}{% url 'orders:index' %}{% endif %}">{% trans "Отмена" %}</a>
+      <button type="submit" class="btn btn-primary" id="save-order">{% if order %}{% trans "Сохранить" %}{% else %}{% trans "Сохранить" %}{% endif %}</button>
     </div>
   </form>
 
-  {# The styled window for the dates. One window serves all date fields of the page. #}
-  {% get_current_timezone as app_timezone %}
-  <dialog class="picker-dialog" id="datetime-dialog" aria-labelledby="picker-title" data-tz="{{ app_timezone }}"
-          data-apply="{% trans 'Применить' %}" data-clear="{% trans 'Очистить' %}" data-now="{% trans 'Сейчас' %}"
-          data-prev="{% trans 'Предыдущий месяц' %}" data-next="{% trans 'Следующий месяц' %}"
-          data-hour="{% trans 'Часы' %}" data-minute="{% trans 'Минуты' %}" data-open="{% trans 'Выбрать дату и время' %}">
-    <form method="dialog" class="picker" novalidate>
-      <div class="picker-head">
-        <h2 class="h6 mb-0" id="picker-title"></h2>
-        <button type="button" class="btn btn-sm btn-outline-primary picker-close" data-picker-cancel aria-label="{% trans 'Закрыть' %}">{% icon "x-lg" %}</button>
-      </div>
-      <div class="picker-month">
-        <button type="button" class="btn btn-sm btn-outline-primary" data-picker-prev>{% icon "chevron-left" %}</button>
-        <div class="picker-month-label" aria-live="polite" data-picker-month></div>
-        <button type="button" class="btn btn-sm btn-outline-primary" data-picker-next>{% icon "chevron-right" %}</button>
-      </div>
-      <div class="picker-grid" role="grid" data-picker-grid></div>
-      <div class="picker-time">
-        <label class="form-label mb-0" for="picker-hour">{% trans "Время" %}</label>
-        <select class="form-select form-select-sm" id="picker-hour" data-picker-hour aria-label="{% trans 'Часы' %}"></select>
-        <span aria-hidden="true">:</span>
-        <select class="form-select form-select-sm" id="picker-minute" data-picker-minute aria-label="{% trans 'Минуты' %}"></select>
-      </div>
-      <div class="picker-actions">
-        <button type="button" class="btn btn-link px-0" data-picker-clear>{% trans "Очистить" %}</button>
-        <button type="button" class="btn btn-link px-0" data-picker-now>{% trans "Сейчас" %}</button>
-        <span class="flex-grow-1"></span>
-        <button type="button" class="btn btn-outline-primary" data-picker-cancel>{% trans "Отмена" %}</button>
-        <button type="button" class="btn btn-primary" data-picker-apply>{% trans "Применить" %}</button>
-      </div>
-    </form>
-  </dialog>
+  {% include "includes/datetime_dialog.html" %}
 {% endblock %}
 {% block scripts %}
   <script src="{% static 'js/order-form.js' %}" defer></script>
+  <script src="{% static 'js/phone-mask.js' %}" defer></script>
   <script src="{% static 'js/datetime-picker.js' %}" defer></script>
 {% endblock %}

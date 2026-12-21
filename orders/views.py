@@ -19,6 +19,8 @@ from . import rules
 from .deadlines import WindowError, deadline_event, parse_window
 from .forms import OrderForm, OrderItemEditFormSet, OrderItemFormSet
 from .models import ArchivedOrder, ArchivedOrderItem, Order
+from clients.fields import remember_code
+from clients.phone import split_phone
 from preferences.store import get_preferences
 
 from .services import (
@@ -67,20 +69,11 @@ def _calendar_config():
         "newOrderUrl": reverse("orders:create"),
         "labels": {
             "today": _("Сегодня"),
-            "month": _("Месяц"),
-            "week": _("Неделя"),
-            "list": _("Список"),
-            "prev": _("Предыдущий период"),
-            "next": _("Следующий период"),
-            "currentPeriod": _("Текущий период"),
-            "allDay": _("Весь день"),
-            "noEvents": _("В этом периоде нет заказов со сроком."),
+            "prev": _("Предыдущий месяц"),
+            "next": _("Следующий месяц"),
             "newOrder": _("Новый заказ"),
-            "moreHint": _("Показать остальные заказы дня: $0"),
+            "noEvents": _("В этот день нет заказов со сроком."),
             "more": _("ещё %d"),
-            "total": _("Заказов со сроком в этом периоде: %(count)s"),
-            "overdue": _("просрочено: %(count)s"),
-            "soon": _("скоро: %(count)s"),
         },
         "states": {
             rules.OVERDUE: _("Просрочен"),
@@ -91,14 +84,7 @@ def _calendar_config():
 
 
 def order_calendar(request):
-    return render(
-        request,
-        "orders/calendar.html",
-        {
-            "config": _calendar_config(),
-            "overdue_count": Order.objects.filter(rules.overdue_q()).count(),
-        },
-    )
+    return render(request, "orders/calendar.html", {"config": _calendar_config()})
 
 
 @require_GET
@@ -255,6 +241,7 @@ def order_create(request):
                 if client is None:
                     client = form.new_client()
                     client.save()
+                    remember_code(split_phone(client.phone)[0])
                 order = create_order(
                     client,
                     [OrderItemData(c.service, c.quantity, c.unit_price) for c in changes],

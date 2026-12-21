@@ -10,26 +10,12 @@
     </div>
   </div>
 
-  {% if overdue_count %}
-    <p class="cal-alert">
-      <span>{% icon "exclamation-triangle-fill" "me-1" %}{% blocktrans %}Просрочено заказов: {{ overdue_count }}. Среди них могут быть заказы вне выбранного периода.{% endblocktrans %}</span>
-      <a href="{% url 'orders:index' %}?s=overdue&amp;sort=deadline">{% trans "Показать просроченные" %}</a>
-    </p>
-  {% endif %}
-
-  <ul class="cal-legend" aria-label="{% trans 'Обозначения' %}">
-    <li><span class="status status-overdue">{% icon "exclamation-triangle-fill" %}{% trans "Просрочен" %}</span>{% trans "срок прошёл" %}</li>
-    <li><span class="status status-soon">{% icon "clock-fill" %}{% trans "Скоро" %}</span>{% trans "срок в ближайшие сутки" %}</li>
-    <li><span class="status status-accepted">{% trans "В срок" %}</span>{% trans "времени больше" %}</li>
-  </ul>
-
-  <p id="calendar-summary" class="cal-summary" role="status" aria-atomic="true"></p>
-
   <div id="calendar-error" class="alert alert-danger cal-error" role="alert" hidden>
     {% icon "exclamation-triangle-fill" "me-1" %}{% trans "Не удалось загрузить сроки заказов. Проверьте, что приложение запущено, и повторите." %}
     <button type="button" id="calendar-retry" class="btn btn-outline-primary btn-sm ms-2">{% trans "Повторить" %}</button>
   </div>
 
+  <div class="cal-layout">
   <div class="card">
     <div class="card-body cal-surface">
       <div id="calendar" role="region" aria-label="{% trans 'Календарь сроков заказов' %}">
@@ -39,6 +25,14 @@
         </p>
       </div>
     </div>
+  </div>
+
+  <section class="card" aria-labelledby="day-title">
+    <div class="card-body">
+      <h2 class="h6" id="day-title" aria-live="polite"></h2>
+      <ul class="day-list" id="day-list"></ul>
+    </div>
+  </section>
   </div>
 
   {{ config|json_script:"calendar-config" }}

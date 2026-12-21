@@ -6,7 +6,6 @@
   <div class="page-header">
     <h1 class="h3 mb-0">{% trans "Архив заказов" %}</h1>
   </div>
-  <p class="text-muted-se">{% trans "Здесь заказы, сохранённые только для статистики: без клиентов и описаний. Изменить их нельзя, но запись можно удалить." %}</p>
 
   {% if total_count %}
     <form method="get" class="filter-bar" role="search">
@@ -34,10 +33,10 @@
         <caption class="visually-hidden">{% trans "Архивные заказы" %}</caption>
         <thead>
           <tr>
-            <th scope="col">{% trans "Запись" %}</th>
-            <th scope="col">{% trans "Статус" %}</th>
-            <th scope="col" class="d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
-            <th scope="col" class="d-none d-sm-table-cell">{% trans "Закрыт" %}</th>
+            <th scope="col">{% trans "№" %}</th>
+            <th scope="col" class="text-center">{% trans "Статус" %}</th>
+            <th scope="col" class="text-center d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
+            <th scope="col" class="text-center d-none d-sm-table-cell">{% trans "Закрыт" %}</th>
             <th scope="col">{% trans "Услуги" %}</th>
             <th scope="col" class="num">{% trans "Сумма" %}</th>
             <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
@@ -46,10 +45,10 @@
         <tbody>
           {% for record in page_obj %}
             <tr>
-              <td class="text-nowrap">№{{ record.pk }}</td>
-              <td>{{ record|status_pill }}</td>
-              <td class="text-nowrap d-none d-md-table-cell"><time datetime="{{ record.accepted_at|date:"c" }}">{{ record.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
-              <td class="text-nowrap d-none d-sm-table-cell">{% with closed=record.completed_at|default:record.canceled_at %}<time datetime="{{ closed|date:"c" }}">{{ closed|date:"SHORT_DATETIME_FORMAT" }}</time>{% endwith %}</td>
+              <td class="text-nowrap">{{ record.pk }}</td>
+              <td class="text-center">{{ record|status_pill }}</td>
+              <td class="text-center text-nowrap d-none d-md-table-cell"><time datetime="{{ record.accepted_at|date:"c" }}">{{ record.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="text-center text-nowrap d-none d-sm-table-cell">{% with closed=record.completed_at|default:record.canceled_at %}<time datetime="{{ closed|date:"c" }}">{{ closed|date:"SHORT_DATETIME_FORMAT" }}</time>{% endwith %}</td>
               <td class="cell-wrap">{% for item in record.items.all %}{{ item.service_name }} × {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
               <td class="num">{{ record.total|money }}</td>
               <td class="col-actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'orders:archive_delete' record.pk %}" aria-label="{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}{% endblocktrans %}">{% icon "trash" %}<span class="d-none d-md-inline ms-1">{% trans "Удалить" %}</span></a></td>

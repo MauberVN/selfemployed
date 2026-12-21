@@ -7,20 +7,18 @@
   <div class="item-service">
     <label class="form-label" for="{{ form.service.id_for_label }}">{% trans "Услуга" %}</label>
     {{ form.service|bs }}
-    {% if form.service.errors %}<div class="field-error" id="{{ form.service.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.service.errors|join:" " }}</div></div>{% endif %}
+    {% include "includes/errors.html" with errors=form.service.errors error_id=form.service.auto_id %}
   </div>
   <div class="item-quantity">
     <label class="form-label" for="{{ form.quantity.id_for_label }}">{% trans "Количество" %}</label>
     {{ form.quantity|bs }}
-    {% if form.quantity.errors %}<div class="field-error" id="{{ form.quantity.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.quantity.errors|join:" " }}</div></div>{% endif %}
+    {% include "includes/errors.html" with errors=form.quantity.errors error_id=form.quantity.auto_id %}
   </div>
   <div class="item-price">
-    <label class="form-label" for="{{ form.unit_price.id_for_label }}">{% trans "Цена за единицу" %}</label>
+    <label class="form-label" for="{{ form.unit_price.id_for_label }}">{% trans "Цена за единицу" %} <span class="text-secondary fw-normal"> - {% trans "Необязательно" %}</span></label>
     {% currency as currency_sign %}
     {% if currency_sign %}<div class="input-group">{{ form.unit_price|bs }}<span class="input-group-text">{{ currency_sign }}</span></div>{% else %}{{ form.unit_price|bs }}{% endif %}
-    {% if form.unit_price.errors %}<div class="field-error" id="{{ form.unit_price.auto_id }}_error" role="alert">{% icon "exclamation-circle" %}<div>{{ form.unit_price.errors|join:" " }}</div></div>{% endif %}
+    {% include "includes/errors.html" with errors=form.unit_price.errors error_id=form.unit_price.auto_id %}
   </div>
-  <div class="item-remove">
-    <button type="button" class="btn btn-outline-primary" data-remove-row hidden>{% icon "x-lg" "me-1" %}{% trans "Убрать" %}</button>
-  </div>
+  <button type="button" class="item-remove" data-remove-row hidden aria-label="{% trans 'Убрать' %}" title="{% trans 'Убрать' %}">{% icon "x-lg" %}</button>
 </div>

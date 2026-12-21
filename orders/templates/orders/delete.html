@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n ui %}
-{% block title %}{% trans "Удалить заказ" %}{% endblock %}
+{% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
   <h1 class="h3 mb-3">{% blocktrans with n=order.pk %}Удалить заказ №{{ n }}?{% endblocktrans %}</h1>
@@ -35,7 +35,7 @@
         </label>
 
         {% if mode_error %}
-          <div class="field-error" id="mode-error" role="alert">{% icon "exclamation-circle" %}<div>{% trans "Выберите, что сделать с заказом." %}</div></div>
+          <span class="visually-hidden" id="mode-error" role="alert">{% trans "Выберите, что сделать с заказом." %}</span>
         {% endif %}
       </fieldset>
     {% else %}
@@ -48,8 +48,7 @@
     </div>
 
     <div class="form-actions">
-      <a class="btn btn-outline-primary order-2" href="{% url 'orders:detail' order.pk %}">{% trans "Отмена" %}</a>
-      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить заказ" %}</button>
+      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
     </div>
   </form>
 {% endblock %}

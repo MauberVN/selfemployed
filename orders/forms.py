@@ -7,8 +7,9 @@ from django.forms import BaseFormSet, formset_factory
 from django.utils.translation import gettext_lazy as _
 
 from catalog.models import Service
+from clients.fields import code_field, phone_widget, setup_phone
 from clients.models import Client
-from clients.phone import InvalidPhoneError, normalize_phone
+from clients.phone import DEFAULT_CODE, InvalidPhoneError, normalize_phone
 from core.forms import AmountField
 from core.templatetags.ui import phone
 
@@ -55,17 +56,13 @@ class OrderForm(forms.Form):
     client = ClientChoiceField(
         queryset=Client.objects.none(),
         required=False,
-        empty_label=_("Новый клиент (заполните телефон ниже)"),
+        empty_label=_("Новый клиент"),
         label=_("Клиент"),
     )
-    new_phone = forms.CharField(
-        label=_("Телефон нового клиента"),
-        required=False,
-        max_length=40,
-        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "off", "placeholder": "+375 29 123-45-67…"}),
-    )
+    new_code = code_field()
+    new_phone = forms.CharField(label=_("Телефон"), required=False, max_length=40, widget=phone_widget())
     new_name = forms.CharField(
-        label=_("Имя нового клиента"), required=False, max_length=100,
+        label=_("Имя"), required=False, max_length=100,
         widget=forms.TextInput(attrs={"autocomplete": "off"}),
     )
     description = forms.CharField(
@@ -87,13 +84,14 @@ class OrderForm(forms.Form):
             # editing: the client is required, a new one is created on the client pages
             self.fields["client"].required = True
             self.fields["client"].empty_label = None
-            del self.fields["new_phone"], self.fields["new_name"]
+            del self.fields["new_code"], self.fields["new_phone"], self.fields["new_name"]
             if order.status != "completed":
                 del self.fields["completed_at"]
             if order.status != "canceled":
                 del self.fields["canceled_at"]
         else:
             del self.fields["completed_at"], self.fields["canceled_at"]
+            setup_phone(self, "new_code", "new_phone")
 
     def clean(self):
         cleaned = super().clean()
@@ -101,13 +99,16 @@ class OrderForm(forms.Form):
             raw = (cleaned.get("new_phone") or "").strip()
             if not raw:
                 self.add_error(
-                    "new_phone", _("Выберите клиента в списке или укажите телефон нового клиента.")
+                    "new_phone",
+                    forms.ValidationError(
+                        _("Выберите клиента в списке или укажите телефон нового клиента."), code="required"
+                    ),
                 )
             else:
                 try:
-                    phone = normalize_phone(raw)
+                    phone = normalize_phone(raw, cleaned.get("new_code") or DEFAULT_CODE)
                 except InvalidPhoneError:
-                    self.add_error("new_phone", _("Не похоже на номер. Пример: +375 29 123-45-67."))
+                    self.add_error("new_phone", _("Не похоже на номер."))
                 else:
                     clash = Client.objects.filter(phone=phone).first()
                     if clash is not None:
@@ -196,7 +197,9 @@ class BaseOrderItemFormSet(BaseFormSet):
             if blank:
                 for form in blank:
                     for name in ("service", "quantity"):
-                        form.add_error(name, form.fields[name].error_messages["required"])
+                        form.add_error(
+                            name, forms.ValidationError(form.fields[name].error_messages["required"], code="required")
+                        )
                 return
             raise forms.ValidationError(_("Добавьте в заказ хотя бы одну услугу."))
         if len(set(services)) != len(services):
