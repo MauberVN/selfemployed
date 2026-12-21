@@ -89,9 +89,9 @@ class ChangePasswordCommandTests(TestCase):
     def test_next_login_asks_for_a_new_phrase(self):
         run()
         response = self.client.post(reverse("accounts:login"), {"password": NEW_PASSWORD})
-        self.assertRedirects(response, reverse("preferences:passphrase"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("accounts:passphrase"), fetch_redirect_response=False)
         response = self.client.post(
-            reverse("preferences:passphrase"),
+            reverse("accounts:passphrase"),
             {"phrase1": "медный чайник на столе", "phrase2": "медный чайник на столе"},
         )
         self.assertEqual(response.status_code, 302)

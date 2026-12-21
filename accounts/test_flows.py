@@ -3,6 +3,7 @@
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -22,7 +23,9 @@ SETUP = reverse("accounts:setup")
 SETUP2 = reverse("accounts:setup_passphrase")
 LOGIN_URL = reverse("accounts:login")
 FORGOT = reverse("accounts:forgot")
-PHRASE_URL = reverse("preferences:passphrase")
+PHRASE_URL = reverse("accounts:passphrase")  # the phrase that the login demands
+SETTINGS_PHRASE_URL = reverse("preferences:passphrase")  # changing it, in the settings window
+SETTINGS_LOGIN = reverse("preferences:index") + "?section=login"
 
 
 def attempts(channel=LOGIN):
@@ -277,19 +280,28 @@ class ChangePhraseTests(TimeMixin, TestCase):
 
     def post(self, current=PASSWORD, phrase=NEW_PHRASE, repeat=None):
         return self.client.post(
-            PHRASE_URL, {"current_password": current, "phrase1": phrase, "phrase2": repeat or phrase}
+            SETTINGS_PHRASE_URL,
+            {
+                "phrase-current_password": current,
+                "phrase-phrase1": phrase,
+                "phrase-phrase2": repeat or phrase,
+            },
         )
 
-    def test_the_page_asks_for_the_current_password(self):
-        html = self.client.get(PHRASE_URL).content.decode()
-        self.assertIn("Смена кодовой фразы", html)
-        self.assertIn('name="current_password"', html)
-        self.assertIn("К настройкам", html)
-        self.assertIn("Основная навигация", html)
+    def test_the_form_is_in_the_settings_and_asks_for_the_current_password(self):
+        html = self.client.get(reverse("preferences:index")).content.decode()
+        self.assertIn("Сменить кодовую фразу", html)
+        self.assertIn('name="phrase-current_password"', html)
+        self.assertNotIn("Кто знает фразу", html)
+        self.assertNotIn("Кодовая фраза возвращает доступ", html)
+
+    def test_the_old_page_of_the_phrase_is_only_a_way_back_to_the_settings(self):
+        response = self.client.get(SETTINGS_PHRASE_URL)
+        self.assertRedirects(response, SETTINGS_LOGIN, fetch_redirect_response=False)
 
     def test_the_phrase_is_changed(self):
         response = self.post()
-        self.assertRedirects(response, reverse("preferences:index"), fetch_redirect_response=False)
+        self.assertRedirects(response, SETTINGS_LOGIN, fetch_redirect_response=False)
         self.assertTrue(passphrase.verify(NEW_PHRASE))
         self.assertFalse(passphrase.verify(PHRASE))
         self.assertEqual(attempts(), 0)  # a right password resets the counter
@@ -326,12 +338,6 @@ class ChangePhraseTests(TimeMixin, TestCase):
         self.assertEqual(self.post(current=PASSWORD).status_code, 302)
         self.assertTrue(passphrase.verify(NEW_PHRASE))
 
-    def test_notice_after_recovery(self):
-        html = self.client.get(f"{PHRASE_URL}?after=recovery").content.decode()
-        self.assertIn("Вы вошли по кодовой фразе", html)
-        self.assertIn("Пока оставить прежнюю", html)
-        self.assertNotIn("Вы вошли по кодовой фразе", self.client.get(PHRASE_URL).content.decode())
-
     def test_the_settings_page_shows_the_state_of_the_phrase(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
         self.assertIn("Сменить кодовую фразу", html)
@@ -347,7 +353,9 @@ class ChangePhraseTests(TimeMixin, TestCase):
         self.assertTrue(passphrase.verify(NEW_PHRASE))
 
     def test_the_form_cannot_be_used_without_the_password(self):
-        response = self.client.post(PHRASE_URL, {"phrase1": NEW_PHRASE, "phrase2": NEW_PHRASE})
+        response = self.client.post(
+            SETTINGS_PHRASE_URL, {"phrase-phrase1": NEW_PHRASE, "phrase-phrase2": NEW_PHRASE}
+        )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(passphrase.verify(PHRASE))
 
@@ -378,9 +386,10 @@ class RecoveryTests(TimeMixin, TestCase):
 
     def test_the_right_phrase_sets_a_new_password_and_logs_in(self):
         response = self.post()
-        self.assertRedirects(
-            response, f"{PHRASE_URL}?after=recovery", fetch_redirect_response=False
-        )
+        # no page of the phrase after the recovery: straight to the application, with a short message
+        self.assertRedirects(response, reverse("orders:index"), fetch_redirect_response=False)
+        messages = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertEqual(messages, ["Пароль изменён."])
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(NEW_PASSWORD))
         self.assertFalse(self.owner.check_password(PASSWORD))
@@ -466,11 +475,9 @@ class RecoveryTests(TimeMixin, TestCase):
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(PASSWORD))
 
-    def test_a_logged_in_owner_is_sent_to_the_normal_password_change(self):
+    def test_a_logged_in_owner_has_nothing_to_recover(self):
         self.client.force_login(self.owner)
-        self.assertRedirects(
-            self.client.get(FORGOT), reverse("preferences:password"), fetch_redirect_response=False
-        )
+        self.assertRedirects(self.client.get(FORGOT), reverse("orders:index"), fetch_redirect_response=False)
 
 
 # ---------------------------------------------------------------- login limits

@@ -4,10 +4,10 @@
 {% block auth_title %}{% trans "Задайте кодовую фразу" %}{% endblock %}
 {% block auth_lead %}{% trans "Теперь у приложения есть кодовая фраза. Если забудете пароль, она вернёт доступ: «Забыли пароль?» на странице входа. Без фразы пароль можно сбросить только командой на компьютере. Запомните фразу или запишите и храните отдельно от компьютера." %}{% endblock %}
 {% block auth_body %}
-  {% include "accounts/_passphrase_form.html" with forced=True %}
+  {% include "accounts/_passphrase_form.html" %}
   <form method="post" action="{% url 'accounts:logout' %}" class="mt-3">
     {% csrf_token %}
-    <button type="submit" class="btn btn-link p-0">{% trans "Выйти без кодовой фразы" %}</button>
+    <button type="submit" class="btn btn-link link-plain p-0">{% trans "Выйти без кодовой фразы" %}</button>
   </form>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/reveal-secret.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/password-rules.js' %}" defer></script>{% endblock %}

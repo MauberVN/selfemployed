@@ -9,12 +9,12 @@
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.phrase1 %}
+    {% include "accounts/_rules.html" with kind="phrase" input_id=form.phrase1.id_for_label repeat_id=form.phrase2.id_for_label %}
     {% include "includes/field.html" with field=form.phrase2 %}
-    <p class="form-text">{% trans "Кто знает фразу, может задать новый пароль, поэтому храните её так же бережно, как пароль." %}</p>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">{% trans "Сохранить и войти" %}</button>
       <a class="btn btn-outline-primary" href="{% url 'accounts:setup' %}">{% trans "Назад к паролю" %}</a>
     </div>
   </form>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/reveal-secret.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/password-rules.js' %}" defer></script>{% endblock %}

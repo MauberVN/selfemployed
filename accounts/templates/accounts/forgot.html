@@ -6,18 +6,20 @@
 {% block auth_body %}
   {% if no_phrase %}
     <p>{% blocktrans %}Без кодовой фразы пароль можно сбросить только на компьютере, где работает приложение. Выполните в папке проекта команду <code translate="no">python manage.py changepassword</code> — см. README. После входа приложение попросит задать кодовую фразу.{% endblocktrans %}</p>
+    <div class="form-actions"><a class="btn btn-link link-plain px-0" href="{% url 'accounts:login' %}">{% trans "Вернуться" %}</a></div>
   {% else %}
     <form method="post" novalidate>
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
       {% include "includes/field.html" with field=form.phrase %}
       {% include "includes/field.html" with field=form.password1 %}
+      {% include "accounts/_rules.html" with kind="password" input_id=form.password1.id_for_label repeat_id=form.password2.id_for_label %}
       {% include "includes/field.html" with field=form.password2 %}
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">{% trans "Сменить пароль и войти" %}</button>
+        <button type="submit" class="btn btn-primary">{% trans "Сохранить" %}</button>
+        <a class="btn btn-link link-plain" href="{% url 'accounts:login' %}">{% trans "Вернуться" %}</a>
       </div>
     </form>
   {% endif %}
-  <p class="mt-4 mb-0"><a href="{% url 'accounts:login' %}">{% trans "Вернуться ко входу" %}</a></p>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/reveal-secret.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/password-rules.js' %}" defer></script>{% endblock %}

@@ -2,8 +2,10 @@ import time
 
 from django.contrib import messages
 from django.conf import settings
-from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth import get_user_model, login, logout, password_validation
+from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
@@ -117,7 +119,7 @@ def forgot_password(request):
     if not owner_exists():
         return redirect("accounts:setup")
     if request.user.is_authenticated:
-        return redirect("preferences:password")
+        return redirect("orders:index")
     owner = get_owner()
     if not passphrase.has_passphrase():
         return render(request, "accounts/forgot.html", {"form": None, "no_phrase": True})
@@ -126,35 +128,48 @@ def forgot_password(request):
         with transaction.atomic():
             user = form.save()
         login(request, user)
-        messages.success(request, _("Пароль изменён, вы вошли в приложение."))
-        # the phrase was just typed: offer a new one (not required)
-        return redirect(f"{reverse('preferences:passphrase')}?after=recovery")
+        messages.success(request, _("Пароль изменён."))
+        return redirect("orders:index")
     return render_form(request, "accounts/forgot.html", {"form": form, "no_phrase": False}, form)
 
 
 @require_http_methods(["GET", "POST"])
-def set_passphrase(request):
-    """Set or change the code phrase (``/settings/passphrase/``).
+def forced_passphrase(request):
+    """The code phrase that the login demands (``/passphrase/``).
 
-    Two cases.  Forced: the login found no phrase (session flag); the password was typed a moment
-    ago, so it is not asked again and the page has no navigation.  Normal: from the settings, the
-    current password is asked.
+    The login found no phrase (an old installation, or after ``changepassword``) and set a flag in
+    the session.  The password was typed a moment ago, so it is not asked again, and the page has no
+    navigation.  Changing a phrase that exists is done in the settings.
     """
-    forced = bool(request.session.get(passphrase.PENDING_KEY))
-    form = PassphraseForm(request.user, request.POST or None, require_password=not forced)
+    if not request.session.get(passphrase.PENDING_KEY):
+        return redirect("orders:index")
+    form = PassphraseForm(request.user, request.POST or None, require_password=False)
     if request.method == "POST" and form.is_valid():
         form.save()
         request.session.pop(passphrase.PENDING_KEY, None)
         messages.success(request, _("Кодовая фраза сохранена."))
-        return redirect(_safe_next(request) if forced else "preferences:index")
-    context = {
-        "form": form,
-        "next": request.POST.get("next") or request.GET.get("next", ""),
-        "has_phrase": passphrase.has_passphrase(),
-        "after_recovery": request.GET.get("after") == "recovery",
-    }
-    template = "accounts/passphrase_forced.html" if forced else "accounts/passphrase.html"
-    return render_form(request, template, context, form)
+        return redirect(_safe_next(request))
+    context = {"form": form, "next": request.POST.get("next") or request.GET.get("next", "")}
+    return render_form(request, "accounts/passphrase_forced.html", context, form)
+
+
+@require_POST
+def password_rules(request):
+    """Which of the checks that are only possible on the server a typed password passes.
+
+    The list of requirements on the pages that ask for a new password turns green or red while
+    the person types.  The length and the digits are checked by the page itself; the list of
+    commonly used passwords lives here.  Nothing is stored and nothing is learned from the answer
+    that is not already in the public list.
+    """
+    password = request.POST.get("password", "")
+    try:
+        password_validation.CommonPasswordValidator().validate(password)
+    except ValidationError:
+        common = True
+    else:
+        common = False
+    return JsonResponse({"common": common})
 
 
 @require_POST
@@ -172,5 +187,5 @@ def _safe_next(request) -> str:
 
 
 def _passphrase_url(target: str) -> str:
-    url = reverse("preferences:passphrase")
+    url = reverse("accounts:passphrase")
     return f"{url}?{urlencode({'next': target})}" if target != reverse("orders:index") else url

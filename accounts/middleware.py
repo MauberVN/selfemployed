@@ -38,8 +38,8 @@ class AccessControlMiddleware:
             return None
 
         if request.user.is_authenticated and request.session.get(PENDING_KEY):
-            phrase_url = reverse("preferences:passphrase")
-            if path in (phrase_url, reverse("accounts:logout")):
+            phrase_url = reverse("accounts:passphrase")
+            if path in (phrase_url, reverse("accounts:logout"), reverse("accounts:password_rules")):
                 return None
             query = urlencode({"next": request.get_full_path()}) if request.method == "GET" else ""
             return redirect(f"{phrase_url}?{query}" if query else phrase_url)
@@ -47,12 +47,14 @@ class AccessControlMiddleware:
         if path.startswith("/admin/"):
             return None
 
+        rules_url = reverse("accounts:password_rules")
         setup_urls = (
             reverse("accounts:setup"),
             reverse("accounts:setup_passphrase"),
             reverse("accounts:setup_language"),
+            rules_url,
         )
-        public_urls = (reverse("accounts:login"), reverse("accounts:forgot"))
+        public_urls = (reverse("accounts:login"), reverse("accounts:forgot"), rules_url)
         login_url = public_urls[0]
 
         if not owner_exists():

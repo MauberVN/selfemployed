@@ -6,22 +6,14 @@ from django.utils.translation import gettext_lazy as _
 from . import passphrase, throttle
 from .owner import OWNER_USERNAME, get_owner
 
-# Long secrets are typed blind; a button next to the field shows them (static/js/reveal-secret.js).
-REVEAL_ATTRS = {
-    "data-reveal": "",
-    "data-label-show": _("Показать"),
-    "data-label-hide": _("Скрыть"),
-}
-PASSWORD_HELP = _("Не короче 8 символов, не только цифры, не из списка распространённых паролей.")
-PHRASE_HELP = _(
-    "Не меньше 3 разных слов и 16 символов. Подойдёт несколько случайных слов подряд. "
-    "Не используйте даты рождения, имена и адреса."
-)
+# The requirements of a new password / phrase are shown as a list that changes while the person
+# types (accounts/_rules.html and static/js/password-rules.js); the eye button that shows a secret
+# is added to every password field by static/js/reveal-secret.js.
 
 
 def passphrase_widget(**extra):
     # autocomplete="off": a password manager must not offer to generate or save a phrase
-    attrs = {"autocomplete": "off", "spellcheck": "false", "autocapitalize": "none", **REVEAL_ATTRS, **extra}
+    attrs = {"autocomplete": "off", "spellcheck": "false", "autocapitalize": "none", **extra}
     return forms.PasswordInput(attrs=attrs)
 
 
@@ -65,7 +57,6 @@ class SetupForm(forms.Form):
         label=_("Пароль"),
         strip=False,
         widget=new_password_widget(autofocus=True),
-        help_text=PASSWORD_HELP,
     )
     password2 = forms.CharField(
         label=_("Повторите пароль"),
@@ -101,7 +92,6 @@ class PhrasePairForm(forms.Form):
         label=_("Кодовая фраза"),
         strip=False,
         widget=passphrase_widget(),
-        help_text=PHRASE_HELP,
     )
     phrase2 = forms.CharField(
         label=_("Повторите кодовую фразу"),
@@ -155,15 +145,18 @@ class PassphraseForm(ThrottledForm, PhrasePairForm):
 
     field_order = ["current_password", "phrase1", "phrase2"]
 
-    def __init__(self, user, *args, require_password=True, **kwargs):
+    def __init__(self, user, *args, require_password=True, autofocus=True, **kwargs):
         self.user = user
         self.require_password = require_password
         super().__init__(*args, **kwargs)
         if require_password:
-            self.fields["current_password"].widget.attrs["autofocus"] = True
+            self.fields["current_password"].widget.attrs["autofocus"] = autofocus
         else:
             del self.fields["current_password"]
-            self.fields["phrase1"].widget.attrs["autofocus"] = True
+            self.fields["phrase1"].widget.attrs["autofocus"] = autofocus
+        if not autofocus:
+            for field in self.fields.values():
+                field.widget.attrs.pop("autofocus", None)
 
     def clean(self):
         # what the phrase must differ from: the password just typed, or (right after login) the
@@ -239,7 +232,6 @@ class RecoveryForm(ThrottledForm):
         label=_("Новый пароль"),
         strip=False,
         widget=new_password_widget(),
-        help_text=PASSWORD_HELP,
     )
     password2 = forms.CharField(
         label=_("Повторите новый пароль"),

@@ -12,9 +12,9 @@
     {% if wait %}<div class="alert alert-warning" role="alert">{% blocktrans %}Слишком много неудачных попыток. Повторите через {{ wait }}.{% endblocktrans %}</div>{% endif %}
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.password %}
+    <p class="auth-aside"><a href="{% url 'accounts:forgot' %}">{% trans "Забыли пароль?" %}</a></p>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">{% trans "Войти" %}</button>
     </div>
   </form>
-  <p class="mt-4 mb-0"><a href="{% url 'accounts:forgot' %}">{% trans "Забыли пароль?" %}</a></p>
 {% endblock %}
