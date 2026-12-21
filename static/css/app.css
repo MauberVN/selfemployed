@@ -16,7 +16,17 @@
   padding-left: calc(0.75rem + 100vw - 100%);
 }
 .form-narrow { max-width: 640px; }
-.auth-wrap { max-width: 420px; margin: 8vh auto 0; }
+.auth-wrap { max-width: 460px; margin: 6vh auto 0; }
+/* the content of the login and first-launch pages is a window of its own */
+.auth-card {
+  padding: 1.75rem;
+  background: var(--se-surface);
+  border: 1px solid var(--se-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 18px var(--se-glow-soft);
+}
+.auth-aside { margin: -0.5rem 0 0; font-size: 0.9375rem; }
+.link-plain, .link-plain:hover { text-decoration: none; }
 /* Language choice of the first-launch wizard: two quiet text buttons, the current one is bold. */
 .lang-switch { display: flex; justify-content: flex-end; gap: 0.25rem; margin-bottom: 0.5rem; }
 .lang-switch [aria-current="true"] { font-weight: 600; color: var(--se-text); text-decoration: none; }
@@ -37,9 +47,16 @@
   border-bottom: 1px solid var(--se-border);
 }
 .app-navbar .navbar-brand { font-weight: 600; color: var(--se-text); }
-.nav-logout { background: none; border: 0; }
-.nav-tools { display: flex; align-items: center; gap: 0.75rem; }
-.navbar .nav-tools .nav-link { display: inline-flex; align-items: center; border-radius: 0.5rem; }
+.nav-logout, .nav-settings { background: none; border: 0; }
+.nav-tools { display: flex; align-items: center; gap: 0.5rem; }
+/* "Настройки" and "Выход": a larger target and a larger highlight than the links of the sections */
+.navbar .nav-tools .nav-link {
+  display: inline-flex; align-items: center;
+  padding: 0.625rem 1.125rem;
+  font-size: 1.0625rem;
+  border-radius: 0.625rem;
+}
+.navbar .nav-tools .nav-link .bi { width: 1.125em; height: 1.125em; }
 @media (max-width: 767.98px) { .nav-tools { flex-direction: column; align-items: flex-start; } }
 .skip-link:focus {
   position: fixed;
@@ -443,23 +460,141 @@ dialog::backdrop { background: var(--se-backdrop); }
 .settings-tab:focus-visible { outline: 3px solid var(--se-primary); outline-offset: 2px; }
 .settings-content { padding: 1.25rem 1.5rem; min-width: 0; }
 .settings-content form[hidden] { display: none; }
-.settings-panel { margin-bottom: 1.5rem; max-width: 36rem; }
-.settings-save { margin-top: 0; }
+.settings-panel { margin-bottom: 1.5rem; max-width: 40rem; }
+.settings-save { margin-top: 0; margin-bottom: 1.5rem; }
+/* the list of requirements stands under the field, not under its caption */
+.settings-card .req-list { margin-left: 14rem; }
+@media (max-width: 575.98px) { .settings-card .req-list { margin-left: 0; } }
+.settings-extra { max-width: 40rem; }
+.settings-card { margin-bottom: 1.5rem; padding: 1rem 1.125rem; border: 1px solid var(--se-border); border-radius: 0.625rem; }
+/* a label on the left, its field on the right */
+.field-row { display: grid; grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+.field-row > .form-label { margin: 0; padding-top: 0.4375rem; }
+.field-row-body { min-width: 0; }
+@media (max-width: 575.98px) { .field-row { grid-template-columns: 1fr; } .field-row > .form-label { padding-top: 0; margin-bottom: 0.25rem; } }
 /* the sections are tabs only when the script runs; without it all of them are shown in a row */
 .settings-nav { display: none; }
 .js .settings-nav { display: flex; }
 .js .settings-panel:not(.is-active) { display: none; }
+.js .settings-extra.is-inactive { display: none; }
 @media (max-width: 575.98px) {
   .settings-window { grid-template-columns: 1fr; }
   .settings-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--se-border); }
 }
 
-/* a page shown inside the settings window: no frame of its own */
-body.is-embedded { background: var(--se-surface); }
-body.is-embedded main { padding-block: 0 !important; max-width: none; padding-left: 0; padding-right: 0; }
-body.is-embedded .settings-window { border: 0; border-radius: 0; min-height: 100vh; }
-body.is-embedded .settings-content { padding-top: 1rem; }
+/* a page shown inside the settings window: no frame of its own, and only the right part scrolls
+   (the column of sections stays where it is) */
+body.is-embedded { background: var(--se-surface); height: 100vh; overflow: hidden; }
+body.is-embedded main { padding: 0 !important; max-width: none; height: 100vh; }
 body.is-embedded .container-app { max-width: none; padding-left: 0; padding-right: 0; }
-body.is-embedded main > :not(.settings-window) { margin-inline: 1.25rem; }
-/* in the window the column of sections stays in place while a long section is scrolled */
-body.is-embedded .settings-nav { position: sticky; top: 0; height: 100vh; align-self: start; }
+body.is-embedded .settings-window { border: 0; border-radius: 0; height: 100vh; min-height: 0; }
+body.is-embedded .settings-nav { overflow-y: auto; }
+body.is-embedded .settings-content { height: 100vh; overflow-y: auto; padding-top: 1rem; }
+
+/* ---------- Уведомления (правый нижний угол) ---------- */
+.toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.toast-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.75rem 2.5rem 0.75rem 0.875rem;
+  border-width: 1px;
+  border-radius: 0.625rem;
+  box-shadow: 0 8px 20px var(--se-glow-soft);
+  pointer-events: auto;
+  animation: toast-in 220ms ease-out;
+}
+.toast-item.is-leaving { animation: toast-out 220ms ease-in forwards; }
+.toast-icon { flex: none; margin-top: 0.2em; font-size: 1.0625rem; }
+.toast-text { min-width: 0; overflow-wrap: anywhere; }
+.toast-close {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0.375rem;
+  opacity: 0.75;
+}
+.toast-close:hover { opacity: 1; background: var(--se-tint); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(0.75rem); } }
+@media (prefers-reduced-motion: reduce) { .toast-item, .toast-item.is-leaving { animation-duration: 1ms; } }
+
+/* ---------- Стилизованные выпадающие списки ---------- */
+.sel { position: relative; }
+.sel-native {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: 0; padding: 0;
+  opacity: 0; pointer-events: none; overflow: hidden; clip-path: inset(50%);
+}
+.sel-button { display: block; width: 100%; text-align: left; cursor: pointer; }
+.sel-button .sel-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-button.sel-placeholder .sel-text { color: var(--se-text-muted); }
+.sel-button:disabled { cursor: not-allowed; }
+.sel-list {
+  position: fixed;
+  z-index: 2200;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--se-surface);
+  border: 1px solid var(--se-field-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 20px var(--se-glow-soft);
+}
+.sel-list[hidden] { display: none; }
+.sel-option { padding: 0.4375rem 0.625rem; border-radius: 0.375rem; cursor: pointer; overflow-wrap: anywhere; }
+.sel-option.is-active { background: var(--se-border); color: var(--se-primary); }
+.sel-option.is-selected { font-weight: 600; }
+.sel-option.is-selected::after { content: "\2713"; float: right; margin-left: 0.5rem; color: var(--se-primary); }
+.sel-option[aria-disabled="true"] { color: var(--se-text-muted); cursor: not-allowed; }
+.sel-sm .sel-option { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+.picker-time .sel { min-width: 4.5rem; }
+@media (forced-colors: active) {
+  .sel-option.is-active { outline: 2px solid Highlight; }
+}
+
+/* ---------- Окно «Выйти без сохранения?» ---------- */
+.leave-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--se-border);
+  border-radius: 0.75rem;
+  background: var(--se-surface);
+  color: var(--se-text);
+  box-shadow: 0 10px 20px var(--se-glow-soft);
+}
+.leave-dialog::backdrop { background: var(--se-backdrop); }
+.leave-box { padding: 1.25rem; }
+
+/* ---------- Кнопка «глаз» у полей пароля ---------- */
+.reveal-button { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; }
+.reveal-button .bi { width: 1.125em; height: 1.125em; }
+
+/* ---------- Требования к паролю и фразе ---------- */
+.req-list { margin: -0.25rem 0 1rem; padding: 0; list-style: none; font-size: 0.9375rem; }
+.req { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.125rem 0; color: var(--se-text-muted); }
+.req .req-icon { flex: none; margin-top: 0.25em; }
+.req.is-met { color: var(--se-success-text); }
+.req.is-unmet { color: var(--se-danger); }
+.req.is-pending { color: var(--se-text-muted); }

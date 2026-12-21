@@ -226,10 +226,12 @@ class ClientDetailTests(LoggedIn):
     def test_delete_is_separated_from_the_primary_action(self):
         client = Client.objects.create(phone="+375291234567", name="Иван")
         html = self.client.get(reverse("clients:detail", args=[client.pk])).content.decode()
-        self.assertIn("Другие действия", html)
-        self.assertLess(html.index("Изменить клиента"), html.index("Другие действия"))
-        self.assertLess(html.index("Другие действия"), html.index("Удалить клиента"))
-        self.assertEqual(html.count("btn btn-danger"), 1)
+        # the delete button stands alone: no heading and no rule above it
+        self.assertNotIn("Другие действия", html)
+        self.assertNotIn("<hr", html)
+        self.assertLess(html.index("Изменить клиента"), html.index("Удалить клиента"))
+        main = html.split("<main")[1].split("</main>")[0]  # not the windows of the page frame
+        self.assertEqual(main.count("btn btn-danger"), 1)
 
 
 class PassphrasePageTests(TestCase):
@@ -248,12 +250,13 @@ class PassphrasePageTests(TestCase):
         # typed blind and never saved by a password manager: not "new-password", no spell check
         self.assertEqual(html.count('autocomplete="off"'), 2)
         self.assertEqual(html.count('spellcheck="false"'), 2)
-        self.assertEqual(html.count("data-reveal"), 2)
+        self.assertNotIn("data-reveal", html)  # the eye is added to every password field by the script
         self.assertIn('data-label-show="Показать"', html)
         self.assertNotIn('autocomplete="new-password"', html)
         self.assertEqual(html.count("autofocus"), 1)
         self.assertIn('for="id_phrase1"', html)
-        self.assertIn('aria-describedby="id_phrase1_help"', html)
+        self.assertNotIn("id_phrase1_help", html)  # the hint is the list of requirements now
+        self.assertIn('data-rules="phrase"', html)
         self.assertIn("js/reveal-secret.js", html)
         self.assertNotIn("skip-link", html)
 
@@ -285,6 +288,8 @@ class PassphrasePageTests(TestCase):
 
     def test_the_reveal_button_script_is_progressive(self):
         source = (settings.BASE_DIR / "static" / "js" / "reveal-secret.js").read_text(encoding="utf-8")
-        self.assertIn('type = "button"', source)  # never submits the form
-        self.assertIn("data-label-show", source)  # the labels come from the (translated) page
+        self.assertIn('button.type = "button"', source)  # never submits the form
+        self.assertIn("labelShow", source)  # the labels come from the (translated) page
+        self.assertIn('aria-label', source)  # an icon button has a name
+        self.assertIn('"eye"', source)
         self.assertNotIn("http", source)  # nothing from the internet

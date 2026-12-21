@@ -39,7 +39,7 @@
   --se-surface: #FFFFFF;
   --se-text: #0F172A;
   --se-text-muted: #475569;
-  --se-border: #DBEAFE;
+  --se-border: #BBD0F4;
   --se-field-border: #64748B;
   /* hover: buttons and fields "light up" (brighter colour and a soft glow) */
   --se-primary-lit: #2F5BE0;
@@ -47,6 +47,8 @@
   --se-glow: rgba(59, 130, 246, 0.5);
   --se-glow-danger: rgba(220, 38, 38, 0.45);
   --se-glow-soft: rgba(30, 64, 175, 0.18);
+  --se-success-text: #166534;
+  --se-tint: rgba(15, 23, 42, 0.08);
   --se-backdrop: rgba(15, 23, 42, 0.5);
   --se-overdue-row: #FFFBEB;
 }
@@ -65,7 +67,7 @@
   --bs-secondary-color: #475569;
   --bs-secondary-color-rgb: 71, 85, 105;
   --bs-secondary-rgb: 71, 85, 105;
-  --bs-border-color: #DBEAFE;
+  --bs-border-color: #BBD0F4;
 
   --bs-link-color: #1E40AF;
   --bs-link-color-rgb: 30, 64, 175;
@@ -127,7 +129,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 /* ---------- Поверхности ---------- */
 .card {
   --bs-card-bg: #FFFFFF;
-  --bs-card-border-color: #DBEAFE;
+  --bs-card-border-color: #BBD0F4;
   --bs-card-border-radius: 0.5rem;
   box-shadow: none;
 }
@@ -184,9 +186,12 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .status-soon      { background: var(--se-soon-bg); color: var(--se-soon-fg); }
 
 /* ---------- Курсор только у кликабельного ---------- */
-a, button, [role="button"], summary, label[for] { cursor: pointer; }
+a, button, [role="button"], summary { cursor: pointer; }
+/* the caption above a field is not a control: it does not react to the pointer (the field does) */
+.form-label { pointer-events: none; }
 button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
 .form-check-input:disabled + label { cursor: not-allowed; }
+.form-check-label { cursor: pointer; }
 
 /* ---------- Движение ---------- */
 .btn, .nav-link, .form-control, .form-select { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }

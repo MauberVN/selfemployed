@@ -58,6 +58,10 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.AccessControlMiddleware",
+    # remembers the visited pages for the "back" links (needs the session and the user)
+    "core.navigation.NavigationMiddleware",
+    # the settings open only in their window, never as a page
+    "core.middleware.SettingsFrameOnlyMiddleware",
     # The automatic logout: must stay INSIDE the session middleware (sets the session expiry).
     "preferences.middleware.PreferencesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -140,3 +144,4 @@ import sys  # noqa: E402
 
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     PASSWORD_HASHERS = ["selfemployed.fast_hasher.FastPBKDF2PasswordHasher"]
+    TEST_RUNNER = "core.testing.FrameRunner"

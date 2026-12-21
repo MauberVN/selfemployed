@@ -1,0 +1,40 @@
+/* Messages (saved, deleted, errors) float in the bottom right corner instead of pushing the page
+   down. A message goes away by itself after a few seconds, but not while the pointer or the
+   keyboard focus is on it; an error stays until it is closed. The close button is added here:
+   without the script the messages simply stay in the corner. */
+(function () {
+  var stack = document.querySelector("[data-toasts]");
+  if (!stack) return;
+  var closeLabel = stack.dataset.closeLabel || "Close";
+  var SECONDS = 7;
+
+  function remove(toast) {
+    if (toast.dataset.leaving) return;
+    toast.dataset.leaving = "1";
+    toast.classList.add("is-leaving");
+    var done = function () { toast.remove(); };
+    toast.addEventListener("animationend", done, { once: true });
+    setTimeout(done, 400);
+  }
+
+  stack.querySelectorAll("[data-toast]").forEach(function (toast) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-close";
+    button.setAttribute("aria-label", closeLabel);
+    button.innerHTML = '<svg class="bi" aria-hidden="true" focusable="false"><use href="' +
+      (stack.dataset.sprite || "") + '#x-lg"></use></svg>';
+    button.addEventListener("click", function () { remove(toast); });
+    toast.appendChild(button);
+
+    if (toast.dataset.toast === "error") return;
+    var timer = null;
+    function start() { clearTimeout(timer); timer = setTimeout(function () { remove(toast); }, SECONDS * 1000); }
+    function stop() { clearTimeout(timer); }
+    toast.addEventListener("mouseenter", stop);
+    toast.addEventListener("mouseleave", start);
+    toast.addEventListener("focusin", stop);
+    toast.addEventListener("focusout", start);
+    start();
+  });
+})();

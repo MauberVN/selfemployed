@@ -9,6 +9,7 @@ from django import template
 from django.conf import settings
 from django.forms import CheckboxInput, RadioSelect, Select, SelectMultiple
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.html import format_html
@@ -16,6 +17,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from core import navigation
 from orders.rules import has_no_deadline, is_overdue
 from preferences.currency import NBSP, format_amount
 from preferences.store import get_preferences
@@ -123,37 +125,35 @@ def is_overdue_order(order):
 def status_pill(order):
     """A coloured pill with the status of an order (the text always carries the meaning).
 
-    The pill always shows the real status. "Просрочен" is not a status: it is an accepted order
-    whose planned date has passed (the rule is in orders.rules), so such an order keeps the word
-    "Принят" and gets the overdue colours, an icon and a hidden note for screen readers.
-    Works for archived orders too.
+    The pill always shows the real status and looks the same whether or not the planned date has
+    passed: "Просрочен" is not a status (the rule is in orders.rules).  An overdue order is
+    marked by the tint of its row in the tables; for screen readers the pill carries a hidden
+    note, so the meaning is not only a colour.  Works for archived orders too.
     """
     status = order.status
     label = _STATUS_LABELS[status]
     if is_overdue_order(order):
-        note = _("срок прошёл")
         return format_html(
-            '<span class="status status-overdue" title="{note}">{icon}{label}'
-            '<span class="visually-hidden"> — {note}</span></span>',
-            note=note,
-            icon=icon("exclamation-triangle-fill"),
-            label=label,
+            '<span class="status status-{}">{}<span class="visually-hidden"> — {}</span></span>',
+            status,
+            label,
+            _("срок прошёл"),
         )
     return format_html('<span class="status status-{}">{}</span>', status, label)
 
 
 @register.filter
 def planned_display(order):
-    """The planned date; without a deadline (planned = accepted) only the day, with a note."""
+    """The planned date and time.
+
+    An order without a deadline (planned = accepted) is due at the end of the day it was
+    accepted, so it shows that day with the time 23:59: no "no deadline" note.
+    """
     local = timezone.localtime(order.planned_at)
-    iso = local.isoformat()
-    if not has_no_deadline(getattr(order, "accepted_at", None), order.planned_at):
-        return format_html('<time datetime="{}">{}</time>', iso, date_format(local, "SHORT_DATETIME_FORMAT"))
+    if has_no_deadline(getattr(order, "accepted_at", None), order.planned_at):
+        local = local.replace(hour=23, minute=59, second=0, microsecond=0)
     return format_html(
-        '<time datetime="{}">{}</time> <span class="text-muted-se">({})</span>',
-        iso,
-        date_format(local, "SHORT_DATE_FORMAT"),
-        _("без срока"),
+        '<time datetime="{}">{}</time>', local.isoformat(), date_format(local, "SHORT_DATETIME_FORMAT")
     )
 
 
@@ -190,3 +190,13 @@ def bs(bound_field):
     if described_by:
         attrs["aria-describedby"] = " ".join(described_by)
     return bound_field.as_widget(attrs=attrs)
+
+
+@register.simple_tag(takes_context=True)
+def back_link(context, default_name, default_label, *args):
+    """The "back" link of a page: to the page that was open before, else to the page's default."""
+    request = context["request"]
+    url, label = navigation.back_target(request, reverse(default_name, args=args), default_label)
+    return format_html(
+        '<a class="breadcrumb-back" href="{}">{}{}</a>', url, icon("arrow-left", "me-1"), label
+    )

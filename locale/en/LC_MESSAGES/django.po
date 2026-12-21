@@ -2285,3 +2285,78 @@ msgstr "Next page"
 #: templates/includes/pagination.html:10
 msgid "Следующая"
 msgstr "Next"
+
+msgid "К календарю"
+msgstr "To the calendar"
+
+msgid "К статистике"
+msgstr "To the statistics"
+
+msgid "Выйти без сохранения?"
+msgstr "Leave without saving?"
+
+msgid "Изменения не сохранены. Если уйти, они пропадут."
+msgstr "The changes are not saved. If you leave, they will be lost."
+
+msgid "Остаться"
+msgstr "Stay"
+
+msgid "Уйти без сохранения"
+msgstr "Leave without saving"
+
+msgid "выполнено"
+msgstr "met"
+
+msgid "не выполнено"
+msgstr "not met"
+
+msgid "Не короче 8 символов"
+msgstr "At least 8 characters"
+
+msgid "Не только цифры"
+msgstr "Not only digits"
+
+msgid "Не из списка распространённых паролей"
+msgstr "Not a commonly used password"
+
+msgid "Пароли совпадают"
+msgstr "The passwords match"
+
+msgid "Не меньше 3 разных слов"
+msgstr "At least 3 different words"
+
+msgid "Не меньше 16 символов"
+msgstr "At least 16 characters"
+
+msgid "Фразы совпадают"
+msgstr "The phrases match"
+
+msgid "Вернуться"
+msgstr "Back"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Изменения настроек сохранены."
+msgstr "The changes to the settings are saved."
+
+msgid "Без знака"
+msgstr "No sign"
+
+msgid "Изменения услуги сохранены."
+msgstr "The changes to the service are saved."
+
+msgid "Услуга добавлена."
+msgstr "The service was added."
+
+msgid "Изменения клиента сохранены."
+msgstr "The changes to the client are saved."
+
+msgid "Клиент добавлен."
+msgstr "The client was added."
+
+msgid "Изменения заказа №%(n)d сохранены."
+msgstr "The changes to order No. %(n)d are saved."
+
+msgid "Поиск"
+msgstr "Search"
