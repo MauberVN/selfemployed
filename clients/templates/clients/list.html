@@ -10,7 +10,7 @@
   {% if total_count %}
     <form method="get" class="filter-bar" role="search">
       <div class="search-field">
-        <label class="form-label" for="q">{% trans "Поиск по имени или телефону" %}</label>
+        <label class="form-label" for="q">{% trans "Поиск" %}</label>
         <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
       </div>
       <div class="filter-field">
@@ -36,7 +36,6 @@
             <th scope="col">{% trans "Телефон" %}</th>
             <th scope="col" class="num d-none d-sm-table-cell">{% trans "Заказов" %}</th>
             <th scope="col" class="num d-none d-sm-table-cell">{% trans "Принят" %}</th>
-            <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -46,9 +45,6 @@
               <td class="text-nowrap">{{ client.phone|phone }}</td>
               <td class="num d-none d-sm-table-cell">{{ client.orders_total }}</td>
               <td class="num d-none d-sm-table-cell">{{ client.orders_accepted }}</td>
-              <td class="col-actions">
-                <a class="btn btn-sm btn-outline-primary" href="{% url 'clients:edit' client.pk %}" aria-label="{% blocktrans with name=client|display_name %}Изменить клиента {{ name }}{% endblocktrans %}">{% icon "pencil" %}<span class="d-none d-md-inline ms-1">{% trans "Изменить" %}</span></a>
-              </td>
             </tr>
           {% endfor %}
         </tbody>

@@ -128,7 +128,8 @@ class ClientDetailTests(LoggedInTestCase):
         service = Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
         create_order(client, [OrderItemData(service, 1)], accepted_at=timezone.now() - timedelta(days=2))
         response = self.client.get(reverse("clients:detail", args=[client.pk]))
-        self.assertContains(response, "status-overdue")
+        self.assertContains(response, "row-overdue")
+        self.assertNotContains(response, "status-overdue")
 
     def test_client_without_orders(self):
         client = Client.objects.create(phone="+375291234567")

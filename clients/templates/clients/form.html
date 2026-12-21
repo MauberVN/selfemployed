@@ -2,10 +2,10 @@
 {% load i18n ui %}
 {% block title %}{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
 {% block content %}
-  <a class="breadcrumb-back" href="{% if client %}{% url 'clients:detail' client.pk %}{% else %}{% url 'clients:list' %}{% endif %}">{% icon "arrow-left" "me-1" %}{% if client %}{% trans "К карточке клиента" %}{% else %}{% trans "К списку клиентов" %}{% endif %}</a>
+  {% if client %}{% trans "К карточке клиента" as back_label %}{% back_link "clients:detail" back_label client.pk %}{% else %}{% trans "К списку клиентов" as back_label %}{% back_link "clients:list" back_label %}{% endif %}
   <h1 class="h3 mb-3">{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}</h1>
 
-  <form method="post" class="form-narrow" novalidate>
+  <form method="post" class="form-narrow" data-guard novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
     {% if form.existing_client %}

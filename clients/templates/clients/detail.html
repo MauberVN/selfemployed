@@ -2,7 +2,7 @@
 {% load i18n ui %}
 {% block title %}{{ client|display_name }}{% endblock %}
 {% block content %}
-  <a class="breadcrumb-back" href="{% url 'clients:list' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку клиентов" %}</a>
+  {% trans "К списку клиентов" as back_label %}{% back_link "clients:list" back_label %}
   <div class="page-header">
     <h1 class="h3 mb-0">{{ client|display_name }}</h1>
     <div class="d-flex flex-wrap gap-2">
@@ -40,7 +40,7 @@
               <td><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
               <td>{{ order|status_pill }}</td>
               <td class="text-nowrap d-none d-sm-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
-              <td class="text-nowrap"><time datetime="{{ order.planned_at|date:"c" }}">{{ order.planned_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="text-nowrap">{{ order|planned_display }}</td>
               <td class="num">{{ order.total|money }}</td>
             </tr>
           {% endfor %}
@@ -54,9 +54,7 @@
     </div></div>
   {% endif %}
 
-  <hr class="my-4">
-  <h2 class="h6">{% trans "Другие действия" %}</h2>
-  <div class="mt-2">
+  <div class="mt-4">
     <a class="btn btn-danger" href="{% url 'clients:delete' client.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить клиента" %}</a>
   </div>
 {% endblock %}

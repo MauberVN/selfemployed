@@ -2,12 +2,12 @@
 {% load i18n ui %}
 {% block title %}{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}{% endblock %}
 {% block content %}
-  <a class="breadcrumb-back" href="{% url 'catalog:list' %}">{% icon "arrow-left" "me-1" %}{% trans "К списку услуг" %}</a>
+  {% trans "К списку услуг" as back_label %}{% back_link "catalog:list" back_label %}
   <div class="page-header">
     <h1 class="h3 mb-0">{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}</h1>
   </div>
 
-  <form method="post" class="form-narrow" novalidate>
+  <form method="post" class="form-narrow" data-guard novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.name %}
@@ -39,10 +39,8 @@
   </form>
 
   {% if service %}
-    <hr class="my-4 form-narrow">
-    <div class="form-narrow">
-      <h2 class="h6">{% trans "Другие действия" %}</h2>
-      <div class="d-flex flex-wrap gap-2 mt-2">
+    <div class="form-narrow mt-4">
+      <div class="d-flex flex-wrap gap-2">
         <form method="post" action="{% url 'catalog:toggle' service.pk %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{% url 'catalog:edit' service.pk %}">

@@ -54,7 +54,7 @@ def service_create(request):
     form = ServiceForm(request.POST or None, initial={"is_active": True})
     if request.method == "POST" and form.is_valid():
         service = form.save()
-        messages.success(request, _("Услуга добавлена: %(name)s.") % {"name": service.name})
+        messages.success(request, _("Услуга добавлена."))
         return redirect("catalog:list")
     return render(request, "catalog/form.html", {"form": form, "service": None})
 
@@ -65,7 +65,7 @@ def service_edit(request, pk):
     form = ServiceForm(request.POST or None, instance=service)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, _("Изменения сохранены."))
+        messages.success(request, _("Изменения услуги сохранены."))
         return redirect("catalog:list")
     return render(request, "catalog/form.html", {"form": form, "service": service})
 

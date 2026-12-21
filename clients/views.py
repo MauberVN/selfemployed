@@ -72,7 +72,7 @@ def client_create(request):
     form = ClientForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         client = form.save()
-        messages.success(request, _("Клиент добавлен: %(name)s.") % {"name": display_name(client)})
+        messages.success(request, _("Клиент добавлен."))
         return redirect("clients:detail", pk=client.pk)
     return render(request, "clients/form.html", {"form": form, "client": None})
 
@@ -92,7 +92,7 @@ def client_edit(request, pk):
     form = ClientForm(request.POST or None, instance=client)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, _("Изменения сохранены."))
+        messages.success(request, _("Изменения клиента сохранены."))
         return redirect("clients:detail", pk=client.pk)
     return render(request, "clients/form.html", {"form": form, "client": client})
 

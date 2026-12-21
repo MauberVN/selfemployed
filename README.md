@@ -83,7 +83,7 @@ catalog/        Service model, list / form / delete (or deactivate), pricelist.p
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
-preferences/    settings (one-row table): language, deletion rules, currency, auto-logout, change password; page /settings/
+preferences/    settings (one-row table): language, deletion rules, currency, auto-logout, change password; window
 locale/         English translation (django.po, compiled django.mo)
 backup/         export / import of all data: codec.py (format, export, import), forms, page /backup/
 templates/      base layout and shared template parts
@@ -219,13 +219,13 @@ without them (the indexes are dropped inside a transaction that is rolled back).
 
 ## Settings
 
-`/settings/` holds the preferences of the owner (the app `preferences`, one row in the table `preferences`, `CHECK (id = 1)`):
+The settings (the window of the gear button; they have no page of their own: `/settings/` opens only inside that window and answers 404 in a tab) hold the preferences of the owner (the app `preferences`, one row in the table `preferences`, `CHECK (id = 1)`):
 
 - **What to do when something is deleted** - for a completed order, a canceled order and a client whose orders are all closed: *ask* (the dialog offers the choice, as before), *save to statistics* or *delete without saving*. A fixed rule removes the choice from the dialog, but the confirmation page stays. An accepted order (and a client with accepted orders) is always deleted without saving.
-- **Currency** - a sign from a list or your own, its position and the decimal mark. It is only a label: amounts are never converted.
+- **Currency** - a sign from a list or no sign at all, its position and the decimal mark. It is only a label: amounts are never converted.
 - **Language** - Russian or English (see *Language* above).
 - **Automatic logout** - 5 minutes to 8 hours of inactivity, or never.
-- **Change password** - `/settings/password/` (the current password is required; other sessions end).
+- **Change password** and **change the code phrase** - forms in the section *Вход* (the current password is required; changing the password ends the other sessions). The requirements are shown as a list that turns green or red while you type.
 
 The settings are part of the backup file. An older backup without settings leaves the current settings untouched; an older backup without the language keeps the current language.
 

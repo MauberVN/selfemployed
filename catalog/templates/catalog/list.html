@@ -13,7 +13,7 @@
   {% if total_count %}
     <form method="get" class="filter-bar" role="search">
       <div class="search-field">
-        <label class="form-label" for="q">{% trans "Поиск по названию" %}</label>
+        <label class="form-label" for="q">{% trans "Поиск" %}</label>
         <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
       </div>
       <div class="filter-field">
@@ -40,7 +40,6 @@
             <th scope="col" class="num d-none d-sm-table-cell">{% trans "Длительность" %}</th>
             <th scope="col" class="num d-none d-sm-table-cell">{% trans "В заказах" %}</th>
             <th scope="col" class="d-none d-sm-table-cell">{% trans "Состояние" %}</th>
-            <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -51,9 +50,6 @@
               <td class="num d-none d-sm-table-cell">{{ service.estimated_duration|duration }}</td>
               <td class="num d-none d-sm-table-cell">{{ service.used_in }}</td>
               <td class="d-none d-sm-table-cell">{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
-              <td class="col-actions">
-                <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:edit' service.pk %}" aria-label="{% blocktrans with name=service.name %}Изменить услугу {{ name }}{% endblocktrans %}">{% icon "pencil" %}<span class="d-none d-md-inline ms-1">{% trans "Изменить" %}</span></a>
-              </td>
             </tr>
           {% endfor %}
         </tbody>
