@@ -8,6 +8,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from clients.phone import COUNTRIES, DEFAULT_CODE
+
 # Session lifetime used when the settings row has not been read yet (see settings.py).
 DEFAULT_TIMEOUT_MINUTES = 30
 
@@ -54,10 +56,16 @@ class Preferences(models.Model):
     # Automatic logout after this many minutes without activity; 0 = never.
     session_timeout_minutes = models.PositiveSmallIntegerField(default=DEFAULT_TIMEOUT_MINUTES)
 
+    # The country code chosen last for a phone number: preselected in the next one.
+    phone_code = models.CharField(max_length=3, default=DEFAULT_CODE)
+
     class Meta:
         db_table = "preferences"
         constraints = [
             models.CheckConstraint(condition=Q(id=1), name="preferences_single_row"),
+            models.CheckConstraint(
+                condition=Q(phone_code__in=list(COUNTRIES)), name="preferences_phone_code_valid"
+            ),
             models.CheckConstraint(
                 condition=Q(completed_order_rule__in=["ask", "archive", "discard"])
                 & Q(canceled_order_rule__in=["ask", "archive", "discard"])

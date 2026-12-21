@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n ui %}
+{% load i18n static ui %}
 {% block title %}{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
 {% block content %}
   {% if client %}{% trans "К карточке клиента" as back_label %}{% back_link "clients:detail" back_label client.pk %}{% else %}{% trans "К списку клиентов" as back_label %}{% back_link "clients:list" back_label %}{% endif %}
@@ -12,11 +12,11 @@
       {% url 'clients:detail' form.existing_client.pk as existing_url %}
       {% blocktrans with name=form.existing_client|display_name asvar existing_text %}Открыть клиента «{{ name }}»{% endblocktrans %}
     {% endif %}
-    {% include "includes/field.html" with field=form.phone error_link_url=existing_url error_link_text=existing_text %}
+    {% include "includes/phone_field.html" with code=form.phone_code field=form.phone link_url=existing_url link_text=existing_text %}
     {% include "includes/field.html" with field=form.name %}
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary">{% if client %}{% trans "Сохранить изменения" %}{% else %}{% trans "Добавить клиента" %}{% endif %}</button>
-      <a class="btn btn-outline-primary" href="{% if client %}{% url 'clients:detail' client.pk %}{% else %}{% url 'clients:list' %}{% endif %}">{% trans "Отмена" %}</a>
+      <button type="submit" class="btn btn-primary">{% if client %}{% trans "Сохранить" %}{% else %}{% trans "Добавить" %}{% endif %}</button>
     </div>
   </form>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/phone-mask.js' %}" defer></script>{% endblock %}

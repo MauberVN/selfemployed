@@ -4,7 +4,7 @@
 {% block content %}
   <div class="page-header">
     <h1 class="h3 mb-0">{% trans "Клиенты" %}</h1>
-    {% if total_count %}<a class="btn btn-primary" href="{% url 'clients:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить клиента" %}</a>{% endif %}
+    {% if total_count %}<a class="btn btn-primary" href="{% url 'clients:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить" %}</a>{% endif %}
   </div>
 
   {% if total_count %}
@@ -28,21 +28,21 @@
 
   {% if page_obj.object_list %}
     {% trans "Список клиентов" as table_label %}<div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-      <table class="table table-sm table-hover align-middle">
+      <table class="table table-sm table-hover align-middle table-clients">
         <caption class="visually-hidden">{% trans "Список клиентов" %}</caption>
         <thead>
           <tr>
-            <th scope="col">{% trans "Клиент" %}</th>
-            <th scope="col">{% trans "Телефон" %}</th>
+            <th scope="col" class="col-name">{% trans "Клиент" %}</th>
+            <th scope="col" class="col-center">{% trans "Телефон" %}</th>
             <th scope="col" class="num d-none d-sm-table-cell">{% trans "Заказов" %}</th>
-            <th scope="col" class="num d-none d-sm-table-cell">{% trans "Принят" %}</th>
+            <th scope="col" class="num d-none d-sm-table-cell">{% trans "Незавершённых" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for client in page_obj %}
             <tr>
               <td><a class="row-title" href="{% url 'clients:detail' client.pk %}">{{ client|display_name }}</a></td>
-              <td class="text-nowrap">{{ client.phone|phone }}</td>
+              <td class="col-center text-nowrap">{{ client.phone|phone }}</td>
               <td class="num d-none d-sm-table-cell">{{ client.orders_total }}</td>
               <td class="num d-none d-sm-table-cell">{{ client.orders_accepted }}</td>
             </tr>
@@ -62,7 +62,7 @@
       {% icon "people" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Клиентов пока нет." %}</p>
       <p class="text-secondary">{% trans "Добавьте первого клиента: нужен только телефон." %}</p>
-      <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Добавить клиента" %}</a>
+      <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Добавить" %}</a>
     </div></div>
   {% endif %}
 {% endblock %}

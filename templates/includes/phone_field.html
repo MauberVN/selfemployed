@@ -1,0 +1,13 @@
+{% load i18n ui %}
+{# The country code and the number side by side. Parameters: code, field, optional link_url + link_text. #}
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="phone-row">
+    <div>
+      <label class="visually-hidden" for="{{ code.id_for_label }}">{{ code.label }}</label>
+      {{ code|bs }}
+    </div>
+    <div class="flex-grow-1">{{ field|bs }}</div>
+  </div>
+  {% include "includes/errors.html" with errors=field.errors error_id=field.auto_id link_url=link_url link_text=link_text %}
+</div>

@@ -203,13 +203,14 @@ class ClientDeleteTests(LoggedInTestCase):
         self.closed_order("completed")
         response = self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
         self.assertContains(response, "будут удалены навсегда")
-        self.assertContains(response, 'data-submit-label="Удалить клиента и заказы"')
+        self.assertContains(response, ">Удалить</button>")
         self.assertContains(response, "alert alert-danger")
 
-    def test_cancel_comes_before_the_destructive_button_in_the_page(self):
+    def test_the_back_link_replaces_the_cancel_button(self):
         self.closed_order("completed")
         html = self.client.get(reverse("clients:delete", args=[self.client_obj.pk])).content.decode()
-        self.assertLess(html.index("Отмена"), html.index('id="delete-submit"'))
+        self.assertNotIn(">Отмена</a>", html)
+        self.assertIn("breadcrumb-back", html)
 
     def test_unavailable_archive_reason_is_linked_to_the_group(self):
         create_order(self.client_obj, [OrderItemData(self.service, 1)])
