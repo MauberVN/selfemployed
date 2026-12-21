@@ -17,6 +17,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from clients.phone import apply_template, split_phone
 from core import navigation
 from orders.rules import has_no_deadline, is_overdue
 from preferences.currency import NBSP, format_amount
@@ -42,9 +43,10 @@ def money(value):
 def phone(value):
     """+375291234567 -> "+375 29 123-45-67"; anything unexpected is returned unchanged."""
     text = str(value or "")
-    if len(text) == 13 and text.startswith("+375") and text[1:].isdigit():
-        return f"+375{NBSP}{text[4:6]}{NBSP}{text[6:9]}-{text[9:11]}-{text[11:13]}"
-    return text
+    parts = split_phone(text)
+    if parts is None:
+        return text
+    return f"+{parts[0]} {apply_template(*parts)}".replace(" ", NBSP)
 
 
 @register.filter
@@ -119,6 +121,24 @@ def is_overdue_order(order):
     return is_overdue(
         order.status, getattr(order, "accepted_at", None), getattr(order, "planned_at", None)
     )
+
+
+# Errors of these kinds only colour the field red: no visible text under it (the text stays for
+# screen readers).
+SILENT_ERROR_CODES = {"required", "mismatch"}
+
+
+@register.filter
+def shown_errors(errors):
+    """The messages of an ErrorList that are written under the field."""
+    if not errors:
+        return []
+    return [
+        message
+        for error in errors.as_data()
+        if error.code not in SILENT_ERROR_CODES
+        for message in error.messages
+    ]
 
 
 @register.filter

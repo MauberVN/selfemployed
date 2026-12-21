@@ -51,7 +51,7 @@ def service_list(request):
 
 @require_http_methods(["GET", "POST"])
 def service_create(request):
-    form = ServiceForm(request.POST or None, initial={"is_active": True})
+    form = ServiceForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         service = form.save()
         messages.success(request, _("Услуга добавлена."))

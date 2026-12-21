@@ -77,9 +77,9 @@ class PasswordRulesTests(TestCase):
     def test_the_pages_that_ask_for_a_password_show_the_list(self):
         html = self.client.get(reverse("accounts:setup")).content.decode()
         self.assertIn('data-rules="password"', html)
-        for text in ("Не короче 8 символов", "Не только цифры", "Не из списка распространённых паролей"):
-            self.assertIn(text, html)
-        self.assertNotIn("Не короче 8 символов, не только цифры", html)
+        self.assertIn('role="progressbar"', html)
+        self.assertIn('class="rules-hint"', html)
+        self.assertNotIn("Пароли совпадают", html)
         self.assertIn("js/password-rules.js", html)
 
     def test_the_login_page_has_the_link_under_the_password(self):
@@ -178,7 +178,7 @@ class EmptyOrderLineTests(LoggedIn):
         html = response.content.decode()
         self.assertNotContains(response, "Добавьте в заказ хотя бы одну услугу.")
         self.assertIn("is-invalid", html)
-        self.assertGreaterEqual(html.count('class="field-error"'), 2)  # the service and the quantity
+        self.assertGreaterEqual(html.count("is-invalid"), 2)  # the service and the quantity
 
     def test_an_order_without_any_lines_still_gets_the_general_message(self):
         response = self.client.post(
@@ -225,7 +225,7 @@ class GuardMarkupTests(LoggedIn):
 
     def test_the_settings_forms_are_guarded(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
-        self.assertGreaterEqual(html.count("data-guard"), 3)  # the settings, the password, the phrase
+        self.assertEqual(html.count("data-guard"), 2)  # the password, the phrase; settings are saved at once
 
     def test_the_filter_forms_are_not_guarded(self):
         self.assertNotIn("data-guard", self.client.get(reverse("orders:index")).content.decode())
@@ -240,7 +240,7 @@ class StylesTests(TestCase):
         css = (settings.BASE_DIR / "static/css/app.css").read_text(encoding="utf-8")
         for selector in (
             ".toast-stack", ".toast-item", ".sel-list", ".sel-option", ".sel-button", ".leave-dialog",
-            ".reveal-button", ".req-list", ".req.is-met", ".req.is-unmet", ".auth-card", ".field-row",
+            ".reveal-button", ".rules", ".strength", ".rules-hint", ".auth-card", ".field-row",
             ".settings-window", "body.is-embedded .settings-content", ".nav-tools .nav-link",
         ):
             self.assertIn(selector, css, selector)

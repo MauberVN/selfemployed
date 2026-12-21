@@ -76,6 +76,15 @@
         list.appendChild(item);
         items.push(item);
       });
+      // invisible copies of all options give the button the width of the longest one
+      button.querySelectorAll(".sel-size").forEach(function (node) { node.remove(); });
+      Array.prototype.forEach.call(select.options, function (option) {
+        var size = document.createElement("span");
+        size.className = "sel-size";
+        size.setAttribute("aria-hidden", "true");
+        size.textContent = option.textContent;
+        button.appendChild(size);
+      });
       sync();
     }
 

@@ -3,7 +3,7 @@ from django.contrib.auth import password_validation
 from django.utils.translation import gettext_lazy as _
 
 from accounts import passphrase, throttle
-from accounts.forms import ThrottledForm
+from accounts.forms import ThrottledForm, mark_mismatch
 
 from .currency import NO_SIGN, PRESETS, PRESET_SIGNS
 from .models import Preferences
@@ -26,7 +26,6 @@ class PreferencesForm(forms.ModelForm):
     currency_choice = forms.ChoiceField(
         label=_("Валюта"),
         choices=[*PRESETS, (NO_SIGN, _("Без знака"))],
-        help_text=_("Это только подпись у сумм: уже введённые цены и суммы не пересчитываются."),
     )
     session_timeout_minutes = forms.TypedChoiceField(
         label=_("Автоматический выход после бездействия"),
@@ -46,7 +45,7 @@ class PreferencesForm(forms.ModelForm):
             "session_timeout_minutes",
         ]
         labels = {
-            "language": _("Язык интерфейса"),
+            "language": _("Язык / Language"),
             "completed_order_rule": _("Заказ «Завершён»"),
             "canceled_order_rule": _("Заказ «Отменён»"),
             "client_rule": _("Клиент, все заказы которого завершены или отменены"),
@@ -56,10 +55,6 @@ class PreferencesForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["language"].help_text = _(
-            "Действует сразу после сохранения. Язык не связан с валютой и форматом чисел: "
-            "их выбирают отдельно, в разделе «Валюта»."
-        )
         symbol = self.instance.currency_symbol
         if symbol and symbol not in PRESET_SIGNS:
             # a sign that is not in the list (typed in an older version, or set in the database)
@@ -117,7 +112,7 @@ class ChangePasswordForm(ThrottledForm):
         # Problems with the new password are shown first and cost no attempt; the current
         # password is checked (and counted by the attempt limiter) only when the rest is fine.
         if password1 != password2:
-            self.add_error("password2", _("Пароли не совпадают."))
+            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
         elif password1 == current:
             self.add_error("password1", _("Новый пароль совпадает с текущим."))
         elif passphrase.equals_password(password1):

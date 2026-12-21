@@ -26,6 +26,11 @@
   }
 
   openers.forEach(function (link) { link.addEventListener("click", open); });
+  // reopened after the language has been changed
+  if (sessionStorage.getItem("se-settings")) {
+    sessionStorage.removeItem("se-settings");
+    open(new Event("click"));
+  }
   // closing the window asks first when the page inside has unsaved changes
   function tryClose() {
     var inside = null;

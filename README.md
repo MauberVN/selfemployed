@@ -225,32 +225,24 @@ The settings (the window of the gear button; they have no page of their own: `/s
 - **Currency** - a sign from a list or no sign at all, its position and the decimal mark. It is only a label: amounts are never converted.
 - **Language** - Russian or English (see *Language* above).
 - **Automatic logout** - 5 minutes to 8 hours of inactivity, or never.
-- **Change password** and **change the code phrase** - forms in the section *Вход* (the current password is required; changing the password ends the other sessions). The requirements are shown as a list that turns green or red while you type.
+- **Change password** and **change the code phrase** - forms in the section *Вход* (the current password is required; changing the password ends the other sessions). A strength bar and a hint show what a new password still lacks. Every other setting is saved as soon as it is changed.
 
 The settings are part of the backup file. An older backup without settings leaves the current settings untouched; an older backup without the language keeps the current language.
 
 ## Backup (export and import)
 
-Page `/backup/` (navigation item "Резервная копия").
+Settings window, section "Резервная копия".
 
-**Export.** The button downloads `selfemployed-backup-YYYY-MM-DD-HHMM.zip` (local time). Inside there are
-two JSON files: `manifest.json` (application id, format version, creation time, the latest migration of
-each data app, row counts) and `data.json` (`{table: [row, ...]}` for `services`, `clients`, `orders`,
-`order_items`, `archived_orders`, `archived_order_items`, parents first). An optional password (at least
-8 characters, typed twice) encrypts the archive with AES-256 (WinZip AES, `pyzipper`); a forgotten
-password cannot be recovered. The export is a POST request, so the password never appears in a URL. All six tables are read
-in one `REPEATABLE READ` transaction, i.e. as one consistent picture. The owner's password hash and the
-sessions are **not** exported.
+**Export** downloads `selfemployed-backup-YYYY-MM-DD-HHMM.sebak`: a binary file of this application (a
+signature followed by zlib-compressed JSON). It is **not encrypted** — anyone who has the file can get
+the clients' names and phones out of it, so keep it in a safe place. The password hash and the sessions
+are not exported.
 
-**Import** replaces all data (there is no merge): choose the file, enter the password if the archive is
-encrypted, tick the confirmation. Everything is checked **before** the database is touched: ZIP structure
-(exactly the two expected files, no unpacking to disk), size limits (50 MB file, 200 MB unpacked), application
-id, format version and migrations (an archive from a newer version is refused), table structure and every
-value (dates need a time zone, numbers must be numbers, ...). Then, in ONE transaction, the six tables are
-emptied (`TRUNCATE ... RESTART IDENTITY`), filled in order, the identity sequences are moved past the largest
-`id` and the foreign keys are checked. The database constraints stay in force: if the archive breaks one
-(e.g. a duplicate phone), the whole import is rolled back, the current data stay as they were, and the message
-names the constraint.
+**Import** has two modes. *Add* keeps the current data: a client with the same phone and a service with
+the same name are the same record, an identical order or archive record is not added twice, the current
+settings stay. *Replace* empties the six data tables and fills them from the file. Both run in one
+transaction: a damaged file or a broken database rule leaves the current data untouched. Files made by
+earlier versions (`.zip`) cannot be imported; export a new copy.
 
 **Triggers and import.** The trigger on `order_items` recalculates `planned_at` of an order on every inserted
 item, which would overwrite a planned date typed by hand. The import therefore inserts everything and then

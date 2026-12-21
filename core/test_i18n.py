@@ -13,7 +13,6 @@ import ast
 import io
 import json
 import re
-import zipfile
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -439,12 +438,12 @@ class FormatTests(SimpleTestCase):
             self.assertEqual(date_format(self.WHEN, "SHORT_DATETIME_FORMAT"), "05.12.2026 14:30")
 
     def test_the_short_month_label_of_the_statistics(self):
-        from stats.views import _short_month_label
+        from stats.views import _short_label
 
         with translation.override("en"):
-            self.assertEqual(_short_month_label(self.WHEN.date()), "Dec 2026")
+            self.assertEqual(_short_label(self.WHEN.date(), "month"), "Dec 2026")
         with translation.override("ru"):
-            self.assertEqual(_short_month_label(self.WHEN.date()), "дек 2026")
+            self.assertEqual(_short_label(self.WHEN.date(), "month"), "дек 2026")
 
 
 class PercentTests(TestCase):
@@ -482,11 +481,9 @@ class BackupLanguageTests(EnglishInterfaceBase):
             for row in data[codec.SETTINGS_KEY]:
                 row.pop("language", None)
 
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            manifest = json.loads(archive.read(codec.MANIFEST_NAME))
-            data = json.loads(archive.read(codec.DATA_NAME))
+        manifest, data = codec.read_archive(raw)
         drop_language(manifest, data)
-        old = codec._pack(json.dumps(manifest).encode(), json.dumps(data).encode(), "")
+        old = codec._pack(manifest, data)
         codec.restore_backup(old)
         self.assertEqual(get_preferences().language, "en")
 

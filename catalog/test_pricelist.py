@@ -97,8 +97,8 @@ class RenderTests(TestCase):
         )
         text = pdf_text(content)
         self.assertIn("Прайс-лист", text)
-        self.assertIn("Актуален на 18 декабря 2026 г.", text)
-        for expected in ("Название", "Длительность", "Цена", "Логотип", "2 д 3 ч", "150,50 Br"):
+        self.assertNotIn("Актуален", text)
+        for expected in ("Название", "Продолжительность", "Цена", "Логотип", "2 д 3 ч", "150,50 Br"):
             self.assertIn(expected, text)
 
     def test_pdf_has_title_and_language(self):

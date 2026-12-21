@@ -115,10 +115,8 @@
   --bs-btn-focus-shadow-rgb: 220, 38, 38;
 }
 .btn { font-weight: 500; }
-/* hover: the button lights up. The fill is brighter (see the variables above) and a glow appears. */
-.btn:not(:disabled):not(.disabled):hover { box-shadow: 0 0 0 0.2rem var(--se-glow), 0 0 14px 2px var(--se-glow); }
-.btn-danger:not(:disabled):not(.disabled):hover { box-shadow: 0 0 0 0.2rem var(--se-glow-danger), 0 0 14px 2px var(--se-glow-danger); }
-.btn-link:not(:disabled):not(.disabled):hover { box-shadow: none; color: var(--se-primary-lit); }
+/* hover: the button only changes its fill (see the variables above), without a glow */
+.btn-link:not(:disabled):not(.disabled):hover { color: var(--se-primary-lit); }
 
 /* ---------- Типографика ---------- */
 body { font-feature-settings: "kern", "liga"; }
@@ -142,13 +140,11 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   border-color: #1E40AF;
   box-shadow: 0 0 0 0.2rem rgba(30, 64, 175, 0.25);
 }
-/* hover: the field lights up (frame in the primary colour and a soft glow), focus stays stronger */
-.form-control:hover:not(:disabled):not(:focus):not([readonly]),
-.form-select:hover:not(:disabled):not(:focus),
-.form-control[readonly]:hover:not(:disabled):not(:focus),
-.form-check-input:hover:not(:disabled) {
+/* hover: only the frame of the field changes colour */
+.form-control:hover:not(:disabled):not(:focus):not([readonly]):not(.is-invalid),
+.form-select:hover:not(:disabled):not(:focus):not(.is-invalid),
+.form-check-input:hover:not(:disabled):not(.is-invalid) {
   border-color: var(--se-primary);
-  box-shadow: 0 0 0 0.2rem var(--se-glow-soft);
 }
 .form-control:disabled, .form-select:disabled { background-color: #E2E8F0; }
 .form-check-input { border-color: #64748B; }

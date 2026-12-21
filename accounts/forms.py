@@ -21,6 +21,12 @@ def new_password_widget(**extra):
     return forms.PasswordInput(attrs={"autocomplete": "new-password", **extra})
 
 
+def mark_mismatch(form, first, second, message):
+    """Two fields that must be equal and are not: both turn red (no text under them)."""
+    for name in (first, second):
+        form.add_error(name, forms.ValidationError(message, code="mismatch"))
+
+
 class ThrottledForm(forms.Form):
     """A form that checks a secret through the attempt limiter.
 
@@ -70,7 +76,7 @@ class SetupForm(forms.Form):
         password2 = cleaned.get("password2")
         if password1 and password2:
             if password1 != password2:
-                self.add_error("password2", _("Пароли не совпадают."))
+                mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
             else:
                 user_model = get_user_model()
                 try:
@@ -109,7 +115,7 @@ class PhrasePairForm(forms.Form):
         phrase2 = cleaned.get("phrase2")
         if phrase1 and phrase2:
             if passphrase.normalize(phrase1) != passphrase.normalize(phrase2):
-                self.add_error("phrase2", _("Фразы не совпадают."))
+                mark_mismatch(self, "phrase1", "phrase2", _("Фразы не совпадают."))
             else:
                 try:
                     passphrase.validate(
@@ -252,7 +258,7 @@ class RecoveryForm(ThrottledForm):
             return cleaned
         # The new password is checked first: a typo there must not cost an attempt at the phrase.
         if password1 != password2:
-            self.add_error("password2", _("Пароли не совпадают."))
+            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
         else:
             try:
                 password_validation.validate_password(password1, self.owner)

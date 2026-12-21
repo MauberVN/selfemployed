@@ -44,7 +44,7 @@ class ServiceFormTests(TestCase):
             with self.subTest(values=values):
                 form = ServiceForm(self.data(**values))
                 self.assertFalse(form.is_valid())
-                self.assertEqual(form.duration_errors, ["Укажите длительность: не меньше одной минуты."])
+                self.assertEqual(form.duration_errors, ["Укажите продолжительность: не меньше одной минуты."])
 
     def test_one_minute_is_enough(self):
         form = ServiceForm(self.data(hours="", minutes="1"))
@@ -72,7 +72,7 @@ class ServiceCrudTests(LoggedInTestCase):
     def test_create_and_edit(self):
         response = self.client.post(
             reverse("catalog:create"),
-            {"name": "  Сайт  ", "price": "500", "days": "3", "hours": "0", "minutes": "0", "is_active": "on"},
+            {"name": "  Сайт  ", "price": "500", "days": "3", "hours": "0", "minutes": "0"},
         )
         self.assertRedirects(response, reverse("catalog:list"))
         service = Service.objects.get()
@@ -84,20 +84,19 @@ class ServiceCrudTests(LoggedInTestCase):
         )
         service.refresh_from_db()
         self.assertEqual(service.price, Decimal("600.00"))
-        self.assertFalse(service.is_active)  # an unchecked box means inactive
+        self.assertTrue(service.is_active)  # editing does not change the state
         self.assertEqual(service.estimated_duration, timedelta(days=2))
 
     def test_the_page_says_that_the_duration_is_needed(self):
         response = self.client.post(
             reverse("catalog:create"), {"name": "Сайт", "price": "500", "days": "", "hours": "", "minutes": ""}
         )
-        self.assertContains(response, "Укажите длительность: не меньше одной минуты.", count=1)
-        self.assertNotContains(response, "(необязательно)")  # nothing optional in the duration group
+        self.assertContains(response, "Укажите продолжительность: не меньше одной минуты.", count=1)
+        self.assertNotContains(response, "Необязательно")  # nothing optional in the duration group
 
-    def test_new_service_form_is_active_by_default(self):
+    def test_the_form_has_no_active_checkbox(self):
         response = self.client.get(reverse("catalog:create"))
-        self.assertContains(response, 'name="is_active"')
-        self.assertTrue(response.context["form"]["is_active"].value())
+        self.assertNotContains(response, 'name="is_active"')
 
     def test_toggle_active(self):
         service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))

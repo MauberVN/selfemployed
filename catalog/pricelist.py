@@ -110,13 +110,13 @@ def _fixed_column_width(header: str, texts: list[str]) -> float:
 
 def _table(rows: list[PriceListRow], show_duration: bool, content_width: float) -> Table:
     styles = _styles()
-    head_labels = [_("Название")] + ([_("Длительность")] if show_duration else []) + [_("Цена")]
+    head_labels = [_("Название")] + ([_("Продолжительность")] if show_duration else []) + [_("Цена")]
     head_styles = [styles["head"]] + ([styles["head_num"]] if show_duration else []) + [styles["head_num"]]
 
     price_width = _fixed_column_width(_("Цена"), [row.price for row in rows])
     widths = [None, price_width]
     if show_duration:
-        duration_width = _fixed_column_width(_("Длительность"), [row.duration for row in rows])
+        duration_width = _fixed_column_width(_("Продолжительность"), [row.duration for row in rows])
         widths = [None, duration_width, price_width]
     widths[0] = content_width - sum(widths[1:])
 
@@ -182,7 +182,6 @@ def render_price_list(services, generated_on: date | None = None) -> bytes:
     rows = price_list_rows(services)
     show_duration = any(row.duration != "—" for row in rows)
     title = _("Прайс-лист")
-    updated = _("Актуален на %(date)s г.") % {"date": date_format(generated_on, "j E Y")}
 
     buffer = BytesIO()
     doc = BaseDocTemplate(
@@ -194,7 +193,6 @@ def render_price_list(services, generated_on: date | None = None) -> bytes:
         bottomMargin=MARGIN_BOTTOM,
         title=title,
         author="",
-        subject=updated,
         creator=_("Учёт заказов самозанятого"),
         lang=get_language() or settings.LANGUAGE_CODE,
         displayDocTitle=True,
@@ -216,8 +214,6 @@ def render_price_list(services, generated_on: date | None = None) -> bytes:
     content_width = PAGE_SIZE[0] - 2 * MARGIN_X
     story = [
         Paragraph(escape(title), styles["title"]),
-        Spacer(1, 3),
-        Paragraph(escape(updated), styles["meta"]),
         Spacer(1, 22),
         _table(rows, show_duration, content_width),
     ]

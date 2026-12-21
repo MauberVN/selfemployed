@@ -20,7 +20,7 @@
     panels.forEach(function (panel) {
       panel.classList.toggle("is-active", panel.dataset.section === key);
     });
-    // the sections of the settings form share one form and one save button; the backup has its own forms
+    // the sections of the settings share one form; the backup has its own forms
     if (prefsForm) prefsForm.hidden = key === "backup";
     // the password and the code phrase belong to the section "login"
     root.querySelectorAll("[data-extra]").forEach(function (extra) {
@@ -41,4 +41,29 @@
     });
   });
   show(root.dataset.active || tabs[0].dataset.section, false);
+
+  // a changed setting is saved at once, one after another
+  if (!prefsForm) return;
+  var queue = Promise.resolve();
+  prefsForm.addEventListener("submit", function (event) { event.preventDefault(); });
+  prefsForm.addEventListener("change", function (event) {
+    var body = new FormData(prefsForm);
+    var changed = event.target.name;
+    queue = queue.then(function () {
+      return fetch(prefsForm.action, {
+        method: "POST", body: body, credentials: "same-origin",
+        headers: { "X-Requested-With": "fetch" },
+      }).then(function (response) {
+        if (response.status !== 204) { window.location.reload(); return; }
+        var parent = window.parent;
+        if (parent === window) return;
+        if (typeof parent.settingsChanged === "function") parent.settingsChanged();
+        if (changed === "language") {
+          // the whole page changes its language; the window opens again afterwards
+          parent.sessionStorage.setItem("se-settings", "1");
+          parent.location.reload();
+        }
+      });
+    }).catch(function () { window.location.reload(); });
+  });
 })();

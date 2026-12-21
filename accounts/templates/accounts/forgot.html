@@ -15,9 +15,9 @@
       {% include "includes/field.html" with field=form.password1 %}
       {% include "accounts/_rules.html" with kind="password" input_id=form.password1.id_for_label repeat_id=form.password2.id_for_label %}
       {% include "includes/field.html" with field=form.password2 %}
-      <div class="form-actions">
+      <div class="form-actions split">
+        <a class="btn btn-link link-plain px-0" href="{% url 'accounts:login' %}">{% trans "Вернуться" %}</a>
         <button type="submit" class="btn btn-primary">{% trans "Сохранить" %}</button>
-        <a class="btn btn-link link-plain" href="{% url 'accounts:login' %}">{% trans "Вернуться" %}</a>
       </div>
     </form>
   {% endif %}

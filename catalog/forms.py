@@ -26,12 +26,8 @@ class ServiceForm(forms.ModelForm):
 
     class Meta:
         model = Service
-        fields = ["name", "price", "is_active"]
-        labels = {"name": _("Название"), "price": _("Цена за единицу"), "is_active": _("Услуга активна")}
-        help_texts = {
-            "price": _("Новая цена не меняет уже созданные заказы."),
-            "is_active": _("Неактивную услугу нельзя добавить в новый заказ; в старых заказах она остаётся."),
-        }
+        fields = ["name", "price"]
+        labels = {"name": _("Название"), "price": _("Цена за единицу")}
         widgets = {
             "name": forms.TextInput(attrs={"autocomplete": "off"}),
             "price": forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
@@ -62,13 +58,21 @@ class ServiceForm(forms.ModelForm):
             )
             if duration <= timedelta(0):
                 # a service without a duration cannot give an order a planned date
-                message = _("Укажите длительность: не меньше одной минуты.")
+                message = forms.ValidationError(
+                    _("Укажите продолжительность: не меньше одной минуты."), code="required"
+                )
                 for name in ("days", "hours", "minutes"):
                     self.add_error(name, message)
             else:
                 cleaned["estimated_duration"] = duration
                 self.instance.estimated_duration = duration
         return cleaned
+
+    @property
+    def duration_silent(self):
+        """Nothing is filled in: the fields are only red."""
+        errors = self.errors.as_data().get("days", [])
+        return bool(errors) and all(error.code == "required" for error in errors)
 
     @property
     def duration_errors(self):

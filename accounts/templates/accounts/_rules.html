@@ -1,16 +1,15 @@
-{% load i18n static ui %}
-{# The requirements of a new password ("kind" = password) or code phrase (kind = phrase) as a list that turns green or red while the person types (static/js/password-rules.js). #}
+{% load i18n %}
+{# What a new password (kind = password) or code phrase (kind = phrase) still lacks, as one line that changes while the person types; a password also has a strength bar (static/js/password-rules.js). #}
 {# Parameters: kind, input_id (the field), repeat_id (the field that repeats it, optional). #}
-<ul class="req-list" data-rules="{{ kind }}" data-for="{{ input_id }}"{% if repeat_id %} data-repeat="{{ repeat_id }}"{% endif %}
-    data-url="{% url 'accounts:password_rules' %}" data-met="{% trans 'выполнено' %}" data-unmet="{% trans 'не выполнено' %}">
+<div class="rules" data-rules="{{ kind }}" data-for="{{ input_id }}"{% if repeat_id %} data-repeat="{{ repeat_id }}"{% endif %}
+     data-url="{% url 'accounts:password_rules' %}"
+     data-lead="{% trans 'Не хватает:' %}" data-chars="{% trans 'символов — ещё' %}" data-words="{% trans 'разных слов — ещё' %}"
+     data-digits="{% trans 'букв или знаков (не только цифры)' %}" data-common="{% trans 'Это распространённый пароль — придумайте другой.' %}"
+     data-ok-password="{% trans 'Пароль подходит.' %}" data-ok-phrase="{% trans 'Фраза подходит.' %}">
   {% if kind == "password" %}
-    <li class="req is-unmet" data-rule="length">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Не короче 8 символов" %}</span><span class="visually-hidden" data-status></span></li>
-    <li class="req is-unmet" data-rule="digits">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Не только цифры" %}</span><span class="visually-hidden" data-status></span></li>
-    <li class="req is-unmet" data-rule="common">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Не из списка распространённых паролей" %}</span><span class="visually-hidden" data-status></span></li>
-    {% if repeat_id %}<li class="req is-unmet" data-rule="match">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Пароли совпадают" %}</span><span class="visually-hidden" data-status></span></li>{% endif %}
+    <div class="strength" role="progressbar" aria-label="{% trans 'Сложность пароля' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <p class="rules-hint" role="status">{% trans "Не короче 8 символов, не только цифры." %}</p>
   {% else %}
-    <li class="req is-unmet" data-rule="words">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Не меньше 3 разных слов" %}</span><span class="visually-hidden" data-status></span></li>
-    <li class="req is-unmet" data-rule="length">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Не меньше 16 символов" %}</span><span class="visually-hidden" data-status></span></li>
-    {% if repeat_id %}<li class="req is-unmet" data-rule="match">{% icon "x-circle-fill" "req-icon" %}<span>{% trans "Фразы совпадают" %}</span><span class="visually-hidden" data-status></span></li>{% endif %}
+    <p class="rules-hint" role="status">{% trans "Не меньше 3 разных слов и 16 символов." %}</p>
   {% endif %}
-</ul>
+</div>

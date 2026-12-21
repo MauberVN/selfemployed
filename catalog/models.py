@@ -18,7 +18,7 @@ class Service(models.Model):
     # Required and strictly positive: the planned date of an order is calculated from it
     # (CHECK services_duration_positive). There is deliberately no default value.
     estimated_duration = models.DurationField(
-        _("оценочная длительность"),
+        _("оценочная продолжительность"),
         help_text=_("Календарное время на одну штуку услуги."),
     )
     is_active = models.BooleanField(

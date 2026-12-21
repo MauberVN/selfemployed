@@ -21,6 +21,8 @@ class SettingsFrameOnlyMiddleware:
     def process_view(self, request, view_func, view_args, view_kwargs):
         if self.prefix is None:
             self.prefix = reverse("preferences:index")
-        if request.path.startswith(self.prefix) and request.headers.get("Sec-Fetch-Dest") != "iframe":
+        # the window also saves a setting in the background; a foreign site cannot send this header
+        background = request.method == "POST" and request.headers.get("X-Requested-With") == "fetch"
+        if request.path.startswith(self.prefix) and not background and request.headers.get("Sec-Fetch-Dest") != "iframe":
             raise Http404("The settings open only in their window.")
         return None

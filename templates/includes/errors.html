@@ -1,0 +1,10 @@
+{% load ui %}{# The errors of one field. Parameters: errors, error_id, link_url, link_text. #}
+{% if errors %}{% with shown=errors|shown_errors %}{% if shown %}
+<div class="field-error"{% if error_id %} id="{{ error_id }}_error"{% endif %} role="alert">
+  {% icon "exclamation-circle" %}
+  <div>
+    {% if shown|length == 1 %}{{ shown.0 }}{% else %}<ul>{% for error in shown %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    {% if link_url %}<a class="d-block" href="{{ link_url }}">{{ link_text }}</a>{% endif %}
+  </div>
+</div>
+{% else %}<span class="visually-hidden"{% if error_id %} id="{{ error_id }}_error"{% endif %} role="alert">{{ errors|join:" " }}</span>{% endif %}{% endwith %}{% endif %}

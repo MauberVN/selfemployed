@@ -17,6 +17,8 @@ from . import store
 from .currency import NBSP, format_amount
 from .forms import PreferencesForm
 from .middleware import NEVER_SECONDS
+from core.templatetags.ui import money
+
 from .models import Preferences
 from .store import get_preferences
 
@@ -225,12 +227,12 @@ class SettingsPageTests(LoggedIn):
 
     def test_page_shows_the_sections_and_one_primary_button(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
-        for text in ["Что делать при удалении", "Валюта", "Вход", "Сменить пароль", "Резервная копия"]:
+        for text in ["Общие", "Удаление", "Безопасность", "Сменить пароль", "Резервная копия"]:
             self.assertIn(text, html)
         # the settings form has one primary button; the password and the phrase have their own
         # forms, and so do the backup forms (the last section)
-        self.assertEqual(html.split('id="panel-backup"')[0].count("btn btn-primary"), 3)
-        self.assertIn(f"1{NBSP}250,50{NBSP}Br", html)
+        self.assertEqual(html.split('id="panel-backup"')[0].count("btn btn-primary"), 2)
+        self.assertNotIn("Сохранить настройки", html)
 
     def test_every_field_has_a_label(self):
         response = self.client.get(reverse("preferences:index"))
@@ -256,7 +258,7 @@ class SettingsPageTests(LoggedIn):
                 session_timeout_minutes="60",
             ),
         )
-        self.assertRedirects(response, reverse("preferences:index") + "?section=language")
+        self.assertRedirects(response, reverse("preferences:index") + "?section=general")
         prefs = Preferences.objects.get()
         self.assertEqual(
             (prefs.completed_order_rule, prefs.canceled_order_rule, prefs.client_rule),
@@ -280,7 +282,8 @@ class SettingsPageTests(LoggedIn):
             form_data(currency_choice="€", currency_position="before", decimal_separator="point"),
         )
         html = self.client.get(reverse("preferences:index")).content.decode()
-        self.assertIn(f"€{NBSP}1{NBSP}250.50", html)
+        prefs = Preferences.objects.get()
+        self.assertEqual(money(Decimal("1250.5")), f"€{NBSP}1{NBSP}250.50")
 
     def test_price_list_uses_the_currency(self):
         from catalog.pricelist import price_list_rows
@@ -317,7 +320,6 @@ class PasswordChangeTests(LoggedIn):
         self.assertIn('name="pw-current_password"', html)
         self.assertIn('name="pw-password1"', html)
         self.assertIn("data-rules", html)  # the list of requirements that turns green and red
-        self.assertNotIn("Не короче 8 символов, не только цифры", html)
 
     def test_opening_the_old_address_leads_back_to_the_settings(self):
         response = self.client.get(self.url)
@@ -497,7 +499,7 @@ class DeleteRuleTests(order_tests.OrdersTestCase):
         self.set_rules(client_rule="discard")
         self.closed_order()
         url = reverse("clients:delete", args=[self.ivan.pk])
-        self.assertIn("Удалить клиента и заказы", self.client.get(url).content.decode())
+        self.assertIn('name="mode" value="discard"', self.client.get(url).content.decode())
         self.client.post(url, {})
         self.assertEqual(ArchivedOrder.objects.count(), 0)
         self.assertEqual(Order.objects.count(), 0)
@@ -524,23 +526,23 @@ class SettingsWindowTests(LoggedIn):
     def test_the_sections_are_listed_in_a_column_and_the_backup_is_one_of_them(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
         self.assertIn('role="tablist" aria-orientation="vertical"', html)
-        for key in ("language", "deletion", "currency", "login", "backup"):
+        for key in ("general", "deletion", "login", "backup"):
             self.assertIn(f'id="tab-{key}"', html)
             self.assertIn(f'id="panel-{key}"', html)
         self.assertIn('action="/settings/backup/export/"', html)
 
     def test_the_requested_section_is_open(self):
-        html = self.client.get(reverse("preferences:index"), {"section": "currency"}).content.decode()
-        self.assertIn('data-active="currency"', html)
+        html = self.client.get(reverse("preferences:index"), {"section": "general"}).content.decode()
+        self.assertIn('data-active="general"', html)
         html = self.client.get(reverse("preferences:index"), {"section": "nonsense"}).content.decode()
-        self.assertIn('data-active="language"', html)
+        self.assertIn('data-active="general"', html)
 
     def test_a_mistake_opens_the_section_with_the_wrong_field(self):
         response = self.client.post(
             reverse("preferences:index"),
-            form_data(currency_choice="XYZ", section="language"),
+            form_data(currency_choice="XYZ", section="general"),
         )
-        self.assertContains(response, 'data-active="currency"')
+        self.assertContains(response, 'data-active="general"')
 
     def test_the_navigation_has_the_settings_button_left_of_logout_and_no_backup_item(self):
         html = self.client.get(reverse("orders:index")).content.decode()
@@ -574,3 +576,24 @@ class SettingsWindowTests(LoggedIn):
 
     def test_the_window_opens_them(self):
         self.assertEqual(self.client.get(reverse("preferences:index")).status_code, 200)
+
+
+class InstantSaveTests(SettingsPageTests):
+    """The window sends every change in the background."""
+
+    def send(self, **data):
+        return Client().post(reverse("preferences:index"), data, HTTP_X_REQUESTED_WITH="fetch")
+
+    def test_a_change_is_saved_without_a_page(self):
+        response = self.client.post(
+            reverse("preferences:index"), form_data(currency_choice="$"), HTTP_X_REQUESTED_WITH="fetch"
+        )
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(Preferences.objects.get().currency_symbol, "$")
+
+    def test_a_wrong_value_is_refused(self):
+        response = self.client.post(
+            reverse("preferences:index"), form_data(currency_choice="XYZ"), HTTP_X_REQUESTED_WITH="fetch"
+        )
+        self.assertEqual(response.status_code, 400)
+

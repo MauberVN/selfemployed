@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n ui %}
-{% block title %}{% trans "Удалить услугу" %}{% endblock %}
+{% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'catalog:edit' service.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К услуге" %}</a>
   <h1 class="h3 mb-3">{% blocktrans with name=service.name %}Удалить услугу «{{ name }}»?{% endblocktrans %}</h1>
@@ -13,7 +13,6 @@
       <p>{% trans "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых." %}</p>
       {% if service.is_active %}
         <div class="form-actions">
-          <a class="btn btn-outline-primary order-2" href="{% url 'catalog:edit' service.pk %}">{% trans "Отмена" %}</a>
           <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="order-1">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'catalog:list' %}">
@@ -22,9 +21,6 @@
         </div>
       {% else %}
         <p class="text-muted-se">{% trans "Услуга уже неактивна." %}</p>
-        <div class="form-actions">
-          <a class="btn btn-outline-primary" href="{% url 'catalog:edit' service.pk %}">{% trans "Отмена" %}</a>
-        </div>
       {% endif %}
     {% else %}
       <p>{% trans "Услуга не используется ни в одном заказе. Она будет удалена полностью." %}</p>
@@ -34,8 +30,7 @@
       </div>
       <form method="post" class="form-actions">
         {% csrf_token %}
-        <a class="btn btn-outline-primary order-2" href="{% url 'catalog:edit' service.pk %}">{% trans "Отмена" %}</a>
-        <button type="submit" class="btn btn-danger order-1">{% trans "Удалить услугу" %}</button>
+        <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
       </form>
     {% endif %}
   </div>

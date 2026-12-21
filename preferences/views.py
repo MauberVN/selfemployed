@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import translation
@@ -16,23 +17,22 @@ from .store import get_preferences
 # The sections of the settings window, in the order of the column on the left:
 # (key, title, icon). The first four are fields of one form, the last one holds the backup forms.
 SECTIONS = [
-    ("language", _("Язык"), "translate"),
+    ("general", _("Общие"), "sliders"),
     ("deletion", _("Удаление"), "trash"),
-    ("currency", _("Валюта"), "cash-coin"),
-    ("login", _("Вход"), "shield-lock"),
+    ("login", _("Безопасность"), "shield-lock"),
     ("backup", _("Резервная копия"), "hdd"),
 ]
 SECTION_KEYS = [key for key, _title, _icon in SECTIONS]
 
 # which section holds which field of the form (an error opens its section)
 FIELD_SECTIONS = {
-    "language": "language",
+    "language": "general",
     "completed_order_rule": "deletion",
     "canceled_order_rule": "deletion",
     "client_rule": "deletion",
-    "currency_choice": "currency",
-    "currency_position": "currency",
-    "decimal_separator": "currency",
+    "currency_choice": "general",
+    "currency_position": "general",
+    "decimal_separator": "general",
     "session_timeout_minutes": "login",
 }
 
@@ -49,7 +49,6 @@ def render_settings(
     request,
     active=None,
     form=None,
-    export_form=None,
     import_form=None,
     password_form=None,
     passphrase_form=None,
@@ -60,19 +59,18 @@ def render_settings(
     ``active`` is the section that is open; the others are one click away (no page load).
     """
     from backup import codec
-    from backup.forms import ExportForm, ImportForm
+    from backup.forms import ImportForm
 
     prefs_form = form or PreferencesForm(instance=get_preferences())
     context = {
         "form": prefs_form,
         "sections": [(key, _(title), icon) for key, title, icon in SECTIONS],
-        "active": _valid_section(active) or "language",
+        "active": _valid_section(active) or "general",
         "passphrase_set_at": passphrase.passphrase_set_at(),
         "password_form": password_form
         or ChangePasswordForm(request.user, prefix=PASSWORD_PREFIX, autofocus=False),
         "passphrase_form": passphrase_form
         or PassphraseForm(request.user, prefix=PHRASE_PREFIX, autofocus=False),
-        "export_form": export_form or ExportForm(prefix="export"),
         "import_form": import_form or ImportForm(prefix="import"),
         "counts": codec.current_counts(),
     }
@@ -84,13 +82,19 @@ def index(request):
     prefs = get_preferences()
     if request.method == "POST":
         form = PreferencesForm(request.POST, instance=prefs)
+        # the window saves every change at once, in the background (static/js/settings-tabs.js)
+        if request.headers.get("X-Requested-With") == "fetch":
+            if form.is_valid():
+                form.save()
+                return HttpResponse(status=204)
+            return HttpResponse(status=400)
         posted_section = _valid_section(request.POST.get("section"))
         if form.is_valid():
             form.save()
             # The page that follows is shown in the new language, so the confirmation must be too.
             translation.activate(form.instance.language)
             messages.success(request, _("Изменения настроек сохранены."))
-            return redirect(f"{reverse('preferences:index')}?section={posted_section or 'language'}")
+            return redirect(f"{reverse('preferences:index')}?section={posted_section or 'general'}")
         # an error opens the section that holds the first wrong field
         wrong = next((FIELD_SECTIONS[name] for name in form.errors if name in FIELD_SECTIONS), None)
         return render_settings(request, active=wrong or posted_section, form=form)

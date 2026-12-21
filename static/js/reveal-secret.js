@@ -17,12 +17,12 @@
     if (input.dataset.revealDone) return;
     input.dataset.revealDone = "1";
     var group = document.createElement("div");
-    group.className = "input-group reveal-group";
+    group.className = "reveal-group";
     input.parentNode.insertBefore(group, input);
     group.appendChild(input);
     var button = document.createElement("button");
     button.type = "button";
-    button.className = "btn btn-outline-secondary reveal-button";
+    button.className = "reveal-button";
     button.innerHTML = icon("eye");
     button.setAttribute("aria-label", show);
     button.title = show;
