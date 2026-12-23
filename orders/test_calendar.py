@@ -264,9 +264,9 @@ class CalendarPageTests(CalendarTestCase):
 
     def test_the_page_has_a_named_region_a_status_line_and_a_fallback_link(self):
         html = self.get().content.decode()
-        self.assertIn('<div id="calendar" role="region" aria-label="Календарь сроков заказов">', html)
+        self.assertIn('<div id="calendar" role="region" aria-label="Календарь заказов">', html)
         self.assertIn('id="calendar-fallback"', html)
-        self.assertIn("s=accepted&amp;sort=deadline", html)
+        self.assertIn("s=accepted&amp;sort=planned", html)
 
     def test_the_error_message_is_an_alert_with_a_retry_button(self):
         html = self.get().content.decode()
@@ -359,5 +359,5 @@ class CalendarFilesTests(SimpleTestCase):
     def test_the_calendar_styles_keep_focus_and_target_size(self):
         css = open("static/css/app.css", encoding="utf-8").read()
         self.assertIn(".fc .fc-button:focus-visible", css)
-        self.assertRegex(css, r"\.fc \.fc-button \{[^}]*min-height: 2\.25rem")
+        self.assertRegex(css, r"\.fc \.fc-button \{[^}]*min-height: 2\.5rem")
         self.assertRegex(css, r"\.fc-day-other \.fc-daygrid-day-top \{ opacity: 1; \}")

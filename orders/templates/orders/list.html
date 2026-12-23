@@ -17,41 +17,27 @@
         <label class="form-label" for="q">{% trans "Поиск" %}</label>
         <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
       </div>
-      <div class="filter-field">
-        <label class="form-label" for="s">{% trans "Статус" %}</label>
-        <select class="form-select" id="s" name="s">
-          <option value="all"{% if status == "all" %} selected{% endif %}>{% trans "Все заказы" %}</option>
-          <option value="accepted"{% if status == "accepted" %} selected{% endif %}>{% trans "Принят" %}</option>
-          <option value="overdue"{% if status == "overdue" %} selected{% endif %}>{% trans "Просрочен" %}</option>
-          <option value="completed"{% if status == "completed" %} selected{% endif %}>{% trans "Завершён" %}</option>
-          <option value="canceled"{% if status == "canceled" %} selected{% endif %}>{% trans "Отменён" %}</option>
-        </select>
-      </div>
-      <div class="filter-field">
-        <label class="form-label" for="sort">{% trans "Порядок" %}</label>
-        <select class="form-select" id="sort" name="sort">
-          <option value="new"{% if sort == "new" %} selected{% endif %}>{% trans "Сначала новые" %}</option>
-          <option value="deadline"{% if sort == "deadline" %} selected{% endif %}>{% trans "Ближе по сроку" %}</option>
-        </select>
-      </div>
+      {% for value in statuses %}<input type="hidden" name="s" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
       {% if is_filtered %}<a class="btn btn-link" href="{% url 'orders:index' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
   {% endif %}
 
-  {% if page_obj.object_list %}
+  {% if page_obj.object_list or is_filtered %}
     {% trans "Список заказов" as table_label %}
     <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
       <table class="table table-sm table-hover align-middle table-orders">
         <caption class="visually-hidden">{% trans "Список заказов" %}</caption>
         <thead>
           <tr>
-            <th scope="col" class="col-id">{% trans "№" %}</th>
+            {% trans "№" as h_id %}{% trans "Статус" as h_status %}{% trans "Дата приёма" as h_accepted %}{% trans "Плановая дата" as h_planned %}{% trans "Сумма" as h_total %}
+            {% sort_th "id" h_id "col-id" %}
             <th scope="col" class="col-wide">{% trans "Клиент" %}</th>
-            <th scope="col" class="col-mid">{% trans "Статус" %}</th>
-            <th scope="col" class="col-mid d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
-            <th scope="col" class="col-mid d-none d-sm-table-cell">{% trans "Плановая дата" %}</th>
-            <th scope="col" class="col-wide num">{% trans "Сумма" %}</th>
+            {% column_filter h_status "s" status_choices statuses "col-mid" %}
+            {% sort_th "accepted" h_accepted "col-mid d-none d-md-table-cell" %}
+            {% sort_th "planned" h_planned "col-mid d-none d-sm-table-cell" "asc" %}
+            {% sort_th "total" h_total "col-wide num" %}
           </tr>
         </thead>
         <tbody>
@@ -64,21 +50,17 @@
               <td class="col-mid d-none d-sm-table-cell">{{ order|planned_display }}</td>
               <td class="col-wide num">{{ order.total|money }}</td>
             </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty-row">{% trans "Заказов не нашли" %}. {% trans "Измените запрос или сбросьте фильтр" %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% include "includes/pagination.html" %}
-  {% elif is_filtered %}
-    <div class="card"><div class="card-body empty-state">
-      {% icon "search" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Заказов не нашли." %}</p>
-      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
-    </div></div>
   {% else %}
     <div class="card"><div class="card-body empty-state">
       {% icon "journal-text" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Заказов пока нет." %}</p>
+      <p class="mb-1 fw-medium">{% trans "Заказов пока нет" %}</p>
       <p class="text-secondary">{% trans "Создайте первый заказ: выберите клиента и добавьте услуги. Если услуг или клиентов ещё нет, их можно добавить прямо в процессе." %}</p>
       <a class="btn btn-primary" href="{% url 'orders:create' %}">{% trans "Новый заказ" %}</a>
     </div></div>

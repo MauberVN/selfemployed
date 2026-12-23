@@ -116,17 +116,17 @@ def read_period(params, default: Period) -> PeriodChoice:
     start = end = None
     start_error = end_error = order_error = ""
     if not raw_start:
-        start_error = _("Укажите начало периода.")
+        start_error = _("Укажите начало периода")
     else:
         start = _parse(raw_start)
         if start is None:
-            start_error = _("Введите дату в формате ДД.ММ.ГГГГ.")
+            start_error = _("Введите дату в формате ДД.ММ.ГГГГ")
     if not raw_end:
-        end_error = _("Укажите конец периода.")
+        end_error = _("Укажите конец периода")
     else:
         end = _parse(raw_end)
         if end is None:
-            end_error = _("Введите дату в формате ДД.ММ.ГГГГ.")
+            end_error = _("Введите дату в формате ДД.ММ.ГГГГ")
     if start and end and start > end:
         order_error = _("Начало периода позже его конца. Поменяйте даты местами.")
 
@@ -146,28 +146,68 @@ def chart_units(period: Period) -> list[str]:
     if days <= 7:
         return ["day"]
     if days <= 31:
-        return ["week", "day"]
+        return ["day", "week"]
     if days <= 366:
         return ["month"]
-    return ["year", "month"]
+    return ["month", "year"]
 
 
-def chart_range(period: Period, unit: str) -> tuple[date, date]:
-    """The first day of the first and of the last step shown: a little more than the period, so
-    that the period can be seen among its neighbours."""
-    monday = lambda day: day - timedelta(days=day.weekday())
+# The fewest steps the chart shows: a short period stands among its neighbours.
+MIN_STEPS = {"day": 7, "week": 4, "month": 12, "year": 1}
+
+
+def default_unit(period: Period) -> str:
+    """The step shown when none is chosen: weeks for a month, years for a long period."""
+    units = chart_units(period)
+    days = (period.end - period.start).days + 1
+    return "week" if "week" in units else "year" if days > 366 else units[0]
+
+
+def _step_start(day: date, unit: str) -> date:
     if unit == "day":
-        if (period.end - period.start).days < 7:
-            return monday(period.start), monday(period.end) + timedelta(days=6)
-        return period.start.replace(day=1), month_end(period.end)
+        return day
     if unit == "week":
-        return monday(period.start.replace(day=1)), monday(month_end(period.end))
-    if unit == "year":
-        return date(period.start.year, 1, 1), date(period.end.year, 1, 1)
-    if (period.end - period.start).days < 366:
-        return period.chart_months()
-    last = period.end.replace(day=1)
-    return max(period.start.replace(day=1), add_months(last, -(MAX_MONTH_BUCKETS - 1))), last
+        return day - timedelta(days=day.weekday())
+    if unit == "month":
+        return day.replace(day=1)
+    return date(day.year, 1, 1)
+
+
+def _shift(start: date, unit: str, steps: int) -> date:
+    if unit == "day":
+        return start + timedelta(days=steps)
+    if unit == "week":
+        return start + timedelta(weeks=steps)
+    if unit == "month":
+        return add_months(start, steps)
+    return date(start.year + steps, 1, 1)
+
+
+def _distance(first: date, last: date, unit: str) -> int:
+    if unit == "day":
+        return (last - first).days
+    if unit == "week":
+        return (last - first).days // 7
+    if unit == "month":
+        return (last.year - first.year) * 12 + last.month - first.month
+    return last.year - first.year
+
+
+def chart_range(period: Period, unit: str, today: Optional[date] = None) -> tuple[date, date]:
+    """The first day of the first and of the last step shown.
+
+    The period stands in the middle of at least MIN_STEPS steps.  Steps that have not begun yet
+    are not shown unless they belong to the period; the missing ones are then added before it.
+    """
+    today = today or timezone.localdate()
+    first, last = _step_start(period.start, unit), _step_start(period.end, unit)
+    missing = max(MIN_STEPS[unit] - (_distance(first, last, unit) + 1), 0)
+    latest = max(last, _step_start(today, unit))
+    after = min(missing - missing // 2, _distance(last, latest, unit))
+    first, last = _shift(first, unit, -(missing - after)), _shift(last, unit, after)
+    if unit == "month":
+        first = max(first, add_months(last, -(MAX_MONTH_BUCKETS - 1)))
+    return first, last
 
 
 def step_end(start: date, unit: str) -> date:

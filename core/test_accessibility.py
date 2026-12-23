@@ -24,9 +24,9 @@ class LoggedIn(TestCase):
 
 
 class NavigationTests(LoggedIn):
-    def test_main_is_focusable_for_the_skip_link(self):
+    def test_main_is_focusable_and_there_is_no_skip_button(self):
         html = self.client.get(reverse("clients:list")).content.decode()
-        self.assertIn('href="#content"', html)
+        self.assertNotIn('href="#content"', html)
         self.assertIn('<main id="content" class="container-app py-4" tabindex="-1">', html)
 
     def test_aria_current_page_only_on_the_section_page(self):
@@ -57,14 +57,13 @@ class FieldErrorTests(LoggedIn):
         self.assertContains(response, 'aria-invalid="true"')
         self.assertContains(response, "is-invalid")
 
-    def test_several_errors_are_a_list(self):
+    def test_errors_are_only_for_screen_readers(self):
         self.client.logout()
         User.objects.all().delete()
         response = self.client.post(
             reverse("accounts:setup"), {"password1": "12345", "password2": "12345"}
         )
-        self.assertContains(response, "<ul>")
-        self.assertGreaterEqual(response.content.decode().count("<li>"), 2)
+        self.assertContains(response, 'id="id_password1_error" role="alert"')  # read aloud, not shown
 
     def test_existing_client_link_is_inside_the_error(self):
         existing = Client.objects.create(phone="+375291234567", name="Иван")
@@ -82,10 +81,9 @@ class FieldErrorTests(LoggedIn):
 
 
 class AuthPageTests(TestCase):
-    def test_setup_has_a_hidden_username_and_a_code_element(self):
+    def test_setup_has_a_hidden_username(self):
         response = self.client.get(reverse("accounts:setup"))
         self.assertContains(response, 'name="username" value="owner" autocomplete="username" class="visually-hidden"')
-        self.assertContains(response, '<code translate="no">python manage.py changepassword owner</code>')
         self.assertContains(response, 'autocomplete="new-password"')
         self.assertContains(response, "autofocus")
 
@@ -116,10 +114,10 @@ class TableTests(LoggedIn):
         Client.objects.create(phone="+375291234567", name="Иван")
         Service.objects.create(name="Логотип", price=1, estimated_duration=timedelta(hours=1))
         clients = self.client.get(reverse("clients:list")).content.decode()
-        self.assertIn('class="num d-none d-sm-table-cell">Заказов', clients)
+        self.assertIn('class="num d-none d-sm-table-cell" aria-sort="none"', clients)
         services = self.client.get(reverse("catalog:list")).content.decode()
-        self.assertIn('class="num d-none d-sm-table-cell">Продолжительность', services)
-        self.assertIn('class="col-end d-none d-sm-table-cell">Состояние', services)
+        self.assertIn('href="?sort=-duration">Продолжительность', services)
+        self.assertIn('<th scope="col" class="col-end d-none d-sm-table-cell">', services)
 
     def test_inactive_state_stays_visible_as_text_on_narrow_screens(self):
         Service.objects.create(name="Логотип", price=1, is_active=False, estimated_duration=timedelta(hours=1))
@@ -219,7 +217,7 @@ class ServiceDeleteTests(LoggedIn):
         self.service.is_active = False
         self.service.save()
         html = self.client.get(reverse("catalog:delete", args=[self.service.pk])).content.decode()
-        self.assertIn("Услуга уже неактивна.", html)
+        self.assertIn("Услуга уже неактивна", html)
         self.assertNotIn("disabled", html)
         self.assertNotIn("Назад", html)
 
@@ -267,7 +265,6 @@ class PassphrasePageTests(TestCase):
         response = self.client.post(reverse("accounts:setup_passphrase"), {"phrase1": "да да", "phrase2": "да да"})
         self.assertContains(response, 'id="id_phrase1_error" role="alert"')
         self.assertContains(response, 'aria-invalid="true"')
-        self.assertContains(response, "<li>", count=2)  # two problems (words and length), listed
 
     def test_recovery_page(self):
         User.objects.create_user("owner", password="river-stone-2026")

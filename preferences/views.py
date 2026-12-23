@@ -93,7 +93,7 @@ def index(request):
             form.save()
             # The page that follows is shown in the new language, so the confirmation must be too.
             translation.activate(form.instance.language)
-            messages.success(request, _("Изменения настроек сохранены."))
+            messages.success(request, _("Изменения настроек сохранены"))
             return redirect(f"{reverse('preferences:index')}?section={posted_section or 'general'}")
         # an error opens the section that holds the first wrong field
         wrong = next((FIELD_SECTIONS[name] for name in form.errors if name in FIELD_SECTIONS), None)
@@ -118,7 +118,7 @@ def change_password(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)  # keep this session, end the others
-            messages.success(request, _("Пароль изменён."))
+            messages.success(request, _("Пароль изменён"))
             return redirect(f"{reverse('preferences:index')}?section=login")
         return _locked(form, render_settings(request, active="login", password_form=form))
     return redirect(f"{reverse('preferences:index')}?section=login")
@@ -131,7 +131,7 @@ def change_passphrase(request):
         form = PassphraseForm(request.user, request.POST, prefix=PHRASE_PREFIX, autofocus=False)
         if form.is_valid():
             form.save()
-            messages.success(request, _("Кодовая фраза сохранена."))
+            messages.success(request, _("Кодовая фраза сохранена"))
             return redirect(f"{reverse('preferences:index')}?section=login")
         return _locked(form, render_settings(request, active="login", passphrase_form=form))
     return redirect(f"{reverse('preferences:index')}?section=login")

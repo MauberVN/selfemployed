@@ -31,11 +31,10 @@
           {% include "includes/field.html" with field=form.completed_order_rule inline=True %}
           {% include "includes/field.html" with field=form.canceled_order_rule inline=True %}
           {% include "includes/field.html" with field=form.client_rule inline=True %}
-          <p class="form-text">{% blocktrans %}Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения.{% endblocktrans %}</p>
+          <p class="form-text">{% blocktrans %}Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения{% endblocktrans %}</p>
         </section>
 
         <section class="settings-panel{% if active == 'login' %} is-active{% endif %}" role="tabpanel" id="panel-login" aria-labelledby="tab-login" data-section="login">
-          {% include "includes/field.html" with field=form.session_timeout_minutes inline=True %}
         </section>
       </form>
 
@@ -55,7 +54,7 @@
         <form method="post" action="{% url 'preferences:passphrase' %}" class="settings-card" data-guard novalidate>
           {% csrf_token %}
           <h3 class="h6">{% if passphrase_set_at %}{% trans "Сменить кодовую фразу" %}{% else %}{% trans "Задать кодовую фразу" %}{% endif %}</h3>
-          <p class="form-text mt-0">{% if passphrase_set_at %}{% blocktrans with when=passphrase_set_at|date:"j E Y" %}Задана {{ when }} г. Она возвращает доступ, если забыт пароль.{% endblocktrans %}{% else %}{% trans "Не задана: без неё забытый пароль можно сбросить только командой на компьютере." %}{% endif %}</p>
+          <p class="form-text mt-0">{% if passphrase_set_at %}{% blocktrans with when=passphrase_set_at|date:"j E Y" %}Задана {{ when }} г.{% endblocktrans %}{% else %}{% trans "Не задана: без неё забытый пароль можно сбросить только командой на компьютере" %}{% endif %}</p>
           {% include "includes/form_errors.html" with form=passphrase_form %}
           {% include "includes/field.html" with field=passphrase_form.current_password inline=True %}
           {% include "includes/field.html" with field=passphrase_form.phrase1 inline=True %}
@@ -63,6 +62,14 @@
           {% include "includes/field.html" with field=passphrase_form.phrase2 inline=True %}
           <div class="form-actions mt-2"><button type="submit" class="btn btn-primary">{% trans "Сохранить" %}</button></div>
         </form>
+
+        {# belongs to the settings form above (the "form" attribute) but stands at the very bottom #}
+        <div class="settings-card field-row mb-0">
+          <label class="form-label" for="{{ form.session_timeout_minutes.id_for_label }}">{{ form.session_timeout_minutes.label }}</label>
+          <div class="field-row-body"><select class="form-select" form="prefs-form" name="{{ form.session_timeout_minutes.html_name }}" id="{{ form.session_timeout_minutes.auto_id }}">
+            {% for value, label in form.session_timeout_minutes.field.choices %}<option value="{{ value }}"{% if value|stringformat:"s" == form.session_timeout_minutes.value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select></div>
+        </div>
       </div>
 
       <section class="settings-panel{% if active == 'backup' %} is-active{% endif %}" role="tabpanel" id="panel-backup" aria-labelledby="tab-backup" data-section="backup">

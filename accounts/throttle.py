@@ -145,4 +145,4 @@ def wrong_message(base: str, wait: int) -> str:
     """The error of a wrong secret; when a pause has just started, it says so."""
     if not wait:
         return base
-    return _("%(base)s Следующая попытка — через %(wait)s.") % {"base": base, "wait": format_wait(wait)}
+    return _("%(base)s. Следующая попытка — через %(wait)s") % {"base": base, "wait": format_wait(wait)}

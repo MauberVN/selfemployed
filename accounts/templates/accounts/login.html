@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Вход" %}{% endblock %}
 {% block auth_title %}{% trans "Вход" %}{% endblock %}
-{% block auth_lead %}{% trans "Введите пароль, чтобы открыть учёт заказов." %}{% endblock %}
+{% block auth_lead %}{% trans "Введите пароль, чтобы открыть учёт заказов" %}{% endblock %}
 {% block auth_body %}
   <form method="post" novalidate>
     {% csrf_token %}

@@ -49,7 +49,14 @@ def client_list(request):
     else:
         flt = FILTER_ALL
 
-    page = Paginator(clients.order_by(Lower("display"), "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+    sort = request.GET.get("sort", "name")
+    fields = {"name": Lower("display"), "orders": F("orders_total"), "accepted": F("orders_accepted")}
+    if sort.lstrip("-") not in fields:
+        sort = "name"
+    column = fields[sort.lstrip("-")]
+    ordering = column.desc() if sort.startswith("-") else column.asc()
+
+    page = Paginator(clients.order_by(ordering, "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
     query_string = params.urlencode()
@@ -60,6 +67,7 @@ def client_list(request):
             "page_obj": page,
             "query": query,
             "filter": flt,
+            "sort": sort,
             "is_filtered": bool(query) or flt != FILTER_ALL,
             "query_string": f"{query_string}&" if query_string else "",
             "total_count": Client.objects.count(),
@@ -72,7 +80,7 @@ def client_create(request):
     form = ClientForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         client = form.save()
-        messages.success(request, _("Клиент добавлен."))
+        messages.success(request, _("Клиент добавлен"))
         return redirect("clients:detail", pk=client.pk)
     return render(request, "clients/form.html", {"form": form, "client": None})
 
@@ -92,7 +100,7 @@ def client_edit(request, pk):
     form = ClientForm(request.POST or None, instance=client)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, _("Изменения клиента сохранены."))
+        messages.success(request, _("Изменения клиента сохранены"))
         return redirect("clients:detail", pk=client.pk)
     return render(request, "clients/form.html", {"form": form, "client": client})
 
@@ -139,7 +147,7 @@ def client_delete(request, pk):
             )
             return redirect("clients:delete", pk=pk)
         except NotFoundError:
-            messages.error(request, _("Клиент уже удалён."))
+            messages.error(request, _("Клиент уже удалён"))
             return redirect("clients:list")
         if result.archived_orders:
             messages.success(
@@ -153,7 +161,7 @@ def client_delete(request, pk):
                 % {"n": result.deleted_orders},
             )
         else:
-            messages.success(request, _("Клиент удалён."))
+            messages.success(request, _("Клиент удалён"))
         return redirect("clients:list")
 
     return render(

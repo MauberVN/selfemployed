@@ -7,14 +7,14 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from . import queries
-from .periods import build_presets, chart_range, chart_units, read_period, step_end
+from .periods import build_presets, chart_range, chart_units, default_unit, read_period, step_end
 
 # unit: (title of the chart, title of the table, column head, choice)
 UNITS = {
-    "day": (gettext_lazy("Доход по дням"), gettext_lazy("Данные по дням"), gettext_lazy("День"), gettext_lazy("По дням")),
-    "week": (gettext_lazy("Доход по неделям"), gettext_lazy("Данные по неделям"), gettext_lazy("Неделя"), gettext_lazy("По неделям")),
-    "month": (gettext_lazy("Доход по месяцам"), gettext_lazy("Данные по месяцам"), gettext_lazy("Месяц"), gettext_lazy("По месяцам")),
-    "year": (gettext_lazy("Доход по годам"), gettext_lazy("Данные по годам"), gettext_lazy("Год"), gettext_lazy("По годам")),
+    "day": (gettext_lazy("Доход по дням"), gettext_lazy("Данные по дням"), gettext_lazy("День"), gettext_lazy("Дни")),
+    "week": (gettext_lazy("Доход по неделям"), gettext_lazy("Данные по неделям"), gettext_lazy("Неделя"), gettext_lazy("Недели")),
+    "month": (gettext_lazy("Доход по месяцам"), gettext_lazy("Данные по месяцам"), gettext_lazy("Месяц"), gettext_lazy("Месяцы")),
+    "year": (gettext_lazy("Доход по годам"), gettext_lazy("Данные по годам"), gettext_lazy("Год"), gettext_lazy("Годы")),
 }
 
 
@@ -22,7 +22,7 @@ def _label(start, unit):
     if unit == "day":
         return date_format(start, "SHORT_DATE_FORMAT")
     if unit == "week":
-        return f'{date_format(start, "SHORT_DATE_FORMAT")} – {date_format(step_end(start, unit), "SHORT_DATE_FORMAT")}'
+        return f'{start:%d.%m} – {date_format(step_end(start, unit), "SHORT_DATE_FORMAT")}'
     if unit == "month":
         return date_format(start, "F Y").capitalize()
     return str(start.year)
@@ -81,14 +81,15 @@ def index(request):
 
     summary = queries.summary(period)
     units = chart_units(period)
-    unit = request.GET.get("g") if request.GET.get("g") in units else units[0]
-    first, last = chart_range(period, unit)
+    unit = request.GET.get("g") if request.GET.get("g") in units else default_unit(period)
+    first, last = chart_range(period, unit, today)
     steps = queries.monthly(first, last) if unit == "month" else queries.series(unit, first, last)
     chart_total = sum(m.completed_count for m in steps)
 
     month_rows = [
         {
             "label": _label(m.month, unit),
+            "start": m.month.isoformat(),
             "short": _short_label(m.month, unit),
             "income": m.income,
             "count": m.completed_count,

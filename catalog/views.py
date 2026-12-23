@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, ProtectedError
+from django.db.models import Count, F, ProtectedError
 from django.db.models.functions import Lower
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,18 +19,19 @@ PAGE_SIZE = 25
 
 def service_list(request):
     query = request.GET.get("q", "").strip()
-    flt = request.GET.get("f", "all")
+    states = [value for value in ("active", "inactive") if value in request.GET.getlist("f")]
+    sort = request.GET.get("sort", "name")
+    fields = {"name": Lower("name"), "price": F("price"), "duration": F("estimated_duration"), "used": F("used_in")}
+    if sort.lstrip("-") not in fields:
+        sort = "name"
+    column = fields[sort.lstrip("-")]
     services = Service.objects.annotate(used_in=Count("order_items"))
     if query:
         services = services.filter(name__icontains=query)
-    if flt == "active":
-        services = services.filter(is_active=True)
-    elif flt == "inactive":
-        services = services.filter(is_active=False)
-    else:
-        flt = "all"
+    if len(states) == 1:
+        services = services.filter(is_active=states[0] == "active")
 
-    page = Paginator(services.order_by(Lower("name"), "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+    page = Paginator(services.order_by(column.desc() if sort.startswith("-") else column.asc(), "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
     query_string = params.urlencode()
@@ -40,8 +41,10 @@ def service_list(request):
         {
             "page_obj": page,
             "query": query,
-            "filter": flt,
-            "is_filtered": bool(query) or flt != "all",
+            "states": states,
+            "state_choices": [("active", _("Активна")), ("inactive", _("Неактивна"))],
+            "sort": sort,
+            "is_filtered": bool(query or states),
             "query_string": f"{query_string}&" if query_string else "",
             "total_count": Service.objects.count(),
             "has_active": Service.objects.filter(is_active=True).exists(),
@@ -54,7 +57,7 @@ def service_create(request):
     form = ServiceForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         service = form.save()
-        messages.success(request, _("Услуга добавлена."))
+        messages.success(request, _("Услуга добавлена"))
         return redirect("catalog:list")
     return render(request, "catalog/form.html", {"form": form, "service": None})
 
@@ -65,7 +68,7 @@ def service_edit(request, pk):
     form = ServiceForm(request.POST or None, instance=service)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, _("Изменения услуги сохранены."))
+        messages.success(request, _("Изменения услуги сохранены"))
         return redirect("catalog:list")
     return render(request, "catalog/form.html", {"form": form, "service": service})
 
@@ -76,11 +79,11 @@ def service_toggle_active(request, pk):
     service.is_active = not service.is_active
     service.save(update_fields=["is_active"])
     if service.is_active:
-        messages.success(request, _("Услуга «%(name)s» снова активна.") % {"name": service.name})
+        messages.success(request, _("Услуга «%(name)s» снова активна") % {"name": service.name})
     else:
         messages.success(
             request,
-            _("Услуга «%(name)s» неактивна: в новые заказы её добавить нельзя.") % {"name": service.name},
+            _("Услуга «%(name)s» неактивна: в новые заказы её добавить нельзя") % {"name": service.name},
         )
     target = request.POST.get("next", "")
     if target and url_has_allowed_host_and_scheme(
@@ -100,7 +103,7 @@ def service_delete(request, pk):
         except ProtectedError:
             messages.error(request, _("Услугу уже добавили в заказ. Сделайте её неактивной."))
             return redirect("catalog:delete", pk=pk)
-        messages.success(request, _("Услуга удалена: %(name)s.") % {"name": service.name})
+        messages.success(request, _("Услуга удалена: %(name)s") % {"name": service.name})
         return redirect("catalog:list")
     return render(request, "catalog/delete.html", {"service": service, "used_in": used_in})
 

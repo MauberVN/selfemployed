@@ -2,8 +2,8 @@
 {% load i18n static %}
 {% block title %}{% trans "Первый запуск" %}{% endblock %}
 {% block auth_tools %}{% include "accounts/_language_switch.html" %}{% endblock %}
-{% block auth_title %}{% trans "Задайте пароль" %}{% endblock %}
-{% block auth_lead %}{% trans "Это первый запуск, шаг 1 из 2. Пароль защищает ваши данные: его нужно вводить при каждом входе. На следующем шаге вы придумаете кодовую фразу — она поможет войти, если пароль забудется." %}{% endblock %}
+{% block auth_title %}{% trans "Добро пожаловать!" %}{% endblock %}
+{% block auth_lead %}{% trans "Задайте пароль для дальнейшего входа в систему" %}{% endblock %}
 {% block auth_body %}
   <form method="post" novalidate>
     {% csrf_token %}
@@ -13,10 +13,9 @@
     {% include "includes/field.html" with field=form.password1 %}
     {% include "accounts/_rules.html" with kind="password" input_id=form.password1.id_for_label repeat_id=form.password2.id_for_label %}
     {% include "includes/field.html" with field=form.password2 %}
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary">{% trans "Далее: кодовая фраза" %}</button>
+    <div class="d-grid mt-4">
+      <button type="submit" class="btn btn-primary btn-lg">{% trans "Сохранить" %}</button>
     </div>
   </form>
-  <p class="form-text mt-4 mb-0">{% blocktrans %}Если пароль и кодовая фраза забудутся, пароль можно сбросить командой <code translate="no">python manage.py changepassword owner</code> — см. README.{% endblocktrans %}</p>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/password-rules.js' %}" defer></script>{% endblock %}

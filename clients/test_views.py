@@ -45,7 +45,7 @@ class ClientCreateEditTests(LoggedInTestCase):
     def test_duplicate_phone_offers_the_existing_client(self):
         existing = Client.objects.create(phone="+375291234567", name="Иван")
         response = self.client.post(reverse("clients:create"), {"phone": "+375 29 123-45-67", "name": "Другой"})
-        self.assertContains(response, "Клиент с таким номером уже есть.")
+        self.assertContains(response, "Клиент с таким номером уже есть")
         self.assertContains(response, reverse("clients:detail", args=[existing.pk]))
         self.assertEqual(Client.objects.count(), 1)
 
@@ -57,7 +57,7 @@ class ClientCreateEditTests(LoggedInTestCase):
         first.refresh_from_db()
         self.assertEqual(first.name, "Новое имя")
         clash = self.client.post(reverse("clients:edit", args=[first.pk]), {"phone": "+375292222222", "name": "x"})
-        self.assertContains(clash, "Клиент с таким номером уже есть.")
+        self.assertContains(clash, "Клиент с таким номером уже есть")
         first.refresh_from_db()
         self.assertEqual(first.phone, "+375291111111")
 
@@ -99,13 +99,13 @@ class ClientListTests(LoggedInTestCase):
 
     def test_nothing_found_message(self):
         response = self.client.get(reverse("clients:list"), {"q": "нет такого"})
-        self.assertContains(response, "Никого не нашли.")
+        self.assertContains(response, "Никого не нашли")
 
     def test_empty_state(self):
         Order.objects.all().delete()
         Client.objects.all().delete()
         response = self.client.get(reverse("clients:list"))
-        self.assertContains(response, "Клиентов пока нет.")
+        self.assertContains(response, "Клиентов пока нет")
 
     def test_pagination(self):
         Client.objects.bulk_create([Client(phone=f"+3752900{i:05d}") for i in range(40)])
@@ -134,7 +134,7 @@ class ClientDetailTests(LoggedInTestCase):
     def test_client_without_orders(self):
         client = Client.objects.create(phone="+375291234567")
         response = self.client.get(reverse("clients:detail", args=[client.pk]))
-        self.assertContains(response, "У этого клиента пока нет заказов.")
+        self.assertContains(response, "У этого клиента пока нет заказов")
 
 
 class ClientDeleteTests(LoggedInTestCase):
@@ -161,7 +161,7 @@ class ClientDeleteTests(LoggedInTestCase):
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
         self.assertEqual(response.context["default_mode"], "archive")
-        self.assertContains(response, "Удалить и сохранить в статистике")
+        self.assertContains(response, "Удалить и сохранить в архив")
         self.client.post(url, {"mode": "archive"})
         self.assertFalse(Client.objects.exists())
         self.assertEqual(ArchivedOrder.objects.count(), 2)
@@ -194,7 +194,7 @@ class ClientDeleteTests(LoggedInTestCase):
             with self.subTest(data=data):
                 response = self.client.post(url, data)
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, "Выберите, что сделать с заказами клиента.")
+                self.assertContains(response, "Выберите, что сделать с заказами клиента")
                 self.assertContains(response, 'role="alert"')
                 self.assertTrue(Client.objects.exists())
                 self.assertTrue(Order.objects.exists())

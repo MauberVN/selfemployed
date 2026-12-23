@@ -56,7 +56,7 @@ class OrderListTests(OrdersTestCase):
 
     def test_empty_state_has_one_primary_button(self):
         html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertIn("Заказов пока нет.", html)
+        self.assertIn("Заказов пока нет", html)
         self.assertEqual(html.count("btn btn-primary"), 1)
 
     def test_list_shows_status_total_and_client(self):
@@ -78,7 +78,7 @@ class OrderListTests(OrdersTestCase):
         soon = self.order(services=[(self.logo, 1)])
         done = self.order()
         change_status(done.pk, "completed")
-        response = self.client.get(reverse("orders:index"), {"sort": "deadline"})
+        response = self.client.get(reverse("orders:index"), {"sort": "planned"})
         self.assertEqual(self.numbers(response), [soon.pk, late.pk, done.pk])
 
     def test_status_filters(self):
@@ -119,7 +119,7 @@ class OrderListTests(OrdersTestCase):
         self.assertEqual(self.numbers(self.client.get(url, {"q": f"№{a.pk}"})), [a.pk])
         Order.objects.filter(pk=a.pk).update(description="срочный заказ")
         self.assertEqual(self.numbers(self.client.get(url, {"q": "срочный"})), [a.pk])
-        self.assertContains(self.client.get(url, {"q": "нет такого"}), "Заказов не нашли.")
+        self.assertContains(self.client.get(url, {"q": "нет такого"}), "Заказов не нашли")
 
     def test_pagination_keeps_the_filter(self):
         for _ in range(27):
@@ -144,7 +144,7 @@ class OrderDetailTests(OrdersTestCase):
         self.assertContains(response, f"1{NBSP}550,00{NBSP}Br")  # 2*150 + 1250
         self.assertContains(response, reverse("clients:detail", args=[self.ivan.pk]))
         self.assertContains(response, "Завершить заказ")
-        self.assertNotContains(response, "Вернуть в «Принят»")
+        self.assertNotContains(response, "Вернуть в работу")
 
     def test_the_actions_look_alike_and_delete_is_separate(self):
         order = self.order()
@@ -160,7 +160,7 @@ class OrderDetailTests(OrdersTestCase):
         order = self.order()
         change_status(order.pk, "completed")
         html = self.client.get(reverse("orders:detail", args=[order.pk])).content.decode()
-        self.assertIn("Вернуть в «Принят»", html)
+        self.assertIn("Вернуть в работу", html)
         self.assertIn("Отменить заказ", html)
         self.assertNotIn("Завершить заказ", html)
         self.assertNotIn("btn btn-primary", html)
@@ -195,7 +195,7 @@ class OrderStatusTests(OrdersTestCase):
     def test_messages_name_the_action(self):
         order = self.order()
         response = self.client.post(reverse("orders:status", args=[order.pk]), {"status": "completed"}, follow=True)
-        self.assertContains(response, f"Заказ №{order.pk} завершён.")
+        self.assertContains(response, f"Заказ №{order.pk} завершён")
 
     def test_requires_post_and_a_known_status(self):
         order = self.order()
@@ -260,13 +260,13 @@ class OrderCreateTests(OrdersTestCase):
 
     def test_new_client_needs_a_phone(self):
         response = self.client.post(self.url, {"client": "", **items_data([{"service": self.logo.pk}])})
-        self.assertContains(response, "Выберите клиента в списке или укажите телефон нового клиента.")
+        self.assertContains(response, "Выберите клиента в списке или укажите телефон нового клиента")
         self.assertFalse(Order.objects.exists())
 
     def test_duplicate_phone_offers_the_existing_client(self):
         data = {"client": "", "new_phone": "+375 29 123-45-67", "new_name": "Другой", **items_data([{"service": self.logo.pk}])}
         response = self.client.post(self.url, data)
-        self.assertContains(response, "Клиент с таким номером уже есть.")
+        self.assertContains(response, "Клиент с таким номером уже есть")
         self.assertContains(response, f'name="use_client" value="{self.ivan.pk}"')
         self.assertContains(response, "Использовать клиента «Иван» и сохранить заказ")
         self.assertFalse(Order.objects.exists())
@@ -290,17 +290,19 @@ class OrderCreateTests(OrdersTestCase):
     def test_an_order_needs_a_line(self):
         data = {"client": str(self.ivan.pk), **items_data([])}
         response = self.client.post(self.url, data)
-        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу")
         self.assertContains(response, 'role="alert"')
         self.assertFalse(Order.objects.exists())
 
-    def test_an_empty_extra_line_is_ignored(self):
+    def test_an_empty_extra_line_turns_red_and_nothing_is_saved(self):
         rows = [{"service": self.logo.pk, "quantity": 1}]
         data = {"client": str(self.ivan.pk), **items_data(rows)}
         data["items-TOTAL_FORMS"] = "2"  # a second, untouched line
         data["items-1-service"] = data["items-1-quantity"] = data["items-1-unit_price"] = ""
-        self.client.post(self.url, data)
-        self.assertEqual(Order.objects.get().items.count(), 1)
+        response = self.client.post(self.url, data)
+        self.assertFalse(Order.objects.exists())
+        self.assertContains(response, 'id="id_items-1-service_error"')
+        self.assertContains(response, 'id="id_items-1-quantity_error"')
 
     def test_a_line_removed_by_the_page_leaves_a_gap_in_the_indexes(self):
         data = {"client": str(self.ivan.pk), **items_data([{"service": self.logo.pk}])}
@@ -316,7 +318,7 @@ class OrderCreateTests(OrdersTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Order.objects.exists())
         response = self.post([{"service": self.logo.pk}, {"service": self.logo.pk}])
-        self.assertContains(response, "Одна услуга указана в заказе несколько раз.")
+        self.assertContains(response, "Одна услуга указана в заказе несколько раз")
 
     def test_inactive_services_are_not_offered_and_not_accepted(self):
         self.free.is_active = False
@@ -367,14 +369,21 @@ class OrderEditTests(OrdersTestCase):
 
     def test_form_shows_saved_lines_as_editable_rows_with_a_remove_button(self):
         html = self.client.get(self.url).content.decode()
-        self.assertIn("Изменить заказ №", html)
+        self.assertIn("Заказ №", html)
         self.assertIn(">Сохранить</button>", html)
         self.assertNotIn("Удалить позицию", html)  # no checkbox: the "Убрать" button of every row
         self.assertNotIn('type="checkbox"', html)
         self.assertIn("data-remove-row", html)
         self.assertRegex(html, r'<option value="\d+"[^>]*selected[^>]*>Логотип</option>')  # a saved line has a service select
-        self.assertNotIn("new_phone", html)  # no new client on the edit page
+        self.assertIn('name="new_phone"', html)  # a new client can be typed in here too
         self.assertIn("Старое", html)
+
+
+    def test_a_new_client_can_be_created_while_editing(self):
+        response = self.post([self.keep()], client="", new_code="375", new_phone="33 111-22-33", new_name="Пётр")
+        self.assertRedirects(response, reverse("orders:detail", args=[self.order_obj.pk]))
+        self.order_obj.refresh_from_db()
+        self.assertEqual((self.order_obj.client.name, self.order_obj.client.phone), ("Пётр", "+375331112233"))
 
     def test_edit_line_client_and_description(self):
         response = self.post([self.keep(quantity=5, unit_price="100")], client=str(self.anna.pk), description="Новое")
@@ -405,7 +414,7 @@ class OrderEditTests(OrdersTestCase):
 
     def test_cannot_delete_every_line(self):
         response = self.post([self.keep(delete=True)])
-        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу")
         self.assertEqual(self.order_obj.items.count(), 1)
 
     def test_the_service_of_a_saved_line_can_be_changed(self):
@@ -429,7 +438,7 @@ class OrderEditTests(OrdersTestCase):
     def test_every_line_can_be_removed_but_the_order_cannot_be_saved_empty(self):
         response = self.post([{**self.keep(), "delete": True}])
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу")
         self.assertEqual(self.order_obj.items.count(), 1)
 
     def test_a_removed_line_is_deleted_even_if_its_fields_are_not_valid(self):
@@ -493,7 +502,7 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         change_status(order.pk, "completed")
         response = self.client.post(reverse("orders:delete", args=[order.pk]), {})
-        self.assertContains(response, "Выберите, что сделать с заказом.")
+        self.assertContains(response, "Выберите, что сделать с заказом")
         self.assertTrue(Order.objects.exists())
 
     def test_get_does_not_delete_and_cancel_comes_first(self):
@@ -507,7 +516,7 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         change_status(order.pk, "completed")
         response = self.client.post(reverse("orders:delete", args=[order.pk]), {"mode": "archive"}, follow=True)
-        self.assertContains(response, f"Заказ №{order.pk} удалён и сохранён в статистике.")
+        self.assertContains(response, f"Заказ №{order.pk} удалён и сохранён в статистике")
 
 
 class ArchiveTests(OrdersTestCase):
@@ -517,7 +526,7 @@ class ArchiveTests(OrdersTestCase):
         return delete_order(Order.objects.get(pk=order.pk), archive=True)
 
     def test_empty_archive(self):
-        self.assertContains(self.client.get(reverse("orders:archive")), "Архив пуст.")
+        self.assertContains(self.client.get(reverse("orders:archive")), "Архив пуст")
 
     def test_list_has_no_personal_data(self):
         record = self.archive([(self.logo, 2), (self.site, 1)])
@@ -536,7 +545,7 @@ class ArchiveTests(OrdersTestCase):
         self.assertEqual(records(self.client.get(url, {"q": "сайт"})), [gone.pk])
         self.assertEqual(records(self.client.get(url, {"s": "completed"})), [done.pk])
         self.assertEqual(records(self.client.get(url, {"s": "canceled"})), [gone.pk])
-        self.assertContains(self.client.get(url, {"q": "нет"}), "Записей не нашли.")
+        self.assertContains(self.client.get(url, {"q": "нет"}), "Записей не нашли")
 
     def test_delete_a_record(self):
         record = self.archive([(self.logo, 1)])
@@ -582,7 +591,7 @@ class VocabularyTests(OrdersTestCase):
         change_status(order.pk, "completed")
         self.order()
         clients = self.client.get(reverse("clients:list")).content.decode()
-        self.assertIn(">Незавершённых</th>", clients)
+        self.assertIn(">Незавершённых<span", clients)
         self.assertNotIn("Принято", clients)
         delete = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
         self.assertIn("Принят: 1. Завершён: 1. Отменён: 0.", delete)
@@ -594,14 +603,11 @@ class InterfaceRequirementsTests(OrdersTestCase):
     def test_the_list_columns_and_the_sort_choices(self):
         order = self.order()
         html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertIn('<th scope="col" class="col-id">№</th>', html)
         self.assertNotIn(f"№{order.pk}", html.split("<tbody>")[1])  # no "№" sign in the cells
-        for header in ("Статус", "Дата приёма", "Плановая дата"):
-            self.assertRegex(html, rf'<th scope="col" class="col-mid[^"]*">{header}</th>')
-        self.assertRegex(html, r'<th scope="col" class="col-wide">Клиент</th>')
-        self.assertRegex(html, r'<th scope="col" class="col-wide num">Сумма</th>')
-        self.assertIn(">Сначала новые<", html)
-        self.assertIn(">Ближе по сроку<", html)
+        for link in ("sort=-id", "sort=accepted", "sort=planned", "sort=-total"):
+            self.assertIn(f'href="?{link}"', html)
+        self.assertIn('name="s" value="overdue"', html)
+        self.assertNotIn('id="sort"', html)
         self.assertNotIn("Новые сверху", html)
 
     def test_an_overdue_order_keeps_its_status_and_gets_a_colour(self):

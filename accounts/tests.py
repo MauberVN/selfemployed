@@ -46,7 +46,7 @@ class FirstRunTests(TestCase):
         response = self.client.post(
             reverse("accounts:setup"), {"password1": GOOD_PASSWORD, "password2": "other-password-1"}
         )
-        self.assertContains(response, "Пароли не совпадают.")
+        self.assertContains(response, "Пароли не совпадают")
         self.assertFalse(User.objects.exists())
 
     def test_setup_rejects_weak_passwords(self):

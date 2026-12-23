@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% load static i18n ui %}
-{% block title %}{% trans "Календарь сроков" %}{% endblock %}
+{% block title %}{% trans "Календарь" %}{% endblock %}
 {% block content %}
   <div class="page-header">
-    <h1 class="h3 mb-0">{% trans "Календарь сроков" %}</h1>
+    <h1 class="h3 mb-0">{% trans "Календарь" %}</h1>
     <div class="d-flex flex-wrap gap-2">
       <a class="btn btn-outline-primary" href="{% url 'orders:index' %}">{% icon "list-ul" "me-1" %}{% trans "Список заказов" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'orders:archive' %}">{% icon "archive" "me-1" %}{% trans "Архив" %}</a>
       <a class="btn btn-primary" href="{% url 'orders:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>
     </div>
   </div>
@@ -18,10 +19,10 @@
   <div class="cal-layout">
   <div class="card">
     <div class="card-body cal-surface">
-      <div id="calendar" role="region" aria-label="{% trans 'Календарь сроков заказов' %}">
+      <div id="calendar" role="region" aria-label="{% trans 'Календарь заказов' %}">
         <p id="calendar-fallback" class="mb-0">
           {% trans "Календарь не загрузился. Сроки заказов можно посмотреть в списке:" %}
-          <a href="{% url 'orders:index' %}?s=accepted&amp;sort=deadline">{% trans "принятые заказы по ближайшему сроку" %}</a>.
+          <a href="{% url 'orders:index' %}?s=accepted&amp;sort=planned">{% trans "принятые заказы по ближайшему сроку" %}</a>.
         </p>
       </div>
     </div>

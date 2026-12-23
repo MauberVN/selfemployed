@@ -20,8 +20,8 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('name', models.CharField(max_length=150, unique=True, verbose_name='название')),
                 ('price', models.DecimalField(decimal_places=2, max_digits=12, validators=[django.core.validators.MinValueValidator(Decimal('0'))], verbose_name='цена')),
-                ('estimated_duration', models.DurationField(default=datetime.timedelta(0), help_text='Календарное время на одну штуку услуги.', verbose_name='оценочная длительность')),
-                ('is_active', models.BooleanField(default=True, help_text='Неактивную услугу нельзя добавить в новые заказы.', verbose_name='активна')),
+                ('estimated_duration', models.DurationField(default=datetime.timedelta(0), help_text='Календарное время на одну штуку услуги', verbose_name='оценочная длительность')),
+                ('is_active', models.BooleanField(default=True, help_text='Неактивную услугу нельзя добавить в новые заказы', verbose_name='активна')),
             ],
             options={
                 'verbose_name': 'услуга',

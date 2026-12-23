@@ -29,12 +29,12 @@ class ClientForm(forms.ModelForm):
             phone = normalize_phone(self.cleaned_data["phone"], self.cleaned_data.get("phone_code") or DEFAULT_CODE)
         except InvalidPhoneError:
             raise forms.ValidationError(
-                _("Не похоже на номер.")
+                _("Не похоже на номер")
             ) from None
         clash = Client.objects.filter(phone=phone).exclude(pk=self.instance.pk).first()
         if clash is not None:
             self.existing_client = clash
-            raise forms.ValidationError(_("Клиент с таким номером уже есть."))
+            raise forms.ValidationError(_("Клиент с таким номером уже есть"))
         return phone
 
     def clean_name(self):

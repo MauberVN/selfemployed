@@ -6,7 +6,7 @@
   <div class="page-header">
     <h1 class="h3 mb-0">{% blocktrans with n=archived.pk %}Запись архива №{{ n }}{% endblocktrans %} {{ archived|status_pill }}</h1>
   </div>
-  <p class="text-secondary">{% trans "Архивную запись нельзя изменить, но можно удалить." %}</p>
+  <p class="text-secondary">{% trans "Архивную запись нельзя изменить, но можно удалить" %}</p>
 
   <div class="card mb-4"><div class="card-body">
     <dl class="detail-list">
@@ -19,24 +19,24 @@
 
   <h2 class="h5 mb-2">{% trans "Услуги" %}</h2>
   {% trans "Услуги архивной записи" as table_label %}<div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-    <table class="table table-sm align-middle">
+    <table class="table table-sm align-middle" data-sortable>
       <caption class="visually-hidden">{% trans "Услуги архивной записи" %}</caption>
       <thead><tr>
         <th scope="col">{% trans "Услуга" %}</th>
-        <th scope="col" class="num">{% trans "Количество" %}</th>
-        <th scope="col" class="num d-none d-sm-table-cell">{% trans "Цена за единицу" %}</th>
-        <th scope="col" class="num">{% trans "Сумма" %}</th>
+        <th scope="col" class="num" data-sort>{% trans "Количество" %}</th>
+        <th scope="col" class="num d-none d-sm-table-cell" data-sort>{% trans "Цена за единицу" %}</th>
+        <th scope="col" class="num" data-sort>{% trans "Сумма" %}</th>
       </tr></thead>
       <tbody>
         {% for item in items %}
-          <tr><td>{{ item.service_name }}</td><td class="num">{{ item.quantity }}</td><td class="num d-none d-sm-table-cell">{{ item.unit_price|money }}</td><td class="num">{{ item.line_total|money }}</td></tr>
+          <tr><td>{{ item.service_name }}</td><td class="num" data-value="{{ item.quantity }}">{{ item.quantity }}</td><td class="num d-none d-sm-table-cell" data-value="{{ item.unit_price|stringformat:'s' }}">{{ item.unit_price|money }}</td><td class="num" data-value="{{ item.line_total|stringformat:'s' }}">{{ item.line_total|money }}</td></tr>
         {% endfor %}
       </tbody>
-      <tfoot><tr><th scope="row" colspan="3" class="text-end">{% trans "Итого" %}</th><td class="num fw-semibold">{{ total|money }}</td></tr></tfoot>
+      <tfoot><tr><th scope="row" colspan="3">{% trans "Итого" %}</th><td class="num fw-semibold">{{ total|money }}</td></tr></tfoot>
     </table>
   </div>
 
   <hr class="my-4">
   <h2 class="h6">{% trans "Другие действия" %}</h2>
-  <div class="mt-2"><a class="btn btn-danger" href="{% url 'orders:archive_delete' archived.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a></div>
+  <div class="mt-2"><a class="btn btn-danger" data-modal href="{% url 'orders:archive_delete' archived.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a></div>
 {% endblock %}

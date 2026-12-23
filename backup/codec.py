@@ -114,13 +114,13 @@ def _decode(field, raw):
 def _row_to_instance(model, row, index):
     if not isinstance(row, dict):
         raise BackupError(
-            _("Таблица «%(table)s», запись %(n)s: ожидался объект.")
+            _("Таблица «%(table)s», запись %(n)s: ожидался объект")
             % {"table": table_name(model), "n": index}
         )
     pk_name = model._meta.pk.attname
     if pk_name not in row:
         raise BackupError(
-            _("Таблица «%(table)s», запись %(n)s: нет поля «%(field)s».")
+            _("Таблица «%(table)s», запись %(n)s: нет поля «%(field)s»")
             % {"table": table_name(model), "n": index, "field": pk_name}
         )
     kwargs = {}
@@ -131,7 +131,7 @@ def _row_to_instance(model, row, index):
             kwargs[field.attname] = _decode(field, row[field.attname])
         except ValidationError as exc:
             raise BackupError(
-                _("Таблица «%(table)s», запись %(n)s, поле «%(field)s»: %(why)s.")
+                _("Таблица «%(table)s», запись %(n)s, поле «%(field)s»: %(why)s")
                 % {
                     "table": table_name(model),
                     "n": index,
@@ -152,7 +152,7 @@ def current_schema() -> dict:
 
 def _check_schema(schema):
     if not isinstance(schema, dict):
-        raise BackupError(_("В описании архива нет сведений о версии базы данных."))
+        raise BackupError(_("В описании архива нет сведений о версии базы данных"))
     known = MigrationLoader(None).graph.nodes
     for app, name in schema.items():
         if (app, name) not in known:
@@ -211,51 +211,51 @@ def _pack(manifest: dict, data: dict) -> bytes:
 def read_archive(raw: bytes):
     """Open a backup file and return ``(manifest, data)``; nothing is written to the database."""
     if not raw.startswith(MAGIC):
-        raise BackupError(_("Это не файл резервной копии этого приложения."))
+        raise BackupError(_("Это не файл резервной копии этого приложения"))
     unpacker = zlib.decompressobj()
     try:
         # never more than the limit is unpacked (a "zip bomb" guard)
         content = unpacker.decompress(raw[len(MAGIC):], MAX_UNPACKED_BYTES + 1)
     except zlib.error as exc:
-        raise BackupError(_("Файл резервной копии повреждён.")) from exc
+        raise BackupError(_("Файл резервной копии повреждён")) from exc
     if len(content) > MAX_UNPACKED_BYTES:
-        raise BackupError(_("Файл слишком большой после распаковки."))
+        raise BackupError(_("Файл слишком большой после распаковки"))
     if not unpacker.eof:
-        raise BackupError(_("Файл резервной копии повреждён."))
+        raise BackupError(_("Файл резервной копии повреждён"))
     try:
         document = json.loads(content.decode("utf-8"))
         manifest, data = document["manifest"], document["data"]
     except (UnicodeDecodeError, ValueError, KeyError, TypeError) as exc:
-        raise BackupError(_("Файл резервной копии повреждён.")) from exc
+        raise BackupError(_("Файл резервной копии повреждён")) from exc
 
     _check_manifest(manifest)
     if not isinstance(data, dict):
-        raise BackupError(_("Файл данных имеет неверную структуру."))
+        raise BackupError(_("Файл данных имеет неверную структуру"))
     for model in MODELS:
         if not isinstance(data.get(table_name(model)), list):
             raise BackupError(
-                _("В архиве нет таблицы «%(table)s».") % {"table": table_name(model)}
+                _("В архиве нет таблицы «%(table)s»") % {"table": table_name(model)}
             )
     if SETTINGS_KEY in data and (
         not isinstance(data[SETTINGS_KEY], list) or len(data[SETTINGS_KEY]) > 1
     ):
-        raise BackupError(_("Настройки в архиве записаны неверно."))
+        raise BackupError(_("Настройки в архиве записаны неверно"))
     return manifest, data
 
 
 def _check_manifest(manifest):
     if not isinstance(manifest, dict) or manifest.get("app") != APP_ID:
-        raise BackupError(_("Это не резервная копия приложения «Учёт заказов»."))
+        raise BackupError(_("Это не резервная копия приложения «Учёт заказов»"))
     version = manifest.get("format_version")
     if not isinstance(version, int) or isinstance(version, bool):
-        raise BackupError(_("В архиве не указана версия формата."))
+        raise BackupError(_("В архиве не указана версия формата"))
     if version > FORMAT_VERSION:
         raise BackupError(
             _("Архив создан более новой версией приложения (формат %(v)s). Обновите приложение.")
             % {"v": version}
         )
     if version < 1:
-        raise BackupError(_("Неизвестная версия формата архива."))
+        raise BackupError(_("Неизвестная версия формата архива"))
     _check_schema(manifest.get("schema"))
 
 
@@ -345,7 +345,7 @@ def _merge(instances) -> dict:
                     for item in items:
                         item.service_id = ids[Service][item.service_id]
                 except KeyError as exc:
-                    raise BackupError(_("Файл резервной копии повреждён.")) from exc
+                    raise BackupError(_("Файл резервной копии повреждён")) from exc
             signature = _signature(record, items, item_fields)
             if present[signature]:
                 present[signature] -= 1

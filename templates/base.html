@@ -11,12 +11,11 @@
   {% block head %}{% endblock %}
 </head>
 <body{% if is_embedded %} class="is-embedded"{% endif %}{% block body_attrs %}{% endblock %}>
-  {% block skip_link %}{% if not is_embedded %}<a class="visually-hidden-focusable skip-link" href="#content">{% trans "Перейти к содержимому" %}</a>{% endif %}{% endblock %}
 
   {% block navbar %}{% if not is_embedded %}
   <nav class="navbar navbar-expand-md app-navbar" aria-label="{% trans 'Основная навигация' %}">
     <div class="container-app">
-      <a class="navbar-brand" href="{% url 'orders:index' %}">{% icon "journal-check" "me-2" %}{% trans "Учёт заказов" %}</a>
+      <span class="navbar-brand">{% icon "journal-check" "me-2" %}{% trans "Учёт заказов" %}</span>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
               aria-controls="mainNav" aria-expanded="false" aria-label="{% trans 'Показать меню' %}">
         <span class="navbar-toggler-icon"></span>
@@ -53,14 +52,17 @@
   {# Asked when an edit form with unsaved changes is left (static/js/unsaved-guard.js). #}
   <dialog class="leave-dialog" id="leave-dialog" aria-labelledby="leave-title">
     <form method="dialog" class="leave-box">
-      <h2 class="h5" id="leave-title">{% trans "Выйти без сохранения?" %}</h2>
-      <p class="mb-3">{% trans "Изменения не сохранены. Если уйти, они пропадут." %}</p>
-      <div class="d-flex flex-wrap justify-content-end gap-2">
-        <button type="button" class="btn btn-outline-primary" data-leave-stay>{% trans "Остаться" %}</button>
-        <button type="button" class="btn btn-danger" data-leave-go>{% trans "Уйти без сохранения" %}</button>
+      <h2 class="h5" id="leave-title">{% trans "Вы уверены?" %}</h2>
+      <p class="mb-3">{% trans "Изменения не будут сохранены" %}</p>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-danger" data-leave-go>{% trans "Не сохранять" %}</button>
+        <button type="button" class="btn btn-outline-primary" data-leave-stay>{% trans "Вернуться" %}</button>
       </div>
     </form>
   </dialog>
+
+  {# Deletion dialogs open over the page (static/js/modal-page.js). #}
+  <dialog class="leave-dialog delete-dialog" id="delete-dialog" data-cancel="{% trans 'Отмена' %}"><div class="leave-box"></div></dialog>
 
   {% if not is_embedded and request.user.is_authenticated %}
   {# The settings window: an <iframe> with the settings pages inside a <dialog>, loaded when it opens. #}
@@ -74,6 +76,8 @@
   </dialog>
   <script src="{% static 'js/settings-window.js' %}" defer></script>
   {% endif %}
+  <script src="{% static 'js/table-tools.js' %}" defer></script>
+  <script src="{% static 'js/modal-page.js' %}" defer></script>
   {% if is_embedded %}<script src="{% static 'js/embedded.js' %}" defer></script>{% endif %}
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'js/form-focus.js' %}" defer></script>

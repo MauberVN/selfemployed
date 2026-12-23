@@ -81,10 +81,8 @@ class OrderForm(forms.Form):
         self.existing_client = None
         self.fields["client"].queryset = Client.objects.order_by(Lower("name"), "phone")
         if order is not None:
-            # editing: the client is required, a new one is created on the client pages
-            self.fields["client"].required = True
-            self.fields["client"].empty_label = None
-            del self.fields["new_code"], self.fields["new_phone"], self.fields["new_name"]
+            # editing: a new client can be typed in as well
+            setup_phone(self, "new_code", "new_phone")
             if order.status != "completed":
                 del self.fields["completed_at"]
             if order.status != "canceled":
@@ -95,25 +93,25 @@ class OrderForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        if self.order is None and not cleaned.get("client"):
+        if not cleaned.get("client") and "client" not in self.errors:
             raw = (cleaned.get("new_phone") or "").strip()
             if not raw:
                 self.add_error(
                     "new_phone",
                     forms.ValidationError(
-                        _("Выберите клиента в списке или укажите телефон нового клиента."), code="required"
+                        _("Выберите клиента в списке или укажите телефон нового клиента"), code="required"
                     ),
                 )
             else:
                 try:
                     phone = normalize_phone(raw, cleaned.get("new_code") or DEFAULT_CODE)
                 except InvalidPhoneError:
-                    self.add_error("new_phone", _("Не похоже на номер."))
+                    self.add_error("new_phone", _("Не похоже на номер"))
                 else:
                     clash = Client.objects.filter(phone=phone).first()
                     if clash is not None:
                         self.existing_client = clash
-                        self.add_error("new_phone", _("Клиент с таким номером уже есть."))
+                        self.add_error("new_phone", _("Клиент с таким номером уже есть"))
                     else:
                         cleaned["new_phone"] = phone
         return cleaned
@@ -159,7 +157,7 @@ class OrderItemForm(forms.Form):
         decimal_places=2,
         localize=True,
         widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
-        help_text=_("Пусто: цена услуги."),
+        help_text=_("Пусто: цена услуги"),
     )
 
     def __init__(self, *args, **kwargs):
@@ -182,6 +180,20 @@ class BaseOrderItemFormSet(BaseFormSet):
         super().clean()
         if any(self.errors):
             return
+        # A line that is on the page but not filled in: its fields turn red.  A line that was
+        # removed on the page is not sent at all (a gap in the numbering) and is not an error.
+        blank = [
+            form for form in self.forms
+            if not form.cleaned_data and form.add_prefix("service") in self.data
+            and not self._should_delete_form(form)
+        ]
+        if blank:
+            for form in blank:
+                for name in ("service", "quantity"):
+                    form.add_error(
+                        name, forms.ValidationError(form.fields[name].error_messages["required"], code="required")
+                    )
+            return
         services = []
         for form in self.forms:
             data = form.cleaned_data
@@ -189,21 +201,9 @@ class BaseOrderItemFormSet(BaseFormSet):
                 continue
             services.append(data["service"].pk)
         if not services:
-            # Lines were added on the page but none is filled in: Django skips such lines as "not
-            # filled in", so they have no errors of their own.  Mark what is missing in them (the
-            # fields turn red) instead of the general message, which is only for an order that has
-            # no lines at all.
-            blank = [form for form in self.forms if not form.cleaned_data and not self._should_delete_form(form)]
-            if blank:
-                for form in blank:
-                    for name in ("service", "quantity"):
-                        form.add_error(
-                            name, forms.ValidationError(form.fields[name].error_messages["required"], code="required")
-                        )
-                return
-            raise forms.ValidationError(_("Добавьте в заказ хотя бы одну услугу."))
+            raise forms.ValidationError(_("Добавьте в заказ хотя бы одну услугу"))
         if len(set(services)) != len(services):
-            raise forms.ValidationError(_("Одна услуга указана в заказе несколько раз."))
+            raise forms.ValidationError(_("Одна услуга указана в заказе несколько раз"))
 
     def changes(self):
         """The lines as ItemChange objects for orders.services.update_order."""

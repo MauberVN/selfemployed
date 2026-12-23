@@ -63,7 +63,6 @@
   function eventContent(arg) {
     var props = arg.event.extendedProps;
     var wrap = node("span", "cal-ev");
-    if (ICONS[props.state]) wrap.appendChild(icon(ICONS[props.state]));
     if (arg.timeText) wrap.appendChild(node("span", "cal-ev-time", arg.timeText));
     wrap.appendChild(node("span", "cal-ev-name", arg.event.title));
     wrap.appendChild(node("span", "visually-hidden", ", " + props.stateLabel));
@@ -120,10 +119,9 @@
     headerToolbar: { left: "title", center: "", right: "prev,today,next" },
     buttonText: { today: "" },
     buttonHints: { prev: labels.prev, next: labels.next, today: labels.today },
-    height: "38rem",      // a fixed height: six equal rows
-    expandRows: true,
-    fixedWeekCount: true,
-    dayMaxEvents: true,   // what does not fit a cell is counted; the list beside shows all
+    height: "auto",       // cells of one fixed height (app.css)
+    fixedWeekCount: false, // as many weeks as the month needs
+    dayMaxEvents: 3,      // the rest is counted; the list beside shows all
     moreLinkText: function (count) { return labels.more.replace("%d", String(count)); },
     moreLinkClick: function (info) { select(key(info.date)); return "none"; },
     eventDisplay: "block",
@@ -155,6 +153,13 @@
       var first = key(info.view.currentStart);
       var day = today.slice(0, 7) === first.slice(0, 7) ? today : first;
       setTimeout(function () {
+        var heading = host.querySelector(".fc-toolbar-title");
+        if (heading) {
+          var month = new Intl.DateTimeFormat(config.locale, { month: "long", timeZone: "UTC" })
+            .format(info.view.currentStart);
+          heading.textContent = month.charAt(0).toUpperCase() + month.slice(1) + " " +
+            info.view.currentStart.getUTCFullYear();
+        }
         select(day);
         var button = host.querySelector(".fc-today-button");
         if (button) button.setAttribute("aria-label", labels.today);

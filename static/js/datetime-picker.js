@@ -233,12 +233,12 @@
     input.readOnly = true;  // the value comes from the window, so it is always a valid date
     input.setAttribute("aria-haspopup", "dialog");
     var wrap = document.createElement("div");
-    wrap.className = "datetime-field input-group";
+    wrap.className = "datetime-field";
     input.parentNode.insertBefore(wrap, input);
     wrap.appendChild(input);
     var button = document.createElement("button");
     button.type = "button";
-    button.className = "btn btn-outline-primary";
+    button.className = "date-button";
     button.setAttribute("aria-label", dialog.dataset.open);
     button.innerHTML = '<svg class="bi" aria-hidden="true" focusable="false"><use href="' + spriteBase + '#calendar-event"></use></svg>';
     wrap.appendChild(button);

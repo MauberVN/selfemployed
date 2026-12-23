@@ -7,7 +7,7 @@ from .codec import MAX_ARCHIVE_BYTES, MODE_MERGE, MODE_REPLACE
 class ImportForm(forms.Form):
     file = forms.FileField(
         label=_("Файл резервной копии"),
-        error_messages={"required": _("Выберите файл резервной копии.")},
+        error_messages={"required": _("Выберите файл резервной копии")},
         widget=forms.ClearableFileInput(attrs={"accept": ".sebak"}),
     )
     mode = forms.ChoiceField(
@@ -24,7 +24,7 @@ class ImportForm(forms.Form):
         upload = self.cleaned_data["file"]
         if upload.size > MAX_ARCHIVE_BYTES:
             raise forms.ValidationError(
-                _("Файл слишком большой (не больше %(mb)d МБ)."),
+                _("Файл слишком большой (не больше %(mb)d МБ)"),
                 params={"mb": MAX_ARCHIVE_BYTES // (1024 * 1024)},
             )
         return upload

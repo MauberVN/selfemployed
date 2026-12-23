@@ -44,7 +44,7 @@ class ServiceFormTests(TestCase):
             with self.subTest(values=values):
                 form = ServiceForm(self.data(**values))
                 self.assertFalse(form.is_valid())
-                self.assertEqual(form.duration_errors, ["Укажите продолжительность: не меньше одной минуты."])
+                self.assertEqual(form.duration_errors, ["Укажите продолжительность: не меньше одной минуты"])
 
     def test_one_minute_is_enough(self):
         form = ServiceForm(self.data(hours="", minutes="1"))
@@ -65,7 +65,7 @@ class ServiceFormTests(TestCase):
         Service.objects.create(name="Логотип", price=1, estimated_duration=timedelta(hours=1))
         form = ServiceForm(self.data())
         self.assertFalse(form.is_valid())
-        self.assertIn("Услуга с таким названием уже есть.", form.errors["name"])
+        self.assertIn("Услуга с таким названием уже есть", form.errors["name"])
 
 
 class ServiceCrudTests(LoggedInTestCase):
@@ -91,7 +91,7 @@ class ServiceCrudTests(LoggedInTestCase):
         response = self.client.post(
             reverse("catalog:create"), {"name": "Сайт", "price": "500", "days": "", "hours": "", "minutes": ""}
         )
-        self.assertContains(response, "Укажите продолжительность: не меньше одной минуты.", count=1)
+        self.assertContains(response, "Укажите продолжительность: не меньше одной минуты", count=1)
         self.assertNotContains(response, "Необязательно")  # nothing optional in the duration group
 
     def test_the_form_has_no_active_checkbox(self):
@@ -159,4 +159,4 @@ class ServiceListTests(LoggedInTestCase):
 
     def test_empty_state(self):
         Service.objects.all().delete()
-        self.assertContains(self.client.get(reverse("catalog:list")), "Услуг пока нет.")
+        self.assertContains(self.client.get(reverse("catalog:list")), "Услуг пока нет")

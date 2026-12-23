@@ -42,18 +42,18 @@ def validate(phrase: str, *, password: str | None = None, password_hash: str | N
     words = normalized.split(" ") if normalized else []
     errors = []
     if len(words) < MIN_WORDS:
-        errors.append(_("Фраза должна состоять не менее чем из %(n)d слов.") % {"n": MIN_WORDS})
+        errors.append(_("Фраза должна состоять не менее чем из %(n)d слов") % {"n": MIN_WORDS})
     elif len(set(words)) < MIN_WORDS:
-        errors.append(_("Слова во фразе не должны повторяться: нужно не менее %(n)d разных слов.") % {"n": MIN_WORDS})
+        errors.append(_("Слова во фразе не должны повторяться: нужно не менее %(n)d разных слов") % {"n": MIN_WORDS})
     if len(normalized) < MIN_LENGTH:
         errors.append(
-            _("Фраза слишком короткая: нужно не менее %(n)d символов, сейчас %(now)d.")
+            _("Фраза слишком короткая: нужно не менее %(n)d символов, сейчас %(now)d")
             % {"n": MIN_LENGTH, "now": len(normalized)}
         )
     if len(normalized) > MAX_LENGTH:
-        errors.append(_("Фраза слишком длинная: не более %(n)d символов.") % {"n": MAX_LENGTH})
+        errors.append(_("Фраза слишком длинная: не более %(n)d символов") % {"n": MAX_LENGTH})
     if not errors and _same_as_password(phrase, normalized, password, password_hash):
-        errors.append(_("Кодовая фраза не должна совпадать с паролем."))
+        errors.append(_("Кодовая фраза не должна совпадать с паролем"))
     if errors:
         raise ValidationError(errors)
 

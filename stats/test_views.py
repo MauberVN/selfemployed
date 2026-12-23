@@ -49,7 +49,7 @@ class AccessTests(StatsTestCase):
 class EmptyStateTests(StatsTestCase):
     def test_no_orders_at_all(self):
         response = self.get()
-        self.assertContains(response, "Статистики пока нет.")
+        self.assertContains(response, "Статистики пока нет")
         self.assertContains(response, reverse("orders:index"))
         self.assertNotContains(response, "income-chart")
         self.assertNotContains(response, "chart.umd.js")
@@ -58,10 +58,10 @@ class EmptyStateTests(StatsTestCase):
     def test_orders_exist_but_nothing_in_the_period(self):
         build_dataset()
         response = self.get(**{"from": "2020-01-01", "to": "2020-01-31"})
-        self.assertContains(response, "За этот период нет завершённых заказов.", count=2)
+        self.assertContains(response, "За этот период нет завершённых заказов", count=2)
         self.assertContains(response, f"0,00{NBSP}Br")
-        self.assertContains(response, "Нет завершённых заказов.", count=2)  # average check, in time
-        self.assertContains(response, "Нет закрытых заказов.", count=1)
+        self.assertContains(response, "Нет завершённых заказов", count=2)  # average check, in time
+        self.assertContains(response, "Нет закрытых заказов", count=1)
         self.assertNotContains(response, 'id="months-title"')  # no table of empty months
 
 
@@ -86,7 +86,7 @@ class SummaryRenderingTests(StatsTestCase):
     def test_counts_by_status(self):
         html = self.get(**NOVEMBER).content.decode()
         block = html[html.index('id="counts-title"'):]
-        values = re.findall(r'class="num fs-5 fw-semibold">(\d+)<', block)
+        values = re.findall(r"<dd>(\d+)</dd>", block)
         self.assertEqual(values, ["9", "7", "2"])  # accepted, completed, canceled
 
     def test_average_duration_is_worded(self):
@@ -106,7 +106,7 @@ class SummaryRenderingTests(StatsTestCase):
         self.assertIn('<span class="rank-bar" aria-hidden="true"><span style="width: 100%"></span></span>', revenue)
         self.assertIn('style="width: 33%"', revenue)  # 200 / 600
         orders = html[html.index('id="top-orders-title"'):]
-        self.assertIn('<td class="num">5</td>', orders)
+        self.assertIn('<td class="num" data-value="5">5</td>', orders)
 
     def test_the_lists_show_every_service(self):
         from catalog.models import Service
@@ -132,11 +132,11 @@ class ChartTests(StatsTestCase):
     def test_twelve_months_ending_with_a_longer_period(self):
         data = self.chart_data(self.get(**{"from": "2026-09-15", "to": "2026-11-30"}))
         self.assertEqual(len(data["labels"]), 12)
-        self.assertEqual(data["labels"][-1], "ноя 2026")
-        self.assertEqual(data["labels"][0], "дек 2025")
-        self.assertEqual(data["values"][-1], 830.0)
-        self.assertEqual(data["counts"][-1], 7)
-        self.assertEqual(data["inPeriod"], [False] * 9 + [True] * 3)
+        self.assertEqual(data["labels"][-1], "дек 2026")  # nothing after the current month
+        self.assertEqual(data["labels"][0], "янв 2026")
+        self.assertEqual(data["values"][-2], 830.0)
+        self.assertEqual(data["counts"][-2], 7)
+        self.assertEqual(data["inPeriod"], [False] * 8 + [True] * 3 + [False])
 
     def test_the_step_follows_the_length_of_the_period(self):
         cases = [
@@ -231,7 +231,7 @@ class FilterTests(StatsTestCase):
         html = response.content.decode()
         self.assertContains(response, 'id="period-error" role="alert"')
         self.assertContains(response, "Начало периода позже его конца.")
-        self.assertContains(response, "Пока показан текущий месяц.")
+        self.assertContains(response, "Пока показан текущий месяц")
         self.assertEqual(html.count('aria-invalid="true" aria-describedby="period-error"'), 2)
         self.assertIn('value="30.11.2026"', html)  # what was typed is kept
         self.assertEqual(response.context["period"].start, timezone.localdate().replace(day=1))
@@ -270,7 +270,7 @@ class AccessibilityTests(StatsTestCase):
     def test_every_table_has_a_caption_and_scoped_headers(self):
         html = self.get(**NOVEMBER).content.decode()
         tables = re.findall(r"<table.*?</table>", html, re.S)
-        self.assertEqual(len(tables), 4)
+        self.assertEqual(len(tables), 3)
         for table in tables:
             self.assertIn('<caption class="visually-hidden">', table)
             self.assertNotIn("<th>", table)
@@ -291,7 +291,7 @@ class AccessibilityTests(StatsTestCase):
         html = self.get(**NOVEMBER).content.decode()
         self.assertIn("заполненные точки на графике и полужирный шрифт в таблице", html)
         css = open("static/css/app.css", encoding="utf-8").read()
-        self.assertIn(".table tr.is-in-period > td { font-weight: 600; }", css)
+        self.assertIn(".table tbody tr.is-in-period > * { font-weight: 600; }", css)
 
     def test_app_css_keeps_colours_in_variables(self):
         css = open("static/css/app.css", encoding="utf-8").read()

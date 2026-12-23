@@ -23,25 +23,25 @@
   <h2 class="h5 mb-2">{% trans "Заказы клиента" %}</h2>
   {% if orders %}
     {% trans "Заказы клиента" as table_label %}<div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-      <table class="table table-sm align-middle">
+      <table class="table table-sm align-middle" data-sortable>
         <caption class="visually-hidden">{% trans "Заказы клиента" %}</caption>
         <thead>
           <tr>
-            <th scope="col">{% trans "Заказ" %}</th>
-            <th scope="col">{% trans "Статус" %}</th>
-            <th scope="col" class="d-none d-sm-table-cell">{% trans "Дата приёма" %}</th>
-            <th scope="col">{% trans "Плановая дата" %}</th>
-            <th scope="col" class="num">{% trans "Сумма" %}</th>
+            <th scope="col" data-sort>{% trans "Заказ" %}</th>
+            <th scope="col" data-filter>{% trans "Статус" %}</th>
+            <th scope="col" class="d-none d-sm-table-cell" data-sort>{% trans "Дата приёма" %}</th>
+            <th scope="col" data-sort>{% trans "Плановая дата" %}</th>
+            <th scope="col" class="num" data-sort>{% trans "Сумма" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for order in orders %}
-            <tr{% if order|is_overdue_order %} class="row-overdue"{% endif %}>
-              <td><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
+            <tr data-status="{{ order.status }}"{% if order|is_overdue_order %} class="row-overdue"{% endif %}>
+              <td data-value="{{ order.pk }}"><a class="row-title" href="{% url 'orders:detail' order.pk %}">№{{ order.pk }}</a></td>
               <td>{{ order|status_pill }}</td>
-              <td class="text-nowrap d-none d-sm-table-cell"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
-              <td class="text-nowrap">{{ order|planned_display }}</td>
-              <td class="num">{{ order.total|money }}</td>
+              <td class="text-nowrap d-none d-sm-table-cell" data-value="{{ order.accepted_at|date:'U' }}"><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+              <td class="text-nowrap" data-value="{{ order.planned_at|date:'U' }}">{{ order|planned_display }}</td>
+              <td class="num" data-value="{{ order.total|stringformat:'s' }}">{{ order.total|money }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -50,11 +50,11 @@
   {% else %}
     <div class="card"><div class="card-body empty-state">
       {% icon "inbox" "empty-icon" %}
-      <p class="mb-0 text-secondary">{% trans "У этого клиента пока нет заказов." %}</p>
+      <p class="mb-0 text-secondary">{% trans "У этого клиента пока нет заказов" %}</p>
     </div></div>
   {% endif %}
 
   <div class="mt-4">
-    <a class="btn btn-danger" href="{% url 'clients:delete' client.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
+    <a class="btn btn-danger" data-modal href="{% url 'clients:delete' client.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
   </div>
 {% endblock %}

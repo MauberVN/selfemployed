@@ -9,7 +9,7 @@
   {% if not has_data %}
     <div class="card"><div class="card-body empty-state">
       {% icon "bar-chart-line" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Статистики пока нет." %}</p>
+      <p class="mb-1 fw-medium">{% trans "Статистики пока нет" %}</p>
       <p class="text-secondary">{% trans "Она появится, когда в приложении будут заказы. Завершите заказ на его странице, и доход попадёт сюда." %}</p>
       <a class="btn btn-primary" href="{% url 'orders:index' %}">{% trans "Перейти к заказам" %}</a>
     </div></div>
@@ -35,15 +35,7 @@
         <button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button>
       </div>
       {% if choice.has_errors %}
-        <div class="field-error" id="period-error" role="alert">
-          {% if choice.order_error %}{% icon "exclamation-circle" %}{% endif %}
-          <div>
-            {% if choice.start_error %}<span class="visually-hidden">{{ choice.start_error }}</span>{% endif %}
-            {% if choice.end_error %}<span class="visually-hidden">{{ choice.end_error }}</span>{% endif %}
-            {% if choice.order_error %}<span class="d-block">{{ choice.order_error }}</span>{% endif %}
-            <span class="d-block">{% trans "Пока показан текущий месяц." %}</span>
-          </div>
-        </div>
+        <div class="visually-hidden" id="period-error" role="alert">{{ choice.start_error }} {{ choice.end_error }} {{ choice.order_error }} {% trans "Пока показан текущий месяц" %}</div>
       {% endif %}
     </form>
 
@@ -59,7 +51,7 @@
         <div class="stat">
           <dt>{% trans "Средний чек" %}</dt>
           <dd class="stat-value">{{ summary.avg_check|money }}</dd>
-          <dd class="stat-note">{% if summary.completed_count %}{% trans "Завершённых заказов:" %} {{ summary.completed_count }}{% else %}{% trans "Нет завершённых заказов." %}{% endif %}</dd>
+          <dd class="stat-note">{% if summary.completed_count %}{% trans "Завершённых заказов:" %} {{ summary.completed_count }}{% else %}{% trans "Нет завершённых заказов" %}{% endif %}</dd>
         </div>
         <div class="stat">
           <dt>{% trans "Среднее время выполнения" %}</dt>
@@ -69,12 +61,12 @@
         <div class="stat">
           <dt>{% trans "Доля заказов в срок" %}</dt>
           <dd class="stat-value">{{ summary.in_time_share|percent }}</dd>
-          <dd class="stat-note">{% if summary.completed_count %}{% blocktrans with done=summary.in_time_count total=summary.completed_count %}{{ done }} из {{ total }} завершённых{% endblocktrans %}{% else %}{% trans "Нет завершённых заказов." %}{% endif %}</dd>
+          <dd class="stat-note">{% if summary.completed_count %}{% blocktrans with done=summary.in_time_count total=summary.completed_count %}{{ done }} из {{ total }} завершённых{% endblocktrans %}{% else %}{% trans "Нет завершённых заказов" %}{% endif %}</dd>
         </div>
         <div class="stat">
           <dt>{% trans "Доля отменённых" %}</dt>
           <dd class="stat-value">{{ summary.canceled_share|percent }}</dd>
-          <dd class="stat-note">{% if summary.closed_count %}{% blocktrans with canceled=summary.canceled_count total=summary.closed_count %}{{ canceled }} из {{ total }} закрытых{% endblocktrans %}{% else %}{% trans "Нет закрытых заказов." %}{% endif %}</dd>
+          <dd class="stat-note">{% if summary.closed_count %}{% blocktrans with canceled=summary.canceled_count total=summary.closed_count %}{{ canceled }} из {{ total }} закрытых{% endblocktrans %}{% else %}{% trans "Нет закрытых заказов" %}{% endif %}</dd>
         </div>
       </dl>
     </section>
@@ -115,21 +107,21 @@
           <div class="card-body">
             <h2 class="h6" id="months-title">{{ table_title }}</h2>
             <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ table_title }}">
-              <table class="table table-sm table-hover align-middle mb-0">
+              <table class="table table-sm table-hover align-middle mb-0" data-sortable>
                 <caption class="visually-hidden">{{ table_title }}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{{ column_title }}</th>
-                    <th scope="col" class="num">{% trans "Завершено" %}</th>
-                    <th scope="col" class="num">{% trans "Доход" %}</th>
+                    <th scope="col" data-sort>{{ column_title }}</th>
+                    <th scope="col" class="num" data-sort>{% trans "Завершено" %}</th>
+                    <th scope="col" class="num" data-sort>{% trans "Доход" %}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {% for row in month_rows reversed %}
                     <tr{% if row.in_period %} class="is-in-period"{% endif %}>
-                      <th scope="row">{{ row.label }}{% if row.in_period %} <span class="visually-hidden">({% trans "в периоде" %})</span>{% endif %}</th>
-                      <td class="num">{{ row.count }}</td>
-                      <td class="num">{{ row.income|money }}</td>
+                      <th scope="row" data-value="{{ row.start }}">{{ row.label }}{% if row.in_period %} <span class="visually-hidden">({% trans "в периоде" %})</span>{% endif %}</th>
+                      <td class="num" data-value="{{ row.count }}">{{ row.count }}</td>
+                      <td class="num" data-value="{{ row.income|stringformat:'s' }}">{{ row.income|money }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
@@ -141,38 +133,21 @@
       {% endif %}
     </div>
 
-    <div class="row g-3">
-      {# ---------------------------------------------------------- counts #}
-      <div class="col-12 col-md-6 col-xl-4">
-        <section class="card h-100" aria-labelledby="counts-title">
-          <div class="card-body">
-            <h2 class="h6" id="counts-title">{% trans "Заказов за период" %}</h2>
-            <table class="table table-sm align-middle mb-0">
-              <caption class="visually-hidden">{% trans "Заказов за период" %}</caption>
-              <thead class="visually-hidden">
-                <tr><th scope="col">{% trans "Показатель" %}</th><th scope="col">{% trans "Заказов" %}</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">{% trans "Принято" %}</th>
-                  <td class="num fs-5 fw-semibold">{{ summary.accepted_count }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{% trans "Завершено" %}</th>
-                  <td class="num fs-5 fw-semibold">{{ summary.completed_count }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">{% trans "Отменено" %}</th>
-                  <td class="num fs-5 fw-semibold">{{ summary.canceled_count }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+    {# ------------------------------------------------------------ counts: a strip above the two tables #}
+    <section class="card mb-3" aria-labelledby="counts-title">
+      <div class="card-body counts-strip">
+        <h2 class="h6 mb-0" id="counts-title">{% trans "Заказов за период" %}</h2>
+        <dl class="counts-list">
+          <div><dt>{% trans "Принято" %}</dt><dd>{{ summary.accepted_count }}</dd></div>
+          <div><dt>{% trans "Завершено" %}</dt><dd>{{ summary.completed_count }}</dd></div>
+          <div><dt>{% trans "Отменено" %}</dt><dd>{{ summary.canceled_count }}</dd></div>
+        </dl>
       </div>
+    </section>
 
+    <div class="row g-3">
       {# ---------------------------------------------------------- top by revenue #}
-      <div class="col-12 col-md-6 col-xl-4">
+      <div class="col-12 col-lg-6">
         <section class="card h-100" aria-labelledby="top-revenue-title">
           <div class="card-body">
             <h2 class="h6" id="top-revenue-title">{% trans "Услуги по выручке" %}</h2>
@@ -183,7 +158,7 @@
       </div>
 
       {# ---------------------------------------------------------- top by frequency #}
-      <div class="col-12 col-md-6 col-xl-4">
+      <div class="col-12 col-lg-6">
         <section class="card h-100" aria-labelledby="top-orders-title">
           <div class="card-body">
             <h2 class="h6" id="top-orders-title">{% trans "Услуги по частоте" %}</h2>

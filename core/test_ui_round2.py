@@ -35,7 +35,7 @@ class ToastTests(LoggedIn):
         )
         html = response.content.decode()
         self.assertIn('class="toast-stack" data-toasts', html)
-        self.assertIn("Изменения клиента сохранены.", html)
+        self.assertIn("Изменения клиента сохранены", html)
         self.assertIn('data-toast="success"', html)
 
     def test_the_messages_of_saving_name_what_was_saved(self):
@@ -45,11 +45,11 @@ class ToastTests(LoggedIn):
              "is_active": "on"},
             follow=True,
         )
-        self.assertContains(response, "Изменения услуги сохранены.")
+        self.assertContains(response, "Изменения услуги сохранены")
         response = self.client.post(
             reverse("clients:create"), {"phone": "+375291112233", "name": "Пётр"}, follow=True
         )
-        self.assertContains(response, "Клиент добавлен.")
+        self.assertContains(response, "Клиент добавлен")
         self.assertNotContains(response, "Клиент добавлен:")
 
     def test_the_scripts_of_the_page_frame_are_loaded(self):
@@ -57,7 +57,7 @@ class ToastTests(LoggedIn):
         for name in ("select.js", "toasts.js", "unsaved-guard.js", "reveal-secret.js"):
             self.assertIn(f"js/{name}", html)
         self.assertIn('id="leave-dialog"', html)
-        self.assertIn("Выйти без сохранения?", html)
+        self.assertIn("Вы уверены?", html)
 
 
 class PasswordRulesTests(TestCase):
@@ -176,7 +176,7 @@ class EmptyOrderLineTests(LoggedIn):
         response = self.post_empty_line(reverse("orders:create"))
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertNotContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertNotContains(response, "Добавьте в заказ хотя бы одну услугу")
         self.assertIn("is-invalid", html)
         self.assertGreaterEqual(html.count("is-invalid"), 2)  # the service and the quantity
 
@@ -185,7 +185,7 @@ class EmptyOrderLineTests(LoggedIn):
             reverse("orders:create"),
             {"client": self.ivan.pk, "items-TOTAL_FORMS": 0, "items-INITIAL_FORMS": 0},
         )
-        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertContains(response, "Добавьте в заказ хотя бы одну услугу")
 
     def test_editing_with_the_saved_lines_removed_and_an_empty_line_added(self):
         order = create_order(self.ivan, [OrderItemData(self.service, 1)])
@@ -205,7 +205,7 @@ class EmptyOrderLineTests(LoggedIn):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Добавьте в заказ хотя бы одну услугу.")
+        self.assertNotContains(response, "Добавьте в заказ хотя бы одну услугу")
         self.assertIn("is-invalid", response.content.decode())
         self.assertEqual(order.items.count(), 1)  # nothing was saved
 

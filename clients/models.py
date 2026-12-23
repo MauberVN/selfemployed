@@ -12,8 +12,8 @@ class Client(models.Model):
         _("телефон"),
         max_length=13,
         unique=True,
-        validators=[RegexValidator(PHONE_REGEX, _("Телефон: «+», код страны и номер."))],
-        help_text=_("Формат: «+», код страны и номер без пробелов."),
+        validators=[RegexValidator(PHONE_REGEX, _("Телефон: «+», код страны и номер"))],
+        help_text=_("Формат: «+», код страны и номер без пробелов"),
     )
     name = models.CharField(_("имя"), max_length=150, blank=True, default="")
 

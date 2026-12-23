@@ -128,7 +128,7 @@ def forgot_password(request):
         with transaction.atomic():
             user = form.save()
         login(request, user)
-        messages.success(request, _("Пароль изменён."))
+        messages.success(request, _("Пароль изменён"))
         return redirect("orders:index")
     return render_form(request, "accounts/forgot.html", {"form": form, "no_phrase": False}, form)
 
@@ -147,7 +147,7 @@ def forced_passphrase(request):
     if request.method == "POST" and form.is_valid():
         form.save()
         request.session.pop(passphrase.PENDING_KEY, None)
-        messages.success(request, _("Кодовая фраза сохранена."))
+        messages.success(request, _("Кодовая фраза сохранена"))
         return redirect(_safe_next(request))
     context = {"form": form, "next": request.POST.get("next") or request.GET.get("next", "")}
     return render_form(request, "accounts/passphrase_forced.html", context, form)

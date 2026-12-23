@@ -42,7 +42,7 @@ class ValidateTests(SimpleTestCase):
         # three words but only 15 characters: the length requirement is separate from the words
         self.assertEqual(
             messages_of("три слова здесь"),
-            ["Фраза слишком короткая: нужно не менее 16 символов, сейчас 15."],
+            ["Фраза слишком короткая: нужно не менее 16 символов, сейчас 15"],
         )
 
     def test_boundaries_words_and_length(self):
@@ -83,13 +83,13 @@ class ValidateTests(SimpleTestCase):
         for typed in ("silver lake morning 2026", "SILVER   LAKE morning 2026"):
             with self.subTest(typed=typed):
                 errors = messages_of(typed, password=password)
-                self.assertEqual(errors, ["Кодовая фраза не должна совпадать с паролем."])
+                self.assertEqual(errors, ["Кодовая фраза не должна совпадать с паролем"])
 
     def test_must_differ_from_the_password_hash(self):
         password = "silver lake morning 2026"
         hashed = make_password(password)
         self.assertEqual(
-            messages_of(password, password_hash=hashed), ["Кодовая фраза не должна совпадать с паролем."]
+            messages_of(password, password_hash=hashed), ["Кодовая фраза не должна совпадать с паролем"]
         )
         self.assertEqual(messages_of(GOOD, password_hash=hashed), [])
 

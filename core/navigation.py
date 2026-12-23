@@ -57,12 +57,18 @@ def _stack(request) -> list:
     return [str(item) for item in stack] if isinstance(stack, list) else []
 
 
+def _position(stack: list, path: str) -> int:
+    """Where this page is in the stack (the query is ignored), or the end of the stack."""
+    bare = path.split("?", 1)[0]
+    return next((i for i, item in enumerate(stack) if item.split("?", 1)[0] == bare), len(stack))
+
+
 def back_target(request, default_url: str, default_label):
     """(address, wording) of the back link of the current page."""
     stack = _stack(request)
     path = request.get_full_path()
     if _page_key(request) in RECORDED:
-        index = stack.index(path) if path in stack else len(stack)
+        index = _position(stack, path)
         target = stack[index - 1] if index > 0 else None
     else:
         target = stack[-1] if stack else None
@@ -80,10 +86,7 @@ def remember(request) -> None:
     """Write the current (recorded) page to the stack."""
     stack = _stack(request)
     path = request.get_full_path()
-    if path in stack:
-        stack = stack[: stack.index(path) + 1]
-    else:
-        stack.append(path)
+    stack = stack[: _position(stack, path)] + [path]
     stack = stack[-MAX_PAGES:]
     if request.session.get(SESSION_KEY) != stack:
         request.session[SESSION_KEY] = stack

@@ -3,7 +3,7 @@
     <div class="card-body">
       <h3 class="h6" id="export-title">{% icon "download" "me-2" %}{% trans "Сохранить данные в файл" %}</h3>
       <p class="text-muted-se">
-        {% blocktrans with c=counts.clients s=counts.services o=counts.orders a=counts.archived_orders %}Сейчас в базе: клиентов — {{ c }}, услуг — {{ s }}, заказов — {{ o }}, архивных заказов — {{ a }}.{% endblocktrans %}
+        {% blocktrans with c=counts.clients s=counts.services o=counts.orders a=counts.archived_orders %}Сейчас в базе: клиентов — {{ c }}, услуг — {{ s }}, заказов — {{ o }}, архивных заказов — {{ a }}{% endblocktrans %}
       </p>
       <form method="post" action="{% url 'backup:export' %}">
         {% csrf_token %}

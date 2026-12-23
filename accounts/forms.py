@@ -76,7 +76,7 @@ class SetupForm(forms.Form):
         password2 = cleaned.get("password2")
         if password1 and password2:
             if password1 != password2:
-                mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
+                mark_mismatch(self, "password1", "password2", _("Пароли не совпадают"))
             else:
                 user_model = get_user_model()
                 try:
@@ -115,7 +115,7 @@ class PhrasePairForm(forms.Form):
         phrase2 = cleaned.get("phrase2")
         if phrase1 and phrase2:
             if passphrase.normalize(phrase1) != passphrase.normalize(phrase2):
-                mark_mismatch(self, "phrase1", "phrase2", _("Фразы не совпадают."))
+                mark_mismatch(self, "phrase1", "phrase2", _("Фразы не совпадают"))
             else:
                 try:
                     passphrase.validate(
@@ -180,7 +180,7 @@ class PassphraseForm(ThrottledForm, PhrasePairForm):
                 throttle.LOGIN,
                 lambda: self.user.check_password(current),
                 "current_password",
-                _("Текущий пароль указан неверно."),
+                _("Текущий пароль указан неверно"),
             )
         return cleaned
 
@@ -258,7 +258,7 @@ class RecoveryForm(ThrottledForm):
             return cleaned
         # The new password is checked first: a typo there must not cost an attempt at the phrase.
         if password1 != password2:
-            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
+            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают"))
         else:
             try:
                 password_validation.validate_password(password1, self.owner)
@@ -266,14 +266,14 @@ class RecoveryForm(ThrottledForm):
                 self.add_error("password1", error)
             else:
                 if passphrase.normalize(password1) == passphrase.normalize(phrase):
-                    self.add_error("password1", _("Новый пароль не должен совпадать с кодовой фразой."))
+                    self.add_error("password1", _("Новый пароль не должен совпадать с кодовой фразой"))
         if self.errors:
             return cleaned
         self.check_secret(
             throttle.RECOVERY,
             lambda: passphrase.verify(phrase),
             "phrase",
-            _("Кодовая фраза не подходит."),
+            _("Кодовая фраза не подходит"),
         )
         return cleaned
 

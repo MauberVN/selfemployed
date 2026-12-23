@@ -273,7 +273,7 @@ class SettingsPageTests(LoggedIn):
             form_data(currency_choice="XYZ", client_rule="archive"),
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "field-error")
+        self.assertContains(response, "is-invalid")
         self.assertEqual(Preferences.objects.get().client_rule, "ask")
 
     def test_amounts_follow_the_currency(self):
@@ -336,13 +336,13 @@ class PasswordChangeTests(LoggedIn):
 
     def test_wrong_current_password(self):
         response = self.post(current_password="wrong-password-1")
-        self.assertContains(response, "Текущий пароль указан неверно.")
+        self.assertContains(response, "Текущий пароль указан неверно")
         self.assertContains(response, 'data-active="login"')
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(PASSWORD))
 
     def test_passwords_must_match(self):
-        self.assertContains(self.post(password2="another-pass-99"), "Пароли не совпадают.")
+        self.assertContains(self.post(password2="another-pass-99"), "Пароли не совпадают")
 
     def test_same_password_is_refused(self):
         self.assertContains(self.post(password1=PASSWORD, password2=PASSWORD), "совпадает с текущим")

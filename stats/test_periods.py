@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone as dt_timezone
 
 from django.test import SimpleTestCase
 
-from .periods import Period, add_months, build_presets, month_end, read_period
+from .periods import chart_range, Period, add_months, build_presets, month_end, read_period
 
 DEFAULT = Period(date(2026, 12, 1), date(2026, 12, 31))
 
@@ -87,3 +87,26 @@ class ReadPeriodTests(SimpleTestCase):
 
     def test_impossible_date(self):
         self.assertTrue(read_period({"from": "2026-02-30", "to": "2026-03-01"}, DEFAULT).start_error)
+
+
+class ChartRangeTests(SimpleTestCase):
+    TODAY = date(2026, 12, 23)
+
+    def test_short_period_stands_in_the_middle(self):
+        day = date(2026, 6, 15)
+        self.assertEqual(chart_range(Period(day, day), "day", self.TODAY), (date(2026, 6, 12), date(2026, 6, 18)))
+
+    def test_days_that_have_not_come_are_not_shown(self):
+        self.assertEqual(
+            chart_range(Period(self.TODAY, self.TODAY), "day", self.TODAY), (date(2026, 12, 17), self.TODAY)
+        )
+
+    def test_a_future_period_is_shown_whole(self):
+        last = date(2026, 12, 31)
+        self.assertEqual(chart_range(Period(last, last), "day", self.TODAY), (date(2026, 12, 25), last))
+
+    def test_minimum_of_weeks_and_months(self):
+        month = Period(date(2026, 3, 1), date(2026, 3, 31))
+        self.assertEqual(chart_range(month, "month", self.TODAY), (date(2025, 10, 1), date(2026, 9, 1)))
+        week = Period(date(2026, 3, 2), date(2026, 3, 8))
+        self.assertEqual(chart_range(week, "week", self.TODAY), (date(2026, 2, 23), date(2026, 3, 16)))

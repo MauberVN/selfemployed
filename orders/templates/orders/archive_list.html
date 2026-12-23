@@ -13,32 +13,27 @@
         <label class="form-label" for="q">{% trans "Поиск" %}</label>
         <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
       </div>
-      <div class="filter-field">
-        <label class="form-label" for="s">{% trans "Статус" %}</label>
-        <select class="form-select" id="s" name="s">
-          <option value="all"{% if status == "all" %} selected{% endif %}>{% trans "Все записи" %}</option>
-          <option value="completed"{% if status == "completed" %} selected{% endif %}>{% trans "Завершён" %}</option>
-          <option value="canceled"{% if status == "canceled" %} selected{% endif %}>{% trans "Отменён" %}</option>
-        </select>
-      </div>
+      {% for value in statuses %}<input type="hidden" name="s" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
       {% if is_filtered %}<a class="btn btn-link" href="{% url 'orders:archive' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
   {% endif %}
 
-  {% if page_obj.object_list %}
+  {% if page_obj.object_list or is_filtered %}
     {% trans "Архивные заказы" as table_label %}
     <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
       <table class="table table-sm align-middle">
         <caption class="visually-hidden">{% trans "Архивные заказы" %}</caption>
         <thead>
           <tr>
-            <th scope="col">{% trans "№" %}</th>
-            <th scope="col" class="text-center">{% trans "Статус" %}</th>
-            <th scope="col" class="text-center d-none d-md-table-cell">{% trans "Дата приёма" %}</th>
-            <th scope="col" class="text-center d-none d-sm-table-cell">{% trans "Закрыт" %}</th>
+            {% trans "№" as h_id %}{% trans "Статус" as h_status %}{% trans "Дата приёма" as h_accepted %}{% trans "Закрыт" as h_closed %}{% trans "Сумма" as h_total %}
+            {% sort_th "id" h_id %}
+            {% column_filter h_status "s" status_choices statuses "text-center" %}
+            {% sort_th "accepted" h_accepted "text-center d-none d-md-table-cell" %}
+            {% sort_th "closed" h_closed "text-center d-none d-sm-table-cell" %}
             <th scope="col">{% trans "Услуги" %}</th>
-            <th scope="col" class="num">{% trans "Сумма" %}</th>
+            {% sort_th "total" h_total "num col-total" %}
             <th scope="col" class="col-actions"><span class="visually-hidden">{% trans "Действия" %}</span></th>
           </tr>
         </thead>
@@ -50,24 +45,20 @@
               <td class="text-center text-nowrap d-none d-md-table-cell"><time datetime="{{ record.accepted_at|date:"c" }}">{{ record.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></td>
               <td class="text-center text-nowrap d-none d-sm-table-cell">{% with closed=record.completed_at|default:record.canceled_at %}<time datetime="{{ closed|date:"c" }}">{{ closed|date:"SHORT_DATETIME_FORMAT" }}</time>{% endwith %}</td>
               <td class="cell-wrap">{% for item in record.items.all %}{{ item.service_name }} × {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-              <td class="num">{{ record.total|money }}</td>
-              <td class="col-actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'orders:archive_delete' record.pk %}" aria-label="{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}{% endblocktrans %}">{% icon "trash" %}<span class="d-none d-md-inline ms-1">{% trans "Удалить" %}</span></a></td>
+              <td class="num col-total">{{ record.total|money }}</td>
+              <td class="col-actions"><a class="btn btn-sm btn-outline-primary" data-modal href="{% url 'orders:archive_delete' record.pk %}" aria-label="{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}{% endblocktrans %}">{% icon "trash" %}</a></td>
             </tr>
+          {% empty %}
+            <tr><td colspan="7" class="empty-row">{% trans "Записей не нашли" %}. {% trans "Измените запрос или сбросьте фильтр" %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% include "includes/pagination.html" %}
-  {% elif is_filtered %}
-    <div class="card"><div class="card-body empty-state">
-      {% icon "search" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Записей не нашли." %}</p>
-      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
-    </div></div>
   {% else %}
     <div class="card"><div class="card-body empty-state">
       {% icon "archive" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Архив пуст." %}</p>
+      <p class="mb-1 fw-medium">{% trans "Архив пуст" %}</p>
       <p class="text-secondary mb-0">{% trans "Завершённые и отменённые заказы попадают сюда, когда вы удаляете их с сохранением в статистике." %}</p>
     </div></div>
   {% endif %}

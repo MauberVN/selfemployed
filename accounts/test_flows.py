@@ -60,10 +60,10 @@ class WizardTests(TestCase):
         self.assertTrue(stored.startswith("pbkdf2_sha256$"))
         self.assertNotIn(PASSWORD, str(dict(self.client.session)))
 
-    def test_step_one_mentions_both_steps(self):
+    def test_step_one_texts(self):
         html = self.client.get(SETUP).content.decode()
-        self.assertIn("шаг 1 из 2", html)
-        self.assertIn("Далее: кодовая фраза", html)
+        self.assertIn("Задайте пароль для дальнейшего входа в систему", html)
+        self.assertIn(">Сохранить</button>", html)
 
     def test_weak_password_stays_on_step_one(self):
         response = self.step1("12345678")
@@ -79,8 +79,8 @@ class WizardTests(TestCase):
         self.step1()
         html = self.client.get(SETUP2).content.decode()
         self.assertIn("Придумайте кодовую фразу", html)
-        self.assertIn("Шаг 2 из 2", html)
-        self.assertIn("восстановить фразу нельзя", html)
+        self.assertIn("Теперь задайте кодовую фразу", html)
+        self.assertIn(">Вернуться</a>", html)
         self.assertIn(reverse("accounts:setup"), html)  # the way back
 
     def test_the_account_appears_only_after_step_two(self):
@@ -120,7 +120,7 @@ class WizardTests(TestCase):
     def test_the_phrase_must_not_equal_the_password(self):
         self.step1("silver lake morning 2026")
         response = self.step2("Silver Lake Morning 2026")
-        self.assertContains(response, "Кодовая фраза не должна совпадать с паролем.")
+        self.assertContains(response, "Кодовая фраза не должна совпадать с паролем")
         self.assertFalse(User.objects.exists())
 
     def test_the_phrase_is_never_sent_back_in_the_page(self):
@@ -308,7 +308,7 @@ class ChangePhraseTests(TimeMixin, TestCase):
 
     def test_a_wrong_password_changes_nothing_and_counts(self):
         response = self.post(current="wrong-password")
-        self.assertContains(response, "Текущий пароль указан неверно.")
+        self.assertContains(response, "Текущий пароль указан неверно")
         self.assertTrue(passphrase.verify(PHRASE))
         self.assertEqual(attempts(), 1)
 
@@ -389,7 +389,7 @@ class RecoveryTests(TimeMixin, TestCase):
         # no page of the phrase after the recovery: straight to the application, with a short message
         self.assertRedirects(response, reverse("orders:index"), fetch_redirect_response=False)
         messages = [str(m) for m in get_messages(response.wsgi_request)]
-        self.assertEqual(messages, ["Пароль изменён."])
+        self.assertEqual(messages, ["Пароль изменён"])
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(NEW_PASSWORD))
         self.assertFalse(self.owner.check_password(PASSWORD))
@@ -418,7 +418,7 @@ class RecoveryTests(TimeMixin, TestCase):
 
     def test_a_wrong_phrase_changes_nothing(self):
         response = self.post(phrase="совсем другая фраза")
-        self.assertContains(response, "Кодовая фраза не подходит.")
+        self.assertContains(response, "Кодовая фраза не подходит")
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.check_password(PASSWORD))
         self.assertNotIn("_auth_user_id", self.client.session)
@@ -444,7 +444,7 @@ class RecoveryTests(TimeMixin, TestCase):
         self.post(phrase="неверная фраза совсем")
         self.post(phrase="неверная фраза совсем")
         response = self.post(phrase="неверная фраза совсем")
-        self.assertContains(response, "Следующая попытка — через 1 мин.")
+        self.assertContains(response, "Следующая попытка — через 1 мин")
 
     def test_typos_in_the_new_password_cost_no_attempt(self):
         self.post(repeat="other-password-9")
@@ -467,7 +467,7 @@ class RecoveryTests(TimeMixin, TestCase):
     def test_without_a_phrase_the_page_explains_the_console_command(self):
         passphrase.clear_passphrase()
         response = self.client.get(FORGOT)
-        self.assertContains(response, "Кодовая фраза не задана.")
+        self.assertContains(response, "Кодовая фраза не задана")
         self.assertContains(response, "python manage.py changepassword")
         self.assertNotContains(response, 'name="phrase"')
         response = self.post()  # a POST cannot get around it
@@ -501,7 +501,7 @@ class LoginLimitTests(TimeMixin, TestCase):
     def test_the_fifth_wrong_password_announces_the_pause(self):
         for _attempt in range(4):
             self.wrong()
-        self.assertContains(self.wrong(), "Следующая попытка — через 30 с.")
+        self.assertContains(self.wrong(), "Следующая попытка — через 30 с")
 
     def test_the_pause_refuses_even_the_right_password(self):
         for _attempt in range(5):
@@ -509,7 +509,7 @@ class LoginLimitTests(TimeMixin, TestCase):
         response = self.client.post(LOGIN_URL, {"password": PASSWORD})
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response["Retry-After"], "30")
-        self.assertContains(response, "Слишком много неудачных попыток. Повторите через 30 с.", status_code=429)
+        self.assertContains(response, "Слишком много неудачных попыток. Повторите через 30 с", status_code=429)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_the_page_shows_the_pause_before_typing(self):
@@ -518,7 +518,7 @@ class LoginLimitTests(TimeMixin, TestCase):
         self.clock.advance(seconds=10)
         response = self.client.get(LOGIN_URL)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Повторите через 20 с.")
+        self.assertContains(response, "Повторите через 20 с")
 
     def test_after_the_pause_the_right_password_works_and_resets(self):
         for _attempt in range(5):
@@ -546,9 +546,9 @@ class LoginLimitTests(TimeMixin, TestCase):
         for _attempt in range(5):
             self.wrong()
         self.clock.advance(seconds=31)
-        self.assertContains(self.wrong(), "через 1 мин.")
+        self.assertContains(self.wrong(), "через 1 мин")
         self.clock.advance(seconds=61)
-        self.assertContains(self.wrong(), "через 2 мин.")
+        self.assertContains(self.wrong(), "через 2 мин")
 
     def test_an_empty_password_is_not_an_attempt(self):
         self.client.post(LOGIN_URL, {"password": ""})

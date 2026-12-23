@@ -72,7 +72,7 @@ def _calendar_config():
             "prev": _("Предыдущий месяц"),
             "next": _("Следующий месяц"),
             "newOrder": _("Новый заказ"),
-            "noEvents": _("В этот день нет заказов со сроком."),
+            "noEvents": _("В этот день нет заказов со сроком"),
             "more": _("ещё %d"),
         },
         "states": {
@@ -93,7 +93,7 @@ def calendar_events(request):
     try:
         start, end = parse_window(request.GET)
     except WindowError:
-        return JsonResponse({"error": _("Не удалось прочитать период.")}, status=400)
+        return JsonResponse({"error": _("Не удалось прочитать период")}, status=400)
     # The partial index orders_active_planned_idx holds exactly these rows.
     orders = (
         Order.objects.filter(status=rules.ACCEPTED, planned_at__gte=start, planned_at__lt=end)
@@ -106,15 +106,29 @@ def calendar_events(request):
 
 # ---------------------------------------------------------------------------- list
 
-STATUS_FILTERS = ("all", "accepted", "overdue", "completed", "canceled")
+STATUS_FILTERS = ("accepted", "overdue", "completed", "canceled")
+ORDER_SORTS = {"id": "pk", "accepted": "accepted_at", "planned": "planned_at", "total": "total"}
+
+
+def _chosen(request, name, allowed):
+    """The ticked values of a column filter; an empty list means "everything"."""
+    return [value for value in allowed if value in request.GET.getlist(name)]
+
+
+def _sorting(request, fields, default):
+    """(value of ?sort=, ordering) limited to the known columns."""
+    value = request.GET.get("sort", default)
+    if value.lstrip("-") not in fields:
+        value = default
+    field = fields[value.lstrip("-")]
+    expression = F(field).desc() if value.startswith("-") else F(field).asc()
+    return value, [expression, "-pk" if value.startswith("-") else "pk"]
 
 
 def order_list(request):
     query = request.GET.get("q", "").strip()
-    status = request.GET.get("s", "all")
-    sort = request.GET.get("sort", "new")
-    if status not in STATUS_FILTERS:
-        status = "all"
+    statuses = _chosen(request, "s", STATUS_FILTERS)
+    sort, ordering = _sorting(request, ORDER_SORTS, "-accepted")
 
     orders = Order.objects.select_related("client").annotate(total=_total())
     if query:
@@ -130,31 +144,27 @@ def order_list(request):
                 condition |= Q(pk=int(digits))
         matching = Order.objects.filter(condition).values("pk")
         orders = orders.filter(pk__in=matching)
-    if status == "overdue":
-        orders = orders.filter(rules.overdue_q())
-    elif status != "all":
-        orders = orders.filter(status=status)
+    if statuses:
+        wanted = Q(status__in=[value for value in statuses if value != "overdue"])
+        if "overdue" in statuses:
+            wanted |= rules.overdue_q()
+        orders = orders.filter(wanted)
 
-    if sort == "deadline":
-        orders = orders.order_by(
-            Case(When(status=Order.Status.ACCEPTED, then=0), default=1, output_field=IntegerField()),
-            "planned_at",
-            "pk",
-        )
-    else:
-        sort = "new"
-        orders = orders.order_by("-accepted_at", "-pk")
+    if sort == "planned":
+        # by the nearest deadline: the orders that still have to be done come first
+        ordering.insert(0, Case(When(status=Order.Status.ACCEPTED, then=0), default=1, output_field=IntegerField()))
 
-    page = Paginator(orders, PAGE_SIZE).get_page(request.GET.get("page"))
+    page = Paginator(orders.order_by(*ordering), PAGE_SIZE).get_page(request.GET.get("page"))
     return render(
         request,
         "orders/list.html",
         {
             "page_obj": page,
             "query": query,
-            "status": status,
+            "statuses": statuses,
+            "status_choices": [*Order.Status.choices[:1], ("overdue", _("Просрочен")), *Order.Status.choices[1:]],
             "sort": sort,
-            "is_filtered": bool(query) or status != "all",
+            "is_filtered": bool(query or statuses),
             "query_string": _query_string(request),
             "total_count": Order.objects.count(),
             "archive_count": ArchivedOrder.objects.count(),
@@ -185,9 +195,9 @@ def order_detail(request, pk):
 
 
 STATUS_MESSAGES = {
-    Order.Status.COMPLETED: _("Заказ №%(n)d завершён."),
-    Order.Status.CANCELED: _("Заказ №%(n)d отменён."),
-    Order.Status.ACCEPTED: _("Заказ №%(n)d снова в статусе «Принят»."),
+    Order.Status.COMPLETED: _("Заказ №%(n)d завершён"),
+    Order.Status.CANCELED: _("Заказ №%(n)d отменён"),
+    Order.Status.ACCEPTED: _("Заказ №%(n)d снова в статусе «Принят»"),
 }
 
 
@@ -197,7 +207,7 @@ def order_status(request, pk):
     try:
         order = change_status(pk, status)
     except NotFoundError:
-        messages.error(request, _("Заказ не найден: возможно, он уже удалён."))
+        messages.error(request, _("Заказ не найден: возможно, он уже удалён"))
         return redirect("orders:index")
     except OrderServiceError as error:
         messages.error(request, str(error))
@@ -252,7 +262,7 @@ def order_create(request):
         except OrderServiceError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, _("Заказ №%(n)d сохранён.") % {"n": order.pk})
+            messages.success(request, _("Заказ №%(n)d сохранён") % {"n": order.pk})
             return redirect("orders:detail", pk=order.pk)
     return render(request, "orders/form.html", {"form": form, "formset": formset, "order": None, "item_prefix": ITEM_PREFIX})
 
@@ -280,25 +290,35 @@ def order_edit(request, pk):
     )
     formset = OrderItemEditFormSet(request.POST if posted else None, prefix=ITEM_PREFIX, initial=item_initial)
 
+    data = _use_chosen_client(request) if posted else None
+    if posted and data is not request.POST:
+        form = OrderForm(data, order=order)
     if posted and form.is_valid() and formset.is_valid():
         try:
-            update_order(
-                order.pk,
-                client=form.cleaned_data["client"],
-                description=form.cleaned_data["description"],
-                items=formset.changes(),
-                accepted_at=form.cleaned_data.get("accepted_at"),
-                planned_at=form.cleaned_data.get("planned_at"),
-                completed_at=form.cleaned_data.get("completed_at"),
-                canceled_at=form.cleaned_data.get("canceled_at"),
-            )
+            client = form.cleaned_data.get("client")
+            if client is None:
+                client = form.new_client()
+            with transaction.atomic():
+                if client.pk is None:
+                    client.save()
+                    remember_code(split_phone(client.phone)[0])
+                update_order(
+                    order.pk,
+                    client=client,
+                    description=form.cleaned_data["description"],
+                    items=formset.changes(),
+                    accepted_at=form.cleaned_data.get("accepted_at"),
+                    planned_at=form.cleaned_data.get("planned_at"),
+                    completed_at=form.cleaned_data.get("completed_at"),
+                    canceled_at=form.cleaned_data.get("canceled_at"),
+                )
         except NotFoundError:
-            messages.error(request, _("Заказ не найден: возможно, он уже удалён."))
+            messages.error(request, _("Заказ не найден: возможно, он уже удалён"))
             return redirect("orders:index")
         except OrderServiceError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, _("Изменения заказа №%(n)d сохранены.") % {"n": order.pk})
+            messages.success(request, _("Изменения заказа №%(n)d сохранены") % {"n": order.pk})
             return redirect("orders:detail", pk=order.pk)
     return render(request, "orders/form.html", {"form": form, "formset": formset, "order": order, "item_prefix": ITEM_PREFIX})
 
@@ -330,15 +350,15 @@ def order_delete(request, pk):
             try:
                 archived = delete_order(order, archive=(mode == MODE_ARCHIVE))
             except ArchiveNotAllowedError:
-                messages.error(request, _("Заказ «Принят» нельзя сохранить в статистике."))
+                messages.error(request, _("Заказ «Принят» нельзя сохранить в статистике"))
                 return redirect("orders:delete", pk=pk)
             except NotFoundError:
-                messages.error(request, _("Заказ уже удалён."))
+                messages.error(request, _("Заказ уже удалён"))
                 return redirect("orders:index")
             if archived is not None:
-                messages.success(request, _("Заказ №%(n)d удалён и сохранён в статистике.") % {"n": pk})
+                messages.success(request, _("Заказ №%(n)d удалён и сохранён в статистике") % {"n": pk})
             else:
-                messages.success(request, _("Заказ №%(n)d удалён без сохранения.") % {"n": pk})
+                messages.success(request, _("Заказ №%(n)d удалён без сохранения") % {"n": pk})
             return redirect("orders:index")
 
     return render(
@@ -358,31 +378,34 @@ def order_delete(request, pk):
 
 # ---------------------------------------------------------------------------- archive
 
-ARCHIVE_FILTERS = ("all", "completed", "canceled")
+ARCHIVE_FILTERS = ("completed", "canceled")
+ARCHIVE_SORTS = {"id": "pk", "accepted": "accepted_at", "closed": "closed_at", "total": "total"}
 
 
 def archive_list(request):
     query = request.GET.get("q", "").strip()
-    status = request.GET.get("s", "all")
-    if status not in ARCHIVE_FILTERS:
-        status = "all"
+    statuses = _chosen(request, "s", ARCHIVE_FILTERS)
+    sort, ordering = _sorting(request, ARCHIVE_SORTS, "-accepted")
     archived = ArchivedOrder.objects.annotate(
-        total=Coalesce(Sum(F("items__quantity") * F("items__unit_price")), Value(0), output_field=_MONEY_FIELD)
+        total=Coalesce(Sum(F("items__quantity") * F("items__unit_price")), Value(0), output_field=_MONEY_FIELD),
+        closed_at=Coalesce("completed_at", "canceled_at"),
     ).prefetch_related("items")
     if query:
         matching = ArchivedOrderItem.objects.filter(service_name__icontains=query).values("archived_order_id")
         archived = archived.filter(pk__in=matching)
-    if status != "all":
-        archived = archived.filter(status=status)
-    page = Paginator(archived.order_by("-accepted_at", "-pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+    if statuses:
+        archived = archived.filter(status__in=statuses)
+    page = Paginator(archived.order_by(*ordering), PAGE_SIZE).get_page(request.GET.get("page"))
     return render(
         request,
         "orders/archive_list.html",
         {
             "page_obj": page,
             "query": query,
-            "status": status,
-            "is_filtered": bool(query) or status != "all",
+            "statuses": statuses,
+            "status_choices": [c for c in Order.Status.choices if c[0] in ARCHIVE_FILTERS],
+            "sort": sort,
+            "is_filtered": bool(query or statuses),
             "query_string": _query_string(request),
             "total_count": ArchivedOrder.objects.count(),
         },
@@ -396,9 +419,9 @@ def archive_delete(request, pk):
         try:
             delete_archived_order(pk)
         except NotFoundError:
-            messages.error(request, _("Запись архива уже удалена."))
+            messages.error(request, _("Запись архива уже удалена"))
         else:
-            messages.success(request, _("Запись архива №%(n)d удалена.") % {"n": pk})
+            messages.success(request, _("Запись архива №%(n)d удалена") % {"n": pk})
         return redirect("orders:archive")
     total = sum((i.quantity * i.unit_price for i in record.items.all()), 0)
     return render(request, "orders/archive_delete.html", {"record": record, "total": total})

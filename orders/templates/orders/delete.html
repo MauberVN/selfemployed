@@ -3,6 +3,7 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
+  <div data-modal-content>
   <h1 class="h3 mb-3">{% blocktrans with n=order.pk %}Удалить заказ №{{ n }}?{% endblocktrans %}</h1>
 
   <form method="post" class="form-narrow">
@@ -23,19 +24,19 @@
         <label class="choice-card" for="mode-archive">
           <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-archive" value="archive"
                  {% if default_mode == "archive" %}checked{% endif %} aria-describedby="mode-archive-help" required>
-          <span class="fw-medium">{% trans "Удалить и сохранить в статистике" %}</span>
+          <span class="fw-medium">{% trans "Удалить и сохранить в архив" %}</span>
           <span class="form-text" id="mode-archive-help">{% blocktrans %}Заказ перейдёт в архив без имени клиента, телефона и описания: останутся только даты, названия услуг, количество и цены. Доход по нему сохранится в статистике.{% endblocktrans %}</span>
         </label>
 
         <label class="choice-card" for="mode-discard">
           <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-discard" value="discard"
                  aria-describedby="mode-discard-help" required>
-          <span class="fw-medium">{% trans "Удалить без сохранения" %}</span>
+          <span class="fw-medium">{% trans "Удалить навсегда" %}</span>
           <span class="form-text" id="mode-discard-help">{% blocktrans %}Заказ будет удалён навсегда. Доход по нему исчезнет из статистики.{% endblocktrans %}</span>
         </label>
 
         {% if mode_error %}
-          <span class="visually-hidden" id="mode-error" role="alert">{% trans "Выберите, что сделать с заказом." %}</span>
+          <span class="visually-hidden" id="mode-error" role="alert">{% trans "Выберите, что сделать с заказом" %}</span>
         {% endif %}
       </fieldset>
     {% else %}
@@ -44,11 +45,12 @@
 
     <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
       {% icon "exclamation-triangle-fill" "mt-1" %}
-      <div>{% trans "Это действие нельзя отменить." %}</div>
+      <div>{% trans "Это действие нельзя отменить" %}</div>
     </div>
 
     <div class="form-actions">
       <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
     </div>
   </form>
+  </div>
 {% endblock %}

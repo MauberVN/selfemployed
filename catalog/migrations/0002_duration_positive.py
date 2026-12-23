@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
             model_name="service",
             name="estimated_duration",
             field=models.DurationField(
-                help_text="Календарное время на одну штуку услуги.",
+                help_text="Календарное время на одну штуку услуги",
                 verbose_name="оценочная длительность",
             ),
         ),

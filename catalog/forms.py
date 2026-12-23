@@ -34,7 +34,7 @@ class ServiceForm(forms.ModelForm):
         }
         localized_fields = ("price",)
         field_classes = {"price": AmountField}
-        error_messages = {"name": {"unique": _("Услуга с таким названием уже есть.")}}
+        error_messages = {"name": {"unique": _("Услуга с таким названием уже есть")}}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -59,7 +59,7 @@ class ServiceForm(forms.ModelForm):
             if duration <= timedelta(0):
                 # a service without a duration cannot give an order a planned date
                 message = forms.ValidationError(
-                    _("Укажите продолжительность: не меньше одной минуты."), code="required"
+                    _("Укажите продолжительность: не меньше одной минуты"), code="required"
                 )
                 for name in ("days", "hours", "minutes"):
                     self.add_error(name, message)

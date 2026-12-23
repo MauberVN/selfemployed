@@ -14,9 +14,6 @@ TIMEOUT_CHOICES = [
     (30, _("30 минут")),
     (60, _("1 час")),
     (120, _("2 часа")),
-    (240, _("4 часа")),
-    (480, _("8 часов")),
-    (0, _("Не выходить автоматически")),
 ]
 
 
@@ -112,11 +109,11 @@ class ChangePasswordForm(ThrottledForm):
         # Problems with the new password are shown first and cost no attempt; the current
         # password is checked (and counted by the attempt limiter) only when the rest is fine.
         if password1 != password2:
-            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают."))
+            mark_mismatch(self, "password1", "password2", _("Пароли не совпадают"))
         elif password1 == current:
-            self.add_error("password1", _("Новый пароль совпадает с текущим."))
+            self.add_error("password1", _("Новый пароль совпадает с текущим"))
         elif passphrase.equals_password(password1):
-            self.add_error("password1", _("Новый пароль не должен совпадать с кодовой фразой."))
+            self.add_error("password1", _("Новый пароль не должен совпадать с кодовой фразой"))
         else:
             try:
                 password_validation.validate_password(password1, self.user)
@@ -127,7 +124,7 @@ class ChangePasswordForm(ThrottledForm):
                 throttle.LOGIN,
                 lambda: self.user.check_password(current),
                 "current_password",
-                _("Текущий пароль указан неверно."),
+                _("Текущий пароль указан неверно"),
             )
         return cleaned
 

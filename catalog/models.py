@@ -19,12 +19,12 @@ class Service(models.Model):
     # (CHECK services_duration_positive). There is deliberately no default value.
     estimated_duration = models.DurationField(
         _("оценочная продолжительность"),
-        help_text=_("Календарное время на одну штуку услуги."),
+        help_text=_("Календарное время на одну штуку услуги"),
     )
     is_active = models.BooleanField(
         _("активна"),
         default=True,
-        help_text=_("Неактивную услугу нельзя добавить в новые заказы."),
+        help_text=_("Неактивную услугу нельзя добавить в новые заказы"),
     )
 
     class Meta:

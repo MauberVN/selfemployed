@@ -335,10 +335,10 @@ class LanguageSettingTests(EnglishInterfaceBase):
             reverse("preferences:index"), form_data(language="ru"), follow=True
         )
         self.assertEqual(get_preferences().language, "ru")
-        self.assertContains(response, "Изменения настроек сохранены.")  # the message is in the NEW language
+        self.assertContains(response, "Изменения настроек сохранены")  # the message is in the NEW language
         self.assertContains(response, '<html lang="ru"')
         response = self.client.post(reverse("preferences:index"), form_data(language="en"), follow=True)
-        self.assertContains(response, "The changes to the settings are saved.")
+        self.assertContains(response, "The changes to the settings are saved")
         self.assertContains(response, '<html lang="en"')
 
     def test_an_unknown_language_is_rejected(self):

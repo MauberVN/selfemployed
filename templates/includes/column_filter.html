@@ -1,0 +1,12 @@
+{% load i18n %}<th scope="col" class="{{ css }}">
+  <details class="col-filter" data-col-filter>
+    <summary class="sort-link{% if active %} is-filtered{% endif %}">{{ label }}<span class="sort-arrow" aria-hidden="true">▾</span></summary>
+    <form method="get" class="col-filter-panel">
+      {% for key, value in hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      {% for value, text, checked in options %}
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}> <span class="form-check-label">{{ text }}</span></label>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-sm">{% trans "Показать" %}</button>
+    </form>
+  </details>
+</th>

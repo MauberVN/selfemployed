@@ -46,7 +46,8 @@
   if (!prefsForm) return;
   var queue = Promise.resolve();
   prefsForm.addEventListener("submit", function (event) { event.preventDefault(); });
-  prefsForm.addEventListener("change", function (event) {
+  document.addEventListener("change", function (event) {
+    if (event.target.form !== prefsForm) return;  // also the fields outside it (form="prefs-form")
     var body = new FormData(prefsForm);
     var changed = event.target.name;
     queue = queue.then(function () {
@@ -66,4 +67,15 @@
       });
     }).catch(function () { window.location.reload(); });
   });
+})();
+
+/* The restore button stays unavailable until a file is chosen. */
+(function () {
+  var form = document.querySelector(".import-form");
+  if (!form) return;
+  var file = form.querySelector('input[type="file"]');
+  var button = form.querySelector('button[type="submit"]');
+  function sync() { button.disabled = !file.files.length; }
+  file.addEventListener("change", sync);
+  sync();
 })();

@@ -3,13 +3,15 @@
 {# Parameters: kind, input_id (the field), repeat_id (the field that repeats it, optional). #}
 <div class="rules" data-rules="{{ kind }}" data-for="{{ input_id }}"{% if repeat_id %} data-repeat="{{ repeat_id }}"{% endif %}
      data-url="{% url 'accounts:password_rules' %}"
-     data-lead="{% trans 'Не хватает:' %}" data-chars="{% trans 'символов — ещё' %}" data-words="{% trans 'разных слов — ещё' %}"
-     data-digits="{% trans 'букв или знаков (не только цифры)' %}" data-common="{% trans 'Это распространённый пароль — придумайте другой.' %}"
-     data-ok-password="{% trans 'Пароль подходит.' %}" data-ok-phrase="{% trans 'Фраза подходит.' %}">
+     data-chars="{% trans 'Ещё {n} символ|Ещё {n} символа|Ещё {n} символов' %}"
+     data-words="{% trans 'Ещё {n} разное слово|Ещё {n} разных слова|Ещё {n} разных слов' %}"
+     data-digits="{% trans 'Добавьте буквы или знаки' %}" data-common="{% trans 'Это распространённый пароль — придумайте другой' %}"
+     data-strong="{% trans 'Это надёжный пароль' %}" data-good="{% trans 'Это хороший пароль' %}"
+     data-ok-password="{% trans 'Пароль подходит' %}" data-ok-phrase="{% trans 'Фраза подходит' %}">
   {% if kind == "password" %}
     <div class="strength" role="progressbar" aria-label="{% trans 'Сложность пароля' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-    <p class="rules-hint" role="status">{% trans "Не короче 8 символов, не только цифры." %}</p>
+    <p class="rules-hint" role="status">{% trans "Не короче 8 символов" %}</p>
   {% else %}
-    <p class="rules-hint" role="status">{% trans "Не меньше 3 разных слов и 16 символов." %}</p>
+    <p class="rules-hint" role="status">{% trans "Не меньше 3 разных слов" %}</p>
   {% endif %}
 </div>

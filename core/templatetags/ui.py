@@ -123,24 +123,6 @@ def is_overdue_order(order):
     )
 
 
-# Errors of these kinds only colour the field red: no visible text under it (the text stays for
-# screen readers).
-SILENT_ERROR_CODES = {"required", "mismatch"}
-
-
-@register.filter
-def shown_errors(errors):
-    """The messages of an ErrorList that are written under the field."""
-    if not errors:
-        return []
-    return [
-        message
-        for error in errors.as_data()
-        if error.code not in SILENT_ERROR_CODES
-        for message in error.messages
-    ]
-
-
 @register.filter
 def status_pill(order):
     """A coloured pill with the status of an order (the text always carries the meaning).
@@ -220,3 +202,40 @@ def back_link(context, default_name, default_label, *args):
     return format_html(
         '<a class="breadcrumb-back" href="{}">{}{}</a>', url, icon("arrow-left", "me-1"), label
     )
+
+
+SORT_ARROWS = {"asc": "\u2191", "desc": "\u2193", "": "\u2195"}
+
+
+@register.simple_tag(takes_context=True)
+def sort_th(context, key, label, css="", first="desc"):
+    """A column heading that sorts the whole list: ?sort=key (ascending) or ?sort=-key.
+
+    ``first`` is the direction of the first click; the view puts the current value in ``sort``.
+    """
+    current = context.get("sort") or ""
+    state = "asc" if current == key else "desc" if current == f"-{key}" else ""
+    ascending = state == "desc" or (not state and first == "asc")
+    params = context["request"].GET.copy()
+    params.pop("page", None)
+    params["sort"] = key if ascending else f"-{key}"
+    aria = {"asc": "ascending", "desc": "descending", "": "none"}[state]
+    return format_html(
+        '<th scope="col" class="{}" aria-sort="{}"><a class="sort-link" href="?{}">{}'
+        '<span class="sort-arrow" aria-hidden="true">{}</span></a></th>',
+        css, aria, params.urlencode(), label, SORT_ARROWS[state],
+    )
+
+
+@register.inclusion_tag("includes/column_filter.html", takes_context=True)
+def column_filter(context, label, name, choices, selected, css=""):
+    """A column heading that opens a list of checkboxes: only the ticked values are shown."""
+    params = context["request"].GET
+    return {
+        "label": label,
+        "name": name,
+        "css": css,
+        "options": [(value, text, value in selected) for value, text in choices],
+        "hidden": [(k, v) for k in params if k not in (name, "page") for v in params.getlist(k)],
+        "active": bool(selected),
+    }

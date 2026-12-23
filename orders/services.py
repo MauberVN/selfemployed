@@ -131,13 +131,13 @@ def create_order(
     it is given by hand (planned_at)."""
     items = list(items)
     if not items:
-        raise EmptyOrderError(_("Заказ должен содержать хотя бы одну услугу."))
+        raise EmptyOrderError(_("Заказ должен содержать хотя бы одну услугу"))
 
     service_ids = [item.service.pk for item in items]
     if len(set(service_ids)) != len(service_ids):
-        raise DuplicateServiceError(_("Одна услуга указана в заказе несколько раз."))
+        raise DuplicateServiceError(_("Одна услуга указана в заказе несколько раз"))
     if any(item.quantity <= 0 for item in items):
-        raise InvalidQuantityError(_("Количество должно быть больше нуля."))
+        raise InvalidQuantityError(_("Количество должно быть больше нуля"))
 
     active_ids = set(
         Service.objects.filter(pk__in=service_ids, is_active=True).values_list("pk", flat=True)
@@ -145,7 +145,7 @@ def create_order(
     inactive = [item.service for item in items if item.service.pk not in active_ids]
     if inactive:
         names = ", ".join(service.name for service in inactive)
-        raise InactiveServiceError(_("Услуги недоступны для новых заказов: %(names)s.") % {"names": names})
+        raise InactiveServiceError(_("Услуги недоступны для новых заказов: %(names)s") % {"names": names})
 
     extra = {"accepted_at": accepted_at} if accepted_at is not None else {}
     order = Order.objects.create(client=client, description=description, **extra)
@@ -223,7 +223,7 @@ def _locked_order(order_id: int) -> Order:
     try:
         return Order.objects.select_for_update().get(pk=order_id)
     except Order.DoesNotExist:
-        raise NotFoundError(_("Заказ не найден: возможно, он уже удалён.")) from None
+        raise NotFoundError(_("Заказ не найден: возможно, он уже удалён")) from None
 
 
 @transaction.atomic
@@ -252,17 +252,17 @@ def update_order(
     changes = list(items)
     kept = [change for change in changes if not change.delete]
     if not kept:
-        raise EmptyOrderError(_("Заказ должен содержать хотя бы одну услугу."))
+        raise EmptyOrderError(_("Заказ должен содержать хотя бы одну услугу"))
     kept_ids = [change.service.pk for change in kept]
     if len(set(kept_ids)) != len(kept_ids):
-        raise DuplicateServiceError(_("Одна услуга указана в заказе несколько раз."))
+        raise DuplicateServiceError(_("Одна услуга указана в заказе несколько раз"))
     if any(change.quantity <= 0 for change in kept):
-        raise InvalidQuantityError(_("Количество должно быть больше нуля."))
+        raise InvalidQuantityError(_("Количество должно быть больше нуля"))
 
     existing = {item.pk: item for item in order.items.all()}
     for change in changes:
         if change.item_id is not None and change.item_id not in existing:
-            raise ItemError(_("Позиция не относится к этому заказу."))
+            raise ItemError(_("Позиция не относится к этому заказу"))
 
     def is_moved(change: ItemChange) -> bool:
         """An existing line whose service was changed."""
@@ -278,7 +278,7 @@ def update_order(
     inactive = [change.service for change in added if change.service.pk not in active_ids]
     if inactive:
         names = ", ".join(service.name for service in inactive)
-        raise InactiveServiceError(_("Услуги недоступны для новых позиций: %(names)s.") % {"names": names})
+        raise InactiveServiceError(_("Услуги недоступны для новых позиций: %(names)s") % {"names": names})
 
     original_planned = order.planned_at
 
@@ -331,7 +331,7 @@ def change_status(order_id: int, status: str) -> Order:
     """Move an order to another status (any transition is allowed). The closing dates are set
     and cleared by the database trigger."""
     if status not in Order.Status.values:
-        raise OrderServiceError(_("Неизвестный статус заказа."))
+        raise OrderServiceError(_("Неизвестный статус заказа"))
     order = _locked_order(order_id)
     if order.status != status:
         _update_order_row(order.pk, status=status)
@@ -344,4 +344,4 @@ def delete_archived_order(archived_order_id: int) -> None:
     """Archived orders cannot be edited, but they can be deleted (e.g. archived by mistake)."""
     deleted, _details = ArchivedOrder.objects.filter(pk=archived_order_id).delete()
     if not deleted:
-        raise NotFoundError(_("Архивная запись не найдена: возможно, она уже удалена."))
+        raise NotFoundError(_("Архивная запись не найдена: возможно, она уже удалена"))

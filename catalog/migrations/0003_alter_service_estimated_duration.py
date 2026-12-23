@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='service',
             name='estimated_duration',
-            field=models.DurationField(help_text='Календарное время на одну штуку услуги.', verbose_name='оценочная продолжительность'),
+            field=models.DurationField(help_text='Календарное время на одну штуку услуги', verbose_name='оценочная продолжительность'),
         ),
     ]

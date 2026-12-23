@@ -21,6 +21,7 @@
           <option value="none"{% if filter == "none" %} selected{% endif %}>{% trans "Без заказов" %}</option>
         </select>
       </div>
+      <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
       {% if is_filtered %}<a class="btn btn-link" href="{% url 'clients:list' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
@@ -32,10 +33,11 @@
         <caption class="visually-hidden">{% trans "Список клиентов" %}</caption>
         <thead>
           <tr>
+            {% trans "Заказов" as h_orders %}{% trans "Незавершённых" as h_accepted %}
             <th scope="col" class="col-name">{% trans "Клиент" %}</th>
             <th scope="col" class="col-center">{% trans "Телефон" %}</th>
-            <th scope="col" class="num d-none d-sm-table-cell">{% trans "Заказов" %}</th>
-            <th scope="col" class="num d-none d-sm-table-cell">{% trans "Незавершённых" %}</th>
+            {% sort_th "orders" h_orders "num d-none d-sm-table-cell" %}
+            {% sort_th "accepted" h_accepted "num d-none d-sm-table-cell" %}
           </tr>
         </thead>
         <tbody>
@@ -54,14 +56,14 @@
   {% elif is_filtered %}
     <div class="card"><div class="card-body empty-state">
       {% icon "search" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Никого не нашли." %}</p>
-      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр." %}</p>
+      <p class="mb-1 fw-medium">{% trans "Никого не нашли" %}</p>
+      <p class="text-secondary mb-0">{% trans "Измените запрос или сбросьте фильтр" %}</p>
     </div></div>
   {% else %}
     <div class="card"><div class="card-body empty-state">
       {% icon "people" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Клиентов пока нет." %}</p>
-      <p class="text-secondary">{% trans "Добавьте первого клиента: нужен только телефон." %}</p>
+      <p class="mb-1 fw-medium">{% trans "Клиентов пока нет" %}</p>
+      <p class="text-secondary">{% trans "Добавьте первого клиента: нужен только телефон" %}</p>
       <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Добавить" %}</a>
     </div></div>
   {% endif %}

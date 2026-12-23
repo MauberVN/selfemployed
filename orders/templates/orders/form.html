@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static i18n tz ui %}
-{% block title %}{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}{% endblock %}
+{% block title %}{% if order %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}{% endblock %}
 {% block content %}
   {% if order %}{% trans "К заказу" as back_label %}{% back_link "orders:detail" back_label order.pk %}{% else %}{% trans "К списку заказов" as back_label %}{% back_link "orders:index" back_label %}{% endif %}
-  <h1 class="h3 mb-3">{% if order %}{% blocktrans with n=order.pk %}Изменить заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}</h1>
+  <h1 class="h3 mb-3">{% if order %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}</h1>
 
   <form method="post" class="form-order" data-guard novalidate>
     {% csrf_token %}
@@ -13,7 +13,6 @@
       <h2 class="h5 mb-3" id="client-heading">{% trans "Клиент" %}</h2>
       {# the heading above already names the field: its own label is read by screen readers only #}
       {% include "includes/field.html" with field=form.client hide_optional=True label_hidden=True %}
-      {% if not order %}
         <div id="new-client">
           {% include "includes/phone_field.html" with code=form.new_code field=form.new_phone %}
           {% if form.existing_client %}
@@ -23,7 +22,6 @@
           {% endif %}
           {% include "includes/field.html" with field=form.new_name %}
         </div>
-      {% endif %}
     </section>
 
     <section class="mb-4" aria-labelledby="items-heading">
@@ -36,17 +34,17 @@
         {% for item_form in formset %}{% include "orders/_item_row.html" with form=item_form %}{% endfor %}
       </div>
       {# shown by the page script when every line has been removed: the order cannot be saved like that #}
-      <p class="items-empty" id="items-empty" role="status" hidden>{% trans "В заказе нет услуг. Добавьте хотя бы одну, чтобы сохранить заказ." %}</p>
+      <p class="items-empty" id="items-empty" role="status" hidden>{% trans "В заказе нет услуг. Добавьте хотя бы одну" %}</p>
       <template id="item-template">{% include "orders/_item_row.html" with form=formset.empty_form %}</template>
       <button type="button" class="btn btn-outline-primary mt-3" id="add-item" hidden>{% icon "plus-lg" "me-1" %}{% trans "Добавить" %}</button>
     </section>
 
-    <section class="mb-3 form-narrow">
+    <section class="mb-3">
       {% include "includes/field.html" with field=form.description %}
 
       <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
         <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
-        <div class="pt-3">
+        <div class="pt-3 form-narrow">
           {% include "includes/field.html" with field=form.accepted_at %}
           {% include "includes/field.html" with field=form.planned_at %}
           {% if form.completed_at %}{% include "includes/field.html" with field=form.completed_at %}{% endif %}

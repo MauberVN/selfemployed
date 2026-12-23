@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{% trans "Забыли пароль" %}{% endblock %}
 {% block auth_title %}{% trans "Восстановление доступа" %}{% endblock %}
-{% block auth_lead %}{% if no_phrase %}{% trans "Кодовая фраза не задана." %}{% else %}{% trans "Введите кодовую фразу и придумайте новый пароль." %}{% endif %}{% endblock %}
+{% block auth_lead %}{% if no_phrase %}{% trans "Кодовая фраза не задана" %}{% else %}{% trans "Введите кодовую фразу и придумайте новый пароль" %}{% endif %}{% endblock %}
 {% block auth_body %}
   {% if no_phrase %}
     <p>{% blocktrans %}Без кодовой фразы пароль можно сбросить только на компьютере, где работает приложение. Выполните в папке проекта команду <code translate="no">python manage.py changepassword</code> — см. README. После входа приложение попросит задать кодовую фразу.{% endblocktrans %}</p>

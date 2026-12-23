@@ -15,7 +15,7 @@
         <form method="post" action="{% url 'orders:status' order.pk %}" class="d-flex">
           {% csrf_token %}
           <input type="hidden" name="status" value="{{ value }}">
-          <button type="submit" class="btn btn-outline-primary">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в «Принят»" %}{% endif %}</button>
+          <button type="submit" class="btn btn-outline-primary">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в работу" %}{% endif %}</button>
         </form>
       {% endfor %}
       <a class="btn btn-outline-primary" href="{% url 'orders:edit' order.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить заказ" %}</a>
@@ -48,29 +48,29 @@
   <h2 class="h5 mb-2">{% trans "Позиции" %}</h2>
   {% trans "Позиции заказа" as table_label %}
   <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-    <table class="table table-sm align-middle">
+    <table class="table table-sm align-middle" data-sortable>
       <caption class="visually-hidden">{% trans "Позиции заказа" %}</caption>
       <thead>
         <tr>
           <th scope="col">{% trans "Услуга" %}</th>
-          <th scope="col" class="num">{% trans "Количество" %}</th>
-          <th scope="col" class="num d-none d-sm-table-cell">{% trans "Цена за единицу" %}</th>
-          <th scope="col" class="num">{% trans "Сумма" %}</th>
+          <th scope="col" class="num" data-sort>{% trans "Количество" %}</th>
+          <th scope="col" class="num d-none d-sm-table-cell" data-sort>{% trans "Цена за единицу" %}</th>
+          <th scope="col" class="num" data-sort>{% trans "Сумма" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for item in items %}
           <tr>
             <td>{{ item.service.name }}</td>
-            <td class="num">{{ item.quantity }}</td>
-            <td class="num d-none d-sm-table-cell">{{ item.unit_price|money }}</td>
-            <td class="num">{{ item.line_total|money }}</td>
+            <td class="num" data-value="{{ item.quantity }}">{{ item.quantity }}</td>
+            <td class="num d-none d-sm-table-cell" data-value="{{ item.unit_price|stringformat:'s' }}">{{ item.unit_price|money }}</td>
+            <td class="num" data-value="{{ item.line_total|stringformat:'s' }}">{{ item.line_total|money }}</td>
           </tr>
         {% endfor %}
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row" colspan="3" class="text-end d-none d-sm-table-cell">{% trans "Итого" %}</th>
+          <th scope="row" colspan="3" class="d-none d-sm-table-cell">{% trans "Итого" %}</th>
           <th scope="row" colspan="2" class="d-sm-none">{% trans "Итого" %}</th>
           <td class="num fw-semibold">{{ total|money }}</td>
         </tr>
@@ -79,6 +79,6 @@
   </div>
 
   <div class="mt-4">
-    <a class="btn btn-danger" href="{% url 'orders:delete' order.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
+    <a class="btn btn-danger" data-modal href="{% url 'orders:delete' order.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
   </div>
 {% endblock %}

@@ -17,8 +17,8 @@ DEFAULT_TIMEOUT_MINUTES = 30
 class Preferences(models.Model):
     class Rule(models.TextChoices):
         ASK = "ask", _("Спрашивать")
-        ARCHIVE = "archive", _("Сохранять в статистике")
-        DISCARD = "discard", _("Удалять без сохранения")
+        ARCHIVE = "archive", _("Сохранять в архив")
+        DISCARD = "discard", _("Удалять навсегда")
 
     class CurrencyPosition(models.TextChoices):
         AFTER = "after", _("После суммы")

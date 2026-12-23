@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load i18n static ui %}
-{% block title %}{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
+{% block title %}{% if client %}{% blocktrans with n=client.pk %}Клиент №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
 {% block content %}
   {% if client %}{% trans "К карточке клиента" as back_label %}{% back_link "clients:detail" back_label client.pk %}{% else %}{% trans "К списку клиентов" as back_label %}{% back_link "clients:list" back_label %}{% endif %}
-  <h1 class="h3 mb-3">{% if client %}{% trans "Изменить клиента" %}{% else %}{% trans "Новый клиент" %}{% endif %}</h1>
+  <h1 class="h3 mb-3">{% if client %}{% blocktrans with n=client.pk %}Клиент №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый клиент" %}{% endif %}</h1>
 
   <form method="post" class="form-narrow" data-guard novalidate>
     {% csrf_token %}

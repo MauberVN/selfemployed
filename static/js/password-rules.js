@@ -24,32 +24,41 @@
     var common = {};
     var timer = null;
 
+    // the three plural forms come from the server, separated by "|"
+    function plural(forms, n) {
+      var kind = new Intl.PluralRules(document.documentElement.lang || "ru").select(n);
+      return forms.split("|")[kind === "one" ? 0 : kind === "few" ? 1 : 2].replace("{n}", n);
+    }
+
+    // the line names ONE thing at a time: the first that is still missing
     function show() {
       var value = input.value;
-      var missing = [];
+      var missing = "";
       var isCommon = false;
+      var level = "";
       if (data.rules === "password") {
         isCommon = common[value] === true;
-        if (value.length < 8) missing.push(data.chars + " " + (8 - value.length));
-        if (/^\d*$/.test(value)) missing.push(data.digits);
-        var points = isCommon ? 10 : score(value);
-        if (missing.length) points = Math.min(points, 40);
+        if (value.length < 8) missing = plural(data.chars, 8 - value.length);
+        else if (/^\d*$/.test(value)) missing = data.digits;
+        // the bar does not depend on the list of common passwords, so it does not jump while typing
+        var points = score(value);
+        if (value.length < 8 || /^\d*$/.test(value)) points = Math.min(points, 40);
         bar.firstElementChild.style.width = points + "%";
         bar.setAttribute("aria-valuenow", String(points));
-        box.dataset.level = points < 45 ? "weak" : points < 75 ? "medium" : "strong";
+        level = box.dataset.level = points < 45 ? "weak" : points < 75 ? "medium" : "strong";
       } else {
         var normal = normalize(value);
         var words = normal ? normal.split(" ") : [];
         var distinct = words.filter(function (word, i) { return words.indexOf(word) === i; }).length;
-        if (distinct < 3) missing.push(data.words + " " + (3 - distinct));
-        if (normal.length < 16) missing.push(data.chars + " " + (16 - normal.length));
+        if (distinct < 3) missing = plural(data.words, 3 - distinct);
+        else if (normal.length < 16) missing = plural(data.chars, 16 - normal.length);
       }
-      var ok = value !== "" && !missing.length && !isCommon;
-      box.classList.toggle("is-ok", ok);
+      box.classList.toggle("is-ok", level === "strong" && !missing && !isCommon);
       hint.textContent = value === "" ? initial
+        : missing ? missing
         : isCommon ? data.common
-        : missing.length ? data.lead + " " + missing.join(", ") + "."
-        : data.rules === "password" ? data.okPassword : data.okPhrase;
+        : data.rules !== "password" ? data.okPhrase
+        : level === "strong" ? data.strong : level === "medium" ? data.good : data.okPassword;
     }
 
     function ask() {
@@ -87,5 +96,28 @@
       });
       [input, repeat].forEach(function (field) { field.addEventListener("input", function () { mark(false); }); });
     }
+  });
+})();
+
+/* A form with a new password or phrase is not sent while a field is empty: the empty fields turn
+   red and everything that was typed stays (the server never sends passwords back). */
+(function () {
+  var forms = [];
+  document.querySelectorAll("[data-rules]").forEach(function (box) {
+    var input = document.getElementById(box.dataset.for);
+    if (input && input.form && forms.indexOf(input.form) === -1) forms.push(input.form);
+  });
+  forms.forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      var empty = Array.prototype.filter.call(form.querySelectorAll("input[required]"), function (field) {
+        return !field.value;
+      });
+      if (!empty.length) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      empty.forEach(function (field) { field.classList.add("is-invalid"); });
+      empty[0].focus();
+    }, true);
+    form.addEventListener("input", function (event) { event.target.classList.remove("is-invalid"); });
   });
 })();

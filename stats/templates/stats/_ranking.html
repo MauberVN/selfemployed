@@ -2,13 +2,13 @@
 {# One ranked list of services: the value is written as text, the bar only repeats it. #}
 {# Parameters: rows (list of (row, bar percent)), caption, value_header, kind ("money" or "count"). #}
 {% if rows %}
-  <div class="table-surface" tabindex="0" role="region" aria-label="{{ caption }}">
-    <table class="table table-sm table-hover align-middle rank-table">
+  <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ caption }}">
+    <table class="table table-sm table-hover align-middle rank-table" data-sortable>
       <caption class="visually-hidden">{{ caption }}</caption>
       <thead>
         <tr>
           <th scope="col">{% trans "Услуга" %}</th>
-          <th scope="col" class="num">{{ value_header }}</th>
+          <th scope="col" class="num" data-sort>{{ value_header }}</th>
         </tr>
       </thead>
       <tbody>
@@ -18,12 +18,12 @@
               {{ row.name }}
               <span class="rank-bar" aria-hidden="true"><span style="width: {{ width }}%"></span></span>
             </th>
-            <td class="num">{% if kind == "money" %}{{ row.revenue|money }}{% else %}{{ row.orders_count }}{% endif %}</td>
+            <td class="num" data-value="{% if kind == 'money' %}{{ row.revenue|stringformat:'s' }}{% else %}{{ row.orders_count }}{% endif %}">{% if kind == "money" %}{{ row.revenue|money }}{% else %}{{ row.orders_count }}{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 {% else %}
-  <p class="text-secondary mb-0">{% trans "За этот период нет завершённых заказов." %}</p>
+  <p class="text-secondary mb-0">{% trans "За этот период нет завершённых заказов" %}</p>
 {% endif %}
