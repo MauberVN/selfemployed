@@ -146,3 +146,9 @@ import sys  # noqa: E402
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     PASSWORD_HASHERS = ["selfemployed.fast_hasher.FastPBKDF2PasswordHasher"]
     TEST_RUNNER = "core.testing.FrameRunner"
+
+# the address of a script or a style sheet changes when the file does (core/static_versions.py)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "core.static_versions.VersionedStaticStorage"},
+}

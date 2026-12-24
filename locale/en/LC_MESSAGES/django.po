@@ -1214,8 +1214,8 @@ msgid "сумма"
 msgstr "total"
 
 #: orders/templates/orders/archive_delete.html:11
-msgid "Запись исчезнет из статистики вместе с доходом по ней"
-msgstr "The record will disappear from the statistics together with its income"
+msgid "Запись исчезнет из статистики"
+msgstr "The record will disappear from the statistics"
 
 #: orders/templates/orders/archive_detail.html:3
 #: orders/templates/orders/archive_detail.html:7
