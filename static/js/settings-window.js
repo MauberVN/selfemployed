@@ -5,24 +5,27 @@
    <dialog>) the button is an ordinary link to the settings page. */
 (function () {
   var dialog = document.getElementById("settings-dialog");
-  var openers = document.querySelectorAll("[data-settings-open]");
-  if (!dialog || typeof dialog.showModal !== "function" || !openers.length) return;
+  if (!dialog || typeof dialog.showModal !== "function") return;
   var frame = dialog.querySelector("iframe");
 
-  // the page inside the frame reports a saved change: the page behind is loaded again at once and
-  // the window opens again on the same section, with the confirmation message if there was one
+  // the page inside the frame reports a saved change: the page behind shows it at once
   window.settingsChanged = function () {
-    var page = frame.contentWindow;
-    var section = page.document.querySelector("[data-section-field]");
-    var toasts = page.document.querySelector("[data-toasts]");
-    sessionStorage.setItem("se-settings", section ? section.value : "general");
-    if (toasts) sessionStorage.setItem("se-toasts", toasts.outerHTML);
-    window.location.reload();
+    window.seRefresh().then(function () {
+      var page = frame.contentDocument;
+      if (!dialog.open || !page) return;
+      var root = document.documentElement;
+      page.documentElement.setAttribute("data-bs-theme", root.getAttribute("data-bs-theme"));
+      // a new language: only the inside of the window is loaded again, on the same section
+      if (page.documentElement.lang !== root.lang) {
+        var section = page.querySelector("[data-section-field]");
+        frame.contentWindow.location.replace(dialog.dataset.src + "?section=" + (section ? section.value : "general"));
+      }
+    });
   };
 
-  function open(event, section) {
+  function open(event) {
     event.preventDefault();
-    frame.src = dialog.dataset.src + (section ? "?section=" + encodeURIComponent(section) : "");
+    frame.src = dialog.dataset.src;
     dialog.showModal();
   }
 
@@ -30,14 +33,10 @@
     frame.src = "about:blank";
   }
 
-  openers.forEach(function (link) { link.addEventListener("click", open); });
-  // reopened after a setting has been changed
-  var section = sessionStorage.getItem("se-settings");
-  var toasts = sessionStorage.getItem("se-toasts");
-  sessionStorage.removeItem("se-settings");
-  sessionStorage.removeItem("se-toasts");
-  if (toasts) document.body.insertAdjacentHTML("beforeend", toasts);  // toasts.js runs after this
-  if (section) open(new Event("click"), section);
+  // on the document: the navigation is replaced when the page is refreshed
+  document.addEventListener("click", function (event) {
+    if (event.target.closest("[data-settings-open]")) open(event);
+  });
   // closing the window asks first when the page inside has unsaved changes
   function tryClose() {
     var inside = null;

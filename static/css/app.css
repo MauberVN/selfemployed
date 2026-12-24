@@ -688,3 +688,14 @@ form.client-fields { max-width: none; }
 .cal-surface .fc .fc-daygrid-event { min-width: 0; max-width: 100%; overflow: hidden; }
 .cal-surface .fc .fc-event .cal-ev { flex: 1 1 0; width: 100%; overflow: hidden; }
 .cal-surface .fc .cal-ev-name { flex: 1 1 0; }
+
+/* whatever a button holds sits in its middle */
+.btn, .toast-close { display: inline-flex; align-items: center; justify-content: center; }
+.btn .bi { flex: none; vertical-align: 0; }
+[data-create-close], [data-settings-close] { width: 2.25rem; height: 2.25rem; padding: 0; }
+/* calendar: the whole line of an event (time and name or number) is cut at the edge of its cell */
+.cal-surface .fc .fc-daygrid-event-harness { min-width: 0; overflow: hidden; }
+.cal-surface .fc .fc-daygrid-event { display: block; }
+.cal-surface .fc .fc-event .cal-ev { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cal-surface .fc .cal-ev-time { margin-right: 0.25rem; }
+.cal-surface .fc .cal-ev-name { overflow: visible; }

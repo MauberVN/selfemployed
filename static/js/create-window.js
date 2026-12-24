@@ -74,10 +74,20 @@
     else finish();
   }
 
+  // the form was saved: stay (and refresh in place) or go to the page of the result
+  window.seDone = function (target) {
+    if (target && new URL(target, window.location.href).pathname !== window.location.pathname) {
+      window.location.assign(target);
+      return;
+    }
+    stale = true;
+    dialog.close();
+  };
+
   dialog.querySelector("[data-create-close]").addEventListener("click", close);
   dialog.addEventListener("cancel", function (event) { event.preventDefault(); close(); });
   dialog.addEventListener("click", function (event) { if (event.target === dialog) close(); });
   dialog.addEventListener("close", function () { frame.contentWindow.location.replace("about:blank");
-    if (stale) window.location.reload();
+    if (stale) { stale = false; window.seRefresh(); }
   });
 })();

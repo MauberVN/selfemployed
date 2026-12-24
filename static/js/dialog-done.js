@@ -1,7 +1,2 @@
-/* A form in the window has been saved: after adding, the page behind is loaded again where it
-   is; after editing, it goes to the result. */
-(function () {
-  var go = document.currentScript.dataset.go;
-  if (go) window.parent.location.assign(go);
-  else window.parent.location.reload();
-})();
+/* A form in the window has been saved: the page behind decides what to show. */
+window.parent.seDone(document.currentScript.dataset.go);
