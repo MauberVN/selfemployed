@@ -85,7 +85,7 @@ class SummaryRenderingTests(StatsTestCase):
 
     def test_counts_by_status(self):
         html = self.get(**NOVEMBER).content.decode()
-        block = html[html.index('id="counts-title"'):]
+        block = html[html.index('class="counts-list"'):]
         values = re.findall(r"<dd>(\d+)</dd>", block)
         self.assertEqual(values, ["9", "7", "2"])  # accepted, completed, canceled
 
@@ -141,9 +141,9 @@ class ChartTests(StatsTestCase):
     def test_the_step_follows_the_length_of_the_period(self):
         cases = [
             ("2026-11-02", "2026-11-08", "day", 7),
-            ("2026-11-01", "2026-11-30", "week", 6),
+            ("2026-11-01", "2026-11-30", "day", 30),
             ("2026-01-01", "2026-12-31", "month", 12),
-            ("2024-01-01", "2026-12-31", "year", 3),
+            ("2024-01-01", "2026-12-31", "month", 36),
         ]
         for start, end, unit, steps in cases:
             with self.subTest(unit=unit):
@@ -152,7 +152,7 @@ class ChartTests(StatsTestCase):
                 self.assertEqual(len(response.context["month_rows"]), steps)
 
     def test_a_step_that_does_not_fit_the_period_is_ignored(self):
-        self.assertEqual(self.get(**NOVEMBER, g="year").context["unit"], "week")
+        self.assertEqual(self.get(**NOVEMBER, g="year").context["unit"], "day")
 
     def test_months_of_the_period_are_marked(self):
         data = self.chart_data(self.get(**{"from": "2026-10-15", "to": "2026-12-02"}))
@@ -168,15 +168,16 @@ class ChartTests(StatsTestCase):
     def test_chart_has_a_text_alternative_and_a_table(self):
         html = self.get(**NOVEMBER).content.decode()
         self.assertRegex(html, r'<canvas id="income-chart" role="img" aria-label="Больше всего заработано')
-        self.assertIn("Данные по неделям", html)
+        self.assertIn("Данные по дням", html)
         self.assertIn('data-currency="Br"', html)
         self.assertIn("js/stats-chart.js", html)
         self.assertIn("vendor/chartjs/chart.umd.js", html)
 
-    def test_table_lists_the_newest_step_first_and_marks_the_period(self):
+    def test_table_lists_the_steps_in_order_and_marks_the_period(self):
         html = self.get(**NOVEMBER, g="day").content.decode()
-        table = html[html.index('id="months-title"'):html.index('id="counts-title"')]
-        self.assertLess(table.index("30.11.2026"), table.index("01.11.2026"))
+        table = html[html.index('id="months-title"'):html.index('id="top-revenue-title"')]
+        self.assertLess(table.index("01.11.2026"), table.index("30.11.2026"))
+        self.assertIn('data-sort="asc"', table)
         self.assertEqual(table.count("is-in-period"), 30)
         self.assertIn("(в периоде)", table)
 
@@ -289,9 +290,9 @@ class AccessibilityTests(StatsTestCase):
 
     def test_the_state_is_not_only_a_colour(self):
         html = self.get(**NOVEMBER).content.decode()
-        self.assertIn("заполненные точки на графике и полужирный шрифт в таблице", html)
+        self.assertIn("(в периоде)", html)
         css = open("static/css/app.css", encoding="utf-8").read()
-        self.assertIn(".table tbody tr.is-in-period > * { font-weight: 600; }", css)
+        self.assertNotIn(".table tbody tr.is-in-period > * { font-weight: 600; }", css)
 
     def test_app_css_keeps_colours_in_variables(self):
         css = open("static/css/app.css", encoding="utf-8").read()

@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% load i18n static ui %}
 {% block title %}{% if client %}{% blocktrans with n=client.pk %}Клиент №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый клиент" %}{% endif %}{% endblock %}
+{% block embedded_class %}is-form{% endblock %}
 {% block content %}
+  {% if not is_embedded %}
   {% if client %}{% trans "К карточке клиента" as back_label %}{% back_link "clients:detail" back_label client.pk %}{% else %}{% trans "К списку клиентов" as back_label %}{% back_link "clients:list" back_label %}{% endif %}
   <h1 class="h3 mb-3">{% if client %}{% blocktrans with n=client.pk %}Клиент №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый клиент" %}{% endif %}</h1>
+  {% endif %}
 
-  <form method="post" class="form-narrow" data-guard novalidate>
+  <form method="post" class="client-fields" data-guard novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
     {% if form.existing_client %}

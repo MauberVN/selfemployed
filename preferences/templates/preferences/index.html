@@ -22,6 +22,7 @@
 
         <section class="settings-panel{% if active == 'general' %} is-active{% endif %}" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-section="general">
           {% include "includes/field.html" with field=form.language inline=True hide_optional=True %}
+          {% include "includes/field.html" with field=form.theme inline=True hide_optional=True %}
           {% include "includes/field.html" with field=form.currency_choice inline=True %}
           {% include "includes/field.html" with field=form.currency_position inline=True %}
           {% include "includes/field.html" with field=form.decimal_separator inline=True %}
@@ -31,7 +32,7 @@
           {% include "includes/field.html" with field=form.completed_order_rule inline=True %}
           {% include "includes/field.html" with field=form.canceled_order_rule inline=True %}
           {% include "includes/field.html" with field=form.client_rule inline=True %}
-          <p class="form-text">{% blocktrans %}Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения{% endblocktrans %}</p>
+          <p class="form-text">{% blocktrans %}Заказы «Принят» всегда удаляются без сохранения{% endblocktrans %}</p>
         </section>
 
         <section class="settings-panel{% if active == 'login' %} is-active{% endif %}" role="tabpanel" id="panel-login" aria-labelledby="tab-login" data-section="login">

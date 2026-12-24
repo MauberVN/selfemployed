@@ -28,12 +28,6 @@
             </div>
           {% endfor %}
         </fieldset>
-        <div class="alert alert-danger gap-2 align-items-start replace-warning" role="note">
-          {% icon "exclamation-triangle-fill" "mt-1" %}
-          <div>
-            {% trans "Все текущие данные будут удалены и заменены данными из файла. Это нельзя отменить — сначала скачайте копию текущих данных выше. Если файл окажется неисправным, ничего не изменится." %}
-          </div>
-        </div>
         <button type="submit" class="btn btn-primary">{% trans "Восстановить" %}</button>
       </form>
     </div>

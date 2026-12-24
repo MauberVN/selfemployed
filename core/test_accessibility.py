@@ -32,7 +32,8 @@ class NavigationTests(LoggedIn):
     def test_aria_current_page_only_on_the_section_page(self):
         on_list = self.client.get(reverse("clients:list")).content.decode()
         self.assertIn('href="/clients/" aria-current="page"', on_list)
-        on_form = self.client.get(reverse("clients:create")).content.decode()
+        pk = Client.objects.create(phone="+375291234567").pk
+        on_form = self.client.get(reverse("clients:detail", args=[pk])).content.decode()
         self.assertIn('href="/clients/" aria-current="true"', on_form)
         self.assertNotIn('aria-current="page"', on_form)
 
@@ -135,8 +136,6 @@ class TableTests(LoggedIn):
         detail = self.client.get(reverse("clients:detail", args=[client.pk]))
         self.assertContains(detail, f"<title>{formatted} —")
         self.assertContains(detail, f'<h1 class="h3 mb-0">{formatted}</h1>')
-        delete = self.client.get(reverse("clients:delete", args=[client.pk]))
-        self.assertContains(delete, f"«{formatted}»")
 
     def test_dates_use_time_elements(self):
         client = Client.objects.create(phone="+375291234567", name="Иван")
@@ -148,7 +147,7 @@ class TableTests(LoggedIn):
     def test_names_are_links_with_wrapping_rules(self):
         css = open("static/css/app.css", encoding="utf-8").read()
         self.assertIn("overflow-wrap: anywhere", css)
-        self.assertIn("text-decoration: underline", css)
+        self.assertNotIn("text-decoration: underline", css)
 
 
 class EmptyStateTests(LoggedIn):
@@ -162,7 +161,7 @@ class EmptyStateTests(LoggedIn):
         Client.objects.create(phone="+375291234567")
         html = self.client.get(reverse("clients:list")).content.decode()
         self.assertEqual(html.count("btn btn-primary"), 1)
-        self.assertIn("Добавить</a>", html)
+        self.assertIn("Новый клиент</a>", html)
 
 
 class PaginationTests(LoggedIn):

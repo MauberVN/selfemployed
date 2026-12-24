@@ -16,7 +16,7 @@
       {% for value in statuses %}<input type="hidden" name="s" value="{{ value }}">{% endfor %}
       <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
-      {% if is_filtered %}<a class="btn btn-link" href="{% url 'orders:archive' %}">{% trans "Сбросить" %}</a>{% endif %}
+      {% if can_reset %}<a class="btn btn-link" href="{% url 'orders:archive' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
   {% endif %}
 

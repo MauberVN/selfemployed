@@ -1,0 +1,13 @@
+# Russian is the language of the source texts. This catalog holds only the texts with a number:
+# Russian has three forms, which the source (two forms) cannot express.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "У клиента есть %(n)s незавершённый заказ, он не попадёт в архив."
+msgid_plural "У клиента есть %(n)s незавершённых заказов, они не попадут в архив."
+msgstr[0] "У клиента есть %(n)s незавершённый заказ, он не попадёт в архив."
+msgstr[1] "У клиента есть %(n)s незавершённых заказа, они не попадут в архив."
+msgstr[2] "У клиента есть %(n)s незавершённых заказов, они не попадут в архив."

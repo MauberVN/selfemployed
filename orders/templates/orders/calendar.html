@@ -7,7 +7,6 @@
     <div class="d-flex flex-wrap gap-2">
       <a class="btn btn-outline-primary" href="{% url 'orders:index' %}">{% icon "list-ul" "me-1" %}{% trans "Список заказов" %}</a>
       <a class="btn btn-outline-primary" href="{% url 'orders:archive' %}">{% icon "archive" "me-1" %}{% trans "Архив" %}</a>
-      <a class="btn btn-primary" href="{% url 'orders:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>
     </div>
   </div>
 
@@ -30,7 +29,10 @@
 
   <section class="card" aria-labelledby="day-title">
     <div class="card-body">
-      <h2 class="h6" id="day-title" aria-live="polite"></h2>
+      <div class="day-head">
+        <h2 class="h6 mb-0" id="day-title" aria-live="polite"></h2>
+        <a class="btn btn-primary day-new" id="day-new" href="{% url 'orders:create' %}" data-create="order" data-title="{% trans 'Новый заказ' %}" aria-label="{% trans 'Новый заказ' %}" title="{% trans 'Новый заказ' %}">{% icon "plus-lg" %}</a>
+      </div>
       <ul class="day-list" id="day-list"></ul>
     </div>
   </section>

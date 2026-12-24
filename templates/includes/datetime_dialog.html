@@ -1,15 +1,10 @@
 {% load i18n tz ui %}
   {# The styled window for the dates. One window serves all date fields of the page. #}
   {% get_current_timezone as app_timezone %}
-  <dialog class="picker-dialog" id="datetime-dialog" aria-labelledby="picker-title" data-tz="{{ app_timezone }}"
-          data-apply="{% trans 'Применить' %}" data-clear="{% trans 'Очистить' %}" data-now="{% trans 'Сейчас' %}"
+  <dialog class="picker-dialog" id="datetime-dialog" data-label="{% trans 'Выбор даты' %}" data-tz="{{ app_timezone }}"
           data-prev="{% trans 'Предыдущий месяц' %}" data-next="{% trans 'Следующий месяц' %}"
           data-hour="{% trans 'Часы' %}" data-minute="{% trans 'Минуты' %}" data-open="{% trans 'Выбрать дату и время' %}">
     <form method="dialog" class="picker" novalidate>
-      <div class="picker-head">
-        <h2 class="h6 mb-0" id="picker-title"></h2>
-        <button type="button" class="btn btn-sm btn-outline-primary picker-close" data-picker-cancel aria-label="{% trans 'Закрыть' %}">{% icon "x-lg" %}</button>
-      </div>
       <div class="picker-month">
         <button type="button" class="btn btn-sm btn-outline-primary" data-picker-prev>{% icon "chevron-left" %}</button>
         <div class="picker-month-label" aria-live="polite" data-picker-month></div>
@@ -18,16 +13,13 @@
       <div class="picker-grid" role="grid" data-picker-grid></div>
       <div class="picker-time">
         <label class="form-label mb-0" for="picker-hour">{% trans "Время" %}</label>
-        <select class="form-select form-select-sm" id="picker-hour" data-picker-hour aria-label="{% trans 'Часы' %}"></select>
+        <input class="form-control form-control-sm picker-number" type="text" inputmode="numeric" maxlength="2" autocomplete="off" id="picker-hour" data-picker-hour aria-label="{% trans 'Часы' %}">
         <span aria-hidden="true">:</span>
-        <select class="form-select form-select-sm" id="picker-minute" data-picker-minute aria-label="{% trans 'Минуты' %}"></select>
+        <input class="form-control form-control-sm picker-number" type="text" inputmode="numeric" maxlength="2" autocomplete="off" id="picker-minute" data-picker-minute aria-label="{% trans 'Минуты' %}">
       </div>
       <div class="picker-actions">
-        <button type="button" class="btn btn-link px-0" data-picker-clear>{% trans "Очистить" %}</button>
-        <button type="button" class="btn btn-link px-0" data-picker-now>{% trans "Сейчас" %}</button>
-        <span class="flex-grow-1"></span>
+        <button type="button" class="btn btn-primary" data-picker-apply>{% trans "Сохранить" %}</button>
         <button type="button" class="btn btn-outline-primary" data-picker-cancel>{% trans "Отмена" %}</button>
-        <button type="button" class="btn btn-primary" data-picker-apply>{% trans "Применить" %}</button>
       </div>
     </form>
   </dialog>

@@ -38,7 +38,7 @@
       checkChoice(form);
       var cancel = document.createElement("button");
       cancel.type = "button";
-      cancel.className = "btn btn-outline-primary";
+      cancel.className = "btn btn-outline-primary act-cancel";
       cancel.textContent = dialog.dataset.cancel;
       cancel.addEventListener("click", function () { dialog.close(); });
       form.querySelector(".form-actions").appendChild(cancel);

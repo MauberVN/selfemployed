@@ -382,6 +382,10 @@ def restore_backup(raw: bytes, mode: str = MODE_REPLACE) -> dict:
     settings_instance = (
         _row_to_instance(Preferences, settings_rows[0], 1) if settings_rows else None
     )
+    if settings_instance is not None and "theme" not in settings_rows[0]:
+        # the same for an archive made before there was a choice of theme
+        current = Preferences.objects.filter(pk=settings_instance.pk).values_list("theme", flat=True)
+        settings_instance.theme = next(iter(current), settings_instance.theme)
     if settings_instance is not None and "language" not in settings_rows[0]:
         # An archive made before the language setting existed says nothing about it: keep the
         # language the person uses now instead of resetting the interface to the default one.

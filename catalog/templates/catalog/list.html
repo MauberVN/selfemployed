@@ -6,7 +6,7 @@
     <h1 class="h3 mb-0">{% trans "Услуги" %}</h1>
     <div class="d-flex flex-wrap gap-2">
       {% if has_active %}<a class="btn btn-outline-primary" href="{% url 'catalog:price_list' %}">{% icon "file-earmark-pdf" "me-1" %}{% trans "Скачать прайс-лист (PDF)" %}</a>{% endif %}
-      {% if total_count %}<a class="btn btn-primary" href="{% url 'catalog:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить" %}</a>{% endif %}
+      {% if total_count %}<a class="btn btn-primary" href="{% url 'catalog:create' %}" data-create="service" data-title="{% trans 'Новая услуга' %}">{% icon "plus-lg" "me-1" %}{% trans "Новая услуга" %}</a>{% endif %}
     </div>
   </div>
 
@@ -19,7 +19,7 @@
       {% for value in states %}<input type="hidden" name="f" value="{{ value }}">{% endfor %}
       <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
-      {% if is_filtered %}<a class="btn btn-link" href="{% url 'catalog:list' %}">{% trans "Сбросить" %}</a>{% endif %}
+      {% if can_reset %}<a class="btn btn-link" href="{% url 'catalog:list' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
   {% endif %}
 
@@ -58,7 +58,7 @@
       {% icon "tags" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Услуг пока нет" %}</p>
       <p class="text-secondary">{% trans "Добавьте первую услугу: название, цену и продолжительность. Они понадобятся для заказов." %}</p>
-      <a class="btn btn-primary" href="{% url 'catalog:create' %}">{% trans "Добавить" %}</a>
+      <a class="btn btn-primary" href="{% url 'catalog:create' %}" data-create="service" data-title="{% trans 'Новая услуга' %}">{% trans "Новая услуга" %}</a>
     </div></div>
   {% endif %}
 {% endblock %}

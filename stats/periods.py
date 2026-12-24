@@ -157,10 +157,8 @@ MIN_STEPS = {"day": 7, "week": 4, "month": 12, "year": 1}
 
 
 def default_unit(period: Period) -> str:
-    """The step shown when none is chosen: weeks for a month, years for a long period."""
-    units = chart_units(period)
-    days = (period.end - period.start).days + 1
-    return "week" if "week" in units else "year" if days > 366 else units[0]
+    """The step shown when none is chosen: the smallest one the period offers."""
+    return chart_units(period)[0]
 
 
 def _step_start(day: date, unit: str) -> date:

@@ -183,8 +183,8 @@ def delete_order(order: Order, archive: bool) -> Optional[ArchivedOrder]:
 def delete_client(client: Client, archive_orders: bool) -> ClientDeletionResult:
     """Delete a client together with all their orders.
 
-    archive_orders=True  - the orders go to the archive (statistics) first; not possible while
-                           the client has an order in the status "accepted".
+    archive_orders=True  - completed and canceled orders go to the archive (statistics) first;
+                           accepted orders are never archived, they are only deleted.
     archive_orders=False - the orders are deleted for good.
     """
     archived, deleted = _call(

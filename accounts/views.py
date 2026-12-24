@@ -84,7 +84,7 @@ def setup_passphrase(request):
             passphrase.set_passphrase(form.cleaned_data["phrase1"])
         request.session.pop(SETUP_KEY, None)
         login(request, user)
-        messages.success(request, _("Пароль и кодовая фраза заданы. Добро пожаловать!"))
+        messages.success(request, _("Пароль и кодовая фраза заданы. Всё готово к работе!"))
         return redirect("orders:index")
     return render(request, "accounts/setup_passphrase.html", {"form": form})
 

@@ -2,5 +2,5 @@
 {# Parameters: errors, error_id, link_url, link_text (a useful link, shown). #}
 {% if errors %}
 <span class="visually-hidden"{% if error_id %} id="{{ error_id }}_error"{% endif %} role="alert">{{ errors|join:" " }}</span>
-{% if link_url %}<a class="d-block mt-1" href="{{ link_url }}">{{ link_text }}</a>{% endif %}
+{% if link_url %}<a class="d-block mt-1" href="{{ link_url }}" target="_top">{{ link_text }}</a>{% endif %}
 {% endif %}

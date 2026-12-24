@@ -428,17 +428,16 @@ class DeleteRuleTests(order_tests.OrdersTestCase):
     def test_ask_keeps_the_choice(self):
         order = self.closed_order()
         html = self.client.get(reverse("orders:delete", args=[order.pk])).content.decode()
-        self.assertIn('id="mode-archive"', html)
-        self.assertIn('id="mode-discard"', html)
+        self.assertIn('value="archive">', html)
+        self.assertIn('value="discard">', html)
 
     def test_archive_rule_fixes_the_choice(self):
         self.set_rules(completed_order_rule="archive")
         order = self.closed_order()
         response = self.client.get(reverse("orders:delete", args=[order.pk]))
         html = response.content.decode()
-        self.assertNotIn('id="mode-archive"', html)
-        self.assertIn("сохранён в статистике", html)
-        self.assertIn(reverse("preferences:index"), html)
+        self.assertNotIn("act-archive", html)
+        self.assertIn("Заказ попадёт в архив", html)
         self.client.post(reverse("orders:delete", args=[order.pk]), {"mode": "archive"})
         self.assertFalse(Order.objects.filter(pk=order.pk).exists())
         self.assertEqual(ArchivedOrder.objects.count(), 1)
@@ -489,7 +488,7 @@ class DeleteRuleTests(order_tests.OrdersTestCase):
         order = self.closed_order()
         url = reverse("clients:delete", args=[self.ivan.pk])
         html = self.client.get(url).content.decode()
-        self.assertNotIn('id="mode-archive"', html)
+        self.assertNotIn("act-archive", html)
         self.client.post(url, {})
         self.assertFalse(Client.objects.filter(pk=self.ivan.pk).exists())
         self.assertEqual(ArchivedOrder.objects.count(), 1)
@@ -504,20 +503,19 @@ class DeleteRuleTests(order_tests.OrdersTestCase):
         self.assertEqual(ArchivedOrder.objects.count(), 0)
         self.assertEqual(Order.objects.count(), 0)
 
-    def test_client_rule_does_not_apply_while_an_order_is_accepted(self):
+    def test_client_rule_does_not_touch_accepted_orders(self):
         self.set_rules(client_rule="archive")
         self.order()
         url = reverse("clients:delete", args=[self.ivan.pk])
-        html = self.client.get(url).content.decode()
-        self.assertIn('id="mode-discard"', html)  # the explicit choice stays
+        self.assertNotIn('name="mode"', self.client.get(url).content.decode())
         self.client.post(url, {})
-        self.assertTrue(Client.objects.filter(pk=self.ivan.pk).exists())
-        self.assertEqual(Order.objects.count(), 1)
+        self.assertFalse(Client.objects.filter(pk=self.ivan.pk).exists())
+        self.assertEqual(ArchivedOrder.objects.count(), 0)
 
     def test_client_rule_ask_keeps_the_choice(self):
         self.closed_order()
         html = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
-        self.assertIn('id="mode-archive"', html)
+        self.assertIn('value="archive">', html)
 
 
 class SettingsWindowTests(LoggedIn):

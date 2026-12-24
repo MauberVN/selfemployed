@@ -43,7 +43,7 @@
   --se-field-border: #64748B;
   /* hover: buttons and fields "light up" (brighter colour and a soft glow) */
   --se-primary-lit: #2F5BE0;
-  --se-danger-lit: #E02D2D;
+  --se-danger-lit: #991B1B;
   --se-glow: rgba(59, 130, 246, 0.5);
   --se-glow-danger: rgba(220, 38, 38, 0.45);
   --se-glow-soft: rgba(30, 64, 175, 0.18);
@@ -55,6 +55,7 @@
   --se-danger-press: #A91B1B;
   --se-period-row: #EFF4FF;
   --se-accent-hover: #B45309;
+  --se-disabled-bg: #E2E8F0;
 }
 
 /* ---------- Переопределение переменных Bootstrap ---------- */
@@ -112,8 +113,8 @@
 .btn-danger {
   --bs-btn-bg: #DC2626;
   --bs-btn-border-color: #DC2626;
-  --bs-btn-hover-bg: #E02D2D;
-  --bs-btn-hover-border-color: #E02D2D;
+  --bs-btn-hover-bg: #991B1B;
+  --bs-btn-hover-border-color: #991B1B;
   --bs-btn-active-bg: #A91B1B;
   --bs-btn-active-border-color: #A91B1B;
   --bs-btn-focus-shadow-rgb: 220, 38, 38;
@@ -130,8 +131,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 
 /* ---------- Поверхности ---------- */
 .card {
-  --bs-card-bg: #FFFFFF;
-  --bs-card-border-color: #BBD0F4;
+  --bs-card-bg: var(--se-surface);
+  --bs-card-border-color: var(--se-border);
   --bs-card-border-radius: 0.5rem;
   box-shadow: none;
 }
@@ -139,7 +140,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .modal-content { box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); border-radius: 0.75rem; }
 
 /* ---------- Поля форм: рамка контрастна (≥ 3:1) ---------- */
-.form-control, .form-select { border-color: #64748B; }
+.form-control, .form-select { border-color: var(--se-field-border); }
 .form-control:focus, .form-select:focus {
   border-color: #1E40AF;
 }
@@ -149,14 +150,14 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .form-check-input:hover:not(:disabled):not(.is-invalid) {
   border-color: var(--se-primary);
 }
-.form-control:disabled, .form-select:disabled { background-color: #E2E8F0; }
+.form-control:disabled, .form-select:disabled { background-color: var(--se-disabled-bg); }
 .form-check-input { border-color: #64748B; }
 .form-check-input:checked { background-color: #1E40AF; border-color: #1E40AF; }
 
 /* ---------- Навигация ---------- */
-.navbar .nav-link { color: #475569; font-weight: 500; }
-.navbar .nav-link:hover { color: #1E40AF; }
-.navbar .nav-link.active { color: #1E40AF; box-shadow: inset 0 -2px 0 #1E40AF; }
+.navbar .nav-link { color: var(--se-text-muted); font-weight: 500; }
+.navbar .nav-link:hover { color: var(--se-primary); }
+.navbar .nav-link.active { color: var(--se-primary); box-shadow: inset 0 -2px 0 var(--se-primary); }
 @media (forced-colors: active) {
   .navbar .nav-link.active { border-bottom: 2px solid LinkText; }
 }
@@ -197,3 +198,52 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Тёмная тема (выбирается в настройках, <html data-bs-theme="dark">) ----------
+   Те же токены с другими значениями. --se-primary здесь светлый: он служит цветом текста и рамок,
+   а на залитых им элементах текст берёт --se-surface (тёмный). Кнопки остаются синими с белым. */
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --se-primary: #93B4FF;
+  --se-primary-hover: #AFC8FF;
+  --se-primary-active: #C7D8FF;
+  --se-primary-lit: #B4CAFF;
+  --se-danger: #F87171;
+  --se-bg: #0B1220;
+  --se-surface: #131C2E;
+  --se-text: #E5EAF3;
+  --se-text-muted: #A7B4CA;
+  --se-border: #2C3B5C;
+  --se-field-border: #6B7C9E;
+  --se-success-text: #86EFAC;
+  --se-tint: rgba(226, 232, 240, 0.1);
+  --se-backdrop: rgba(0, 0, 0, 0.65);
+  --se-overdue-row: #2E2611;
+  --se-invalid-bg: #3A1B1F;
+  --se-period-row: #1B2946;
+  --se-disabled-bg: #222D42;
+  --se-accepted-bg: #1E3A70;  --se-accepted-fg: #DBEAFE;
+  --se-overdue-bg:  #5A3A0A;  --se-overdue-fg:  #FDE68A;
+  --se-soon-bg:     #93B4FF;  --se-soon-fg:     #0B1220;
+  --bs-primary: #93B4FF;
+  --bs-primary-rgb: 147, 180, 255;
+  --bs-body-bg: #0B1220;
+  --bs-body-bg-rgb: 11, 18, 32;
+  --bs-body-color: #E5EAF3;
+  --bs-body-color-rgb: 229, 234, 243;
+  --bs-secondary-color: #A7B4CA;
+  --bs-border-color: #2C3B5C;
+  --bs-link-color: #93B4FF;
+  --bs-link-color-rgb: 147, 180, 255;
+  --bs-link-hover-color: #C7D8FF;
+  --bs-link-hover-color-rgb: 199, 216, 255;
+}
+[data-bs-theme="dark"] .btn-primary { --bs-btn-bg: #2F5BE0; --bs-btn-border-color: #2F5BE0; --bs-btn-hover-bg: #4A73EE; --bs-btn-hover-border-color: #4A73EE; --bs-btn-disabled-bg: #2F5BE0; --bs-btn-disabled-border-color: #2F5BE0; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #93B4FF; --bs-btn-border-color: #93B4FF; --bs-btn-hover-bg: #2F5BE0; --bs-btn-hover-border-color: #2F5BE0; --bs-btn-disabled-color: #93B4FF; --bs-btn-disabled-border-color: #93B4FF; }
+[data-bs-theme="dark"] .status-completed { background: #14432A; color: #BBF7D0; }
+[data-bs-theme="dark"] .status-canceled { background: #2A3550; color: #CBD5E1; }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: #2F5BE0; border-color: #2F5BE0; }
+
+/* кнопка «Выберите файл» — синяя, как остальные основные кнопки */
+.import-form input[type="file"]::file-selector-button { color: #FFFFFF; background: #1E40AF; }
+.import-form input[type="file"]:hover::file-selector-button { background: #2F5BE0; }

@@ -89,14 +89,6 @@ class ClientListTests(LoggedInTestCase):
         response = self.client.get(reverse("clients:list"), {"q": "29 123"})
         self.assertEqual(self.names(response), ["Иван"])
 
-    def test_filter_with_accepted_orders(self):
-        response = self.client.get(reverse("clients:list"), {"f": "active"})
-        self.assertEqual(self.names(response), ["Иван"])
-
-    def test_filter_without_orders(self):
-        response = self.client.get(reverse("clients:list"), {"f": "none"})
-        self.assertEqual(self.names(response), ["+375331000000", "Анна"])
-
     def test_nothing_found_message(self):
         response = self.client.get(reverse("clients:list"), {"q": "нет такого"})
         self.assertContains(response, "Никого не нашли")
@@ -155,13 +147,18 @@ class ClientDeleteTests(LoggedInTestCase):
         self.assertRedirects(self.client.post(url), reverse("clients:list"))
         self.assertFalse(Client.objects.exists())
 
-    def test_archive_is_the_default_when_all_orders_are_closed(self):
+    def test_closed_orders_offer_the_archive_or_deletion(self):
         self.closed_order("completed")
         self.closed_order("canceled")
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
-        self.assertEqual(response.context["default_mode"], "archive")
-        self.assertContains(response, "Удалить и сохранить в архив")
+        self.assertContains(response, "Вы уверены?")
+        self.assertContains(response, 'value="archive">В архив</button>')
+        self.assertContains(response, 'value="discard">Удалить</button>')
+        self.assertNotContains(response, "незаверш")
+        # "to the archive" is first in the page: Enter never deletes without saving
+        html = response.content.decode()
+        self.assertLess(html.index('value="archive"'), html.index('value="discard"'))
         self.client.post(url, {"mode": "archive"})
         self.assertFalse(Client.objects.exists())
         self.assertEqual(ArchivedOrder.objects.count(), 2)
@@ -174,37 +171,36 @@ class ClientDeleteTests(LoggedInTestCase):
         self.assertFalse(ArchivedOrder.objects.exists())
         self.assertFalse(OrderItem.objects.exists())
 
-    def test_archiving_is_blocked_while_an_order_is_accepted(self):
+    def test_only_accepted_orders_give_no_choice(self):
         create_order(self.client_obj, [OrderItemData(self.service, 1)])
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
-        self.assertFalse(response.context["archive_allowed"])
-        self.assertIsNone(response.context["default_mode"])  # nothing is preselected
-        self.assertContains(response, "Недоступно")
-        # a forged request still cannot archive: the database refuses and nothing is changed
-        blocked = self.client.post(url, {"mode": "archive"})
-        self.assertRedirects(blocked, url)
-        self.assertTrue(Client.objects.exists())
-        self.assertTrue(Order.objects.exists())
+        self.assertContains(response, "1 незавершённый заказ, он не попадёт в архив")
+        self.assertNotContains(response, 'value="archive"')
+        self.client.post(url, {"mode": "archive"})  # nothing to archive, even when forged
+        self.assertFalse(Client.objects.exists())
+        self.assertFalse(ArchivedOrder.objects.exists())
 
-    def test_explicit_choice_is_required_when_the_client_has_orders(self):
-        create_order(self.client_obj, [OrderItemData(self.service, 1)])
+    def test_closed_orders_are_archived_beside_accepted_ones(self):
+        for _ in range(2):
+            create_order(self.client_obj, [OrderItemData(self.service, 1)])
+        self.closed_order("completed")
+        url = reverse("clients:delete", args=[self.client_obj.pk])
+        response = self.client.get(url)
+        self.assertContains(response, "2 незавершённых заказа, они не попадут в архив")
+        self.assertContains(response, "Что делать с остальными?")
+        self.client.post(url, {"mode": "archive"})
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(list(ArchivedOrder.objects.values_list("status", flat=True)), ["completed"])
+
+    def test_explicit_choice_is_required_for_closed_orders(self):
+        self.closed_order("completed")
         url = reverse("clients:delete", args=[self.client_obj.pk])
         for data in ({}, {"mode": "whatever"}):
             with self.subTest(data=data):
-                response = self.client.post(url, data)
-                self.assertEqual(response.status_code, 200)
-                self.assertContains(response, "Выберите, что сделать с заказами клиента")
-                self.assertContains(response, 'role="alert"')
+                self.assertEqual(self.client.post(url, data).status_code, 200)
                 self.assertTrue(Client.objects.exists())
                 self.assertTrue(Order.objects.exists())
-
-    def test_discard_card_names_the_consequence_and_the_button(self):
-        self.closed_order("completed")
-        response = self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
-        self.assertContains(response, "будут удалены навсегда")
-        self.assertContains(response, ">Удалить</button>")
-        self.assertContains(response, "alert alert-danger")
 
     def test_the_back_link_replaces_the_cancel_button(self):
         self.closed_order("completed")
@@ -212,11 +208,18 @@ class ClientDeleteTests(LoggedInTestCase):
         self.assertNotIn(">Отмена</a>", html)
         self.assertIn("breadcrumb-back", html)
 
-    def test_unavailable_archive_reason_is_linked_to_the_group(self):
-        create_order(self.client_obj, [OrderItemData(self.service, 1)])
-        response = self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
-        self.assertContains(response, '<fieldset class="d-grid gap-2 mb-3" aria-describedby="mode-archive-help">')
-
     def test_get_does_not_delete(self):
         self.client.get(reverse("clients:delete", args=[self.client_obj.pk]))
         self.assertTrue(Client.objects.exists())
+
+
+class ClientDeletePluralTests(LoggedInTestCase):
+    def test_the_noun_agrees_with_the_number(self):
+        from django.utils.translation import ngettext, override
+
+        one = "У клиента есть %(n)s незавершённый заказ, он не попадёт в архив."
+        many = "У клиента есть %(n)s незавершённых заказов, они не попадут в архив."
+        with override("ru"):
+            for n, ending in ((1, "заказ,"), (2, "заказа,"), (5, "заказов,"), (11, "заказов,"), (21, "заказ,"), (22, "заказа,")):
+                with self.subTest(n=n):
+                    self.assertIn(ending, ngettext(one, many, n) % {"n": n})

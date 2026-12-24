@@ -92,10 +92,6 @@ msgstr "The phrase is too long: at most %(n)d characters"
 msgid "Кодовая фраза не должна совпадать с паролем"
 msgstr "The passphrase must not be the same as the password"
 
-#: accounts/templates/accounts/_language_switch.html:2 preferences/forms.py:48
-msgid "Язык / Language"
-msgstr "Language / Язык"
-
 #: accounts/templates/accounts/_passphrase_form.html:11
 #: accounts/templates/accounts/forgot.html:20
 #: accounts/templates/accounts/setup_passphrase.html:16
@@ -252,10 +248,6 @@ msgstr "%(n)d s"
 msgid "%(base)s. Следующая попытка — через %(wait)s"
 msgstr "%(base)s. The next attempt is in %(wait)s"
 
-#: accounts/views.py:87
-msgid "Пароль и кодовая фраза заданы. Добро пожаловать!"
-msgstr "The password and passphrase are set. Welcome!"
-
 #: accounts/views.py:131 preferences/views.py:121
 msgid "Пароль изменён"
 msgstr "The password has been changed"
@@ -405,10 +397,6 @@ msgstr "Download the backup"
 #: backup/templates/backup/_sections.html:17
 msgid "Восстановить данные из файла"
 msgstr "Restore data from a file"
-
-#: backup/templates/backup/_sections.html:34
-msgid "Все текущие данные будут удалены и заменены данными из файла. Это нельзя отменить — сначала скачайте копию текущих данных выше. Если файл окажется неисправным, ничего не изменится."
-msgstr "All current data will be deleted and replaced with the data from the file. This cannot be undone — first download a copy of the current data above. If the file turns out to be faulty, nothing will change."
 
 #: backup/templates/backup/_sections.html:37
 msgid "Восстановить"
@@ -777,11 +765,6 @@ msgstr "Delete the client “%(name)s”?"
 msgid "У клиента нет заказов. Будет удалена только его карточка."
 msgstr "The client has no orders. Only their record will be deleted."
 
-#: clients/templates/clients/delete.html:14
-#, python-format
-msgid "Заказов у клиента: %(total)s"
-msgstr "Orders of the client: %(total)s"
-
 #: clients/templates/clients/delete.html:15 core/templatetags/ui.py:29
 #: orders/models.py:24 orders/templates/orders/archive_detail.html:13
 #: orders/templates/orders/list.html:24
@@ -816,10 +799,6 @@ msgstr "The client and their orders (total: %(total)s) will be deleted for good.
 #: orders/templates/orders/delete.html:16
 msgid "Изменить правило в настройках"
 msgstr "Change the rule in the settings"
-
-#: clients/templates/clients/delete.html:27
-msgid "Что сделать с заказами клиента"
-msgstr "What to do with the client’s orders"
 
 #: clients/templates/clients/delete.html:33
 #: orders/templates/orders/delete.html:26
@@ -1635,10 +1614,6 @@ msgstr "Order “Completed”"
 msgid "Заказ «Отменён»"
 msgstr "Order “Canceled”"
 
-#: preferences/forms.py:51
-msgid "Клиент, все заказы которого завершены или отменены"
-msgstr "A client whose orders are all completed or canceled"
-
 #: preferences/forms.py:52
 msgid "Положение знака"
 msgstr "Symbol position"
@@ -1692,10 +1667,6 @@ msgstr "Settings"
 #: preferences/templates/preferences/index.html:8
 msgid "Разделы настроек"
 msgstr "Settings sections"
-
-#: preferences/templates/preferences/index.html:34
-msgid "Заказ «Принят» и клиент с такими заказами всегда удаляются без сохранения"
-msgstr "An “Accepted” order and a client with such orders are always deleted without saving"
 
 #: preferences/templates/preferences/index.html:46
 #: preferences/templates/preferences/index.html:52
@@ -1865,10 +1836,6 @@ msgstr "There are no closed orders"
 #: stats/templates/stats/index.html:90
 msgid "Шаг графика"
 msgstr "Chart step"
-
-#: stats/templates/stats/index.html:98
-msgid "Выбранный период: заполненные точки на графике и полужирный шрифт в таблице."
-msgstr "The chosen period: filled points on the chart and bold figures in the table."
 
 #: stats/templates/stats/index.html:99
 #, python-format
@@ -2041,21 +2008,6 @@ msgstr "Close"
 msgid "Скрыть"
 msgstr "Hide"
 
-#: templates/includes/datetime_dialog.html:5
-#: templates/includes/datetime_dialog.html:30
-msgid "Применить"
-msgstr "Apply"
-
-#: templates/includes/datetime_dialog.html:5
-#: templates/includes/datetime_dialog.html:26
-msgid "Очистить"
-msgstr "Clear"
-
-#: templates/includes/datetime_dialog.html:5
-#: templates/includes/datetime_dialog.html:27
-msgid "Сейчас"
-msgstr "Now"
-
 #: templates/includes/datetime_dialog.html:7
 #: templates/includes/datetime_dialog.html:21
 msgid "Часы"
@@ -2182,3 +2134,59 @@ msgstr "The changes will not be saved"
 
 msgid "Не сохранять"
 msgstr "Don’t save"
+
+msgid "Выбор даты"
+msgstr "Date selection"
+
+msgid "Что делать с остальными?"
+msgstr "What should happen to the rest?"
+
+msgid "Что делать с заказами клиента?"
+msgstr "What should happen to the client’s orders?"
+
+msgid "Что делать с заказом?"
+msgstr "What should happen to the order?"
+
+msgid "Завершённые и отменённые заказы попадут в архив."
+msgstr "Completed and canceled orders will go to the archive."
+
+msgid "Завершённые и отменённые заказы будут удалены навсегда."
+msgstr "Completed and canceled orders will be deleted forever."
+
+msgid "Незавершённый заказ не попадёт в архив."
+msgstr "An unfinished order does not go to the archive."
+
+msgid "Заказ попадёт в архив."
+msgstr "The order will go to the archive."
+
+msgid "Заказ будет удалён навсегда."
+msgstr "The order will be deleted forever."
+
+msgid "В архив"
+msgstr "To the archive"
+
+msgid "Светлая"
+msgstr "Light"
+
+msgid "Тёмная"
+msgstr "Dark"
+
+msgid "Тема"
+msgstr "Theme"
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Завершённые и отменённые заказы удаляемого клиента"
+msgstr "Completed and canceled orders of a deleted client"
+
+msgid "Заказы «Принят» всегда удаляются без сохранения"
+msgstr "“Accepted” orders are always deleted without being saved"
+
+msgid "Пароль и кодовая фраза заданы. Всё готово к работе!"
+msgstr "The password and the code phrase are set. Everything is ready!"
+
+msgid "У клиента есть %(n)s незавершённый заказ, он не попадёт в архив."
+msgid_plural "У клиента есть %(n)s незавершённых заказов, они не попадут в архив."
+msgstr[0] "The client has %(n)s unfinished order, it will not go to the archive."
+msgstr[1] "The client has %(n)s unfinished orders, they will not go to the archive."

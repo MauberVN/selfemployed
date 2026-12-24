@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% load i18n ui %}
+{% load static i18n ui %}
 {% block title %}{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}{% endblock %}
+{% block embedded_class %}is-form{% endblock %}
 {% block content %}
+  {% if not is_embedded %}
   {% trans "К списку услуг" as back_label %}{% back_link "catalog:list" back_label %}
   <div class="page-header">
     <h1 class="h3 mb-0">{% if service %}{% trans "Изменить услугу" %}{% else %}{% trans "Новая услуга" %}{% endif %}</h1>
   </div>
+  {% endif %}
 
   <form method="post" class="form-narrow" data-guard novalidate>
     {% csrf_token %}
@@ -48,3 +51,4 @@
     </div>
   {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/duration-fields.js' %}" defer></script>{% endblock %}

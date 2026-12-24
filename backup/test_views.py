@@ -82,11 +82,11 @@ class AccessTests(BackupPageTestCase):
 
 
 class PageTests(BackupPageTestCase):
-    def test_page_offers_both_modes_and_warns_about_replacing(self):
+    def test_page_offers_both_modes(self):
         page = self.client.get(reverse("backup:index"))
         self.assertContains(page, 'value="merge" checked')
         self.assertContains(page, 'value="replace"')
-        self.assertContains(page, "Все текущие данные будут удалены")
+        self.assertContains(page, "Восстановить")
         self.assertNotContains(page, "Пароль архива")
 
     def test_page_shows_both_forms_and_the_current_counts(self):

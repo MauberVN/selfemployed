@@ -14,7 +14,10 @@ from django.urls import reverse
 
 class SettingsFrameClient(Client):
     def generic(self, method, path, *args, **extra):
-        if path.startswith(reverse("preferences:index")):
+        # the "add" forms (…/new/) are read only inside their window; sending them is not marked,
+        # so that the tests see the ordinary redirect
+        form_window = method == "GET" and path.split("?")[0].endswith("/new/")
+        if form_window or path.startswith(reverse("preferences:index")):
             extra.setdefault("HTTP_SEC_FETCH_DEST", "iframe")
         return super().generic(method, path, *args, **extra)
 

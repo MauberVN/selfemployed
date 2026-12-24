@@ -45,7 +45,6 @@
   background: var(--se-surface);
   border-bottom: 1px solid var(--se-border);
 }
-.app-navbar .navbar-brand { font-weight: 600; color: var(--se-text); }
 .nav-logout, .nav-settings { background: none; border: 0; }
 .nav-tools { display: flex; align-items: center; gap: 0; }
 /* "Настройки" and "Выход": the same size of highlight and the same spacing as the section links */
@@ -112,31 +111,13 @@ tr.is-inactive td { color: var(--se-text-muted); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 .form-text { color: var(--se-text-muted); }
 .duration-row { display: flex; gap: 0.75rem; }
-.duration-row > div { flex: 1 1 0; min-width: 0; }
+.duration-row > div { flex: 0 0 6rem; }
 
 /* ---------- Карточки и пустые состояния ---------- */
 .empty-state { padding: 2.5rem 1rem; text-align: center; }
 .detail-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.5rem; margin: 0; }
 .detail-list dt { font-weight: 500; color: var(--se-text-muted); }
 .detail-list dd { margin: 0; overflow-wrap: anywhere; }
-
-/* ---------- Диалог удаления ---------- */
-.choice-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.625rem;
-  align-items: start;
-  padding: 0.875rem 1rem;
-  background: var(--se-surface);
-  border: 1px solid var(--se-field-border);
-  border-radius: 0.5rem;
-}
-/* the radio sits beside both lines, so wrapped text keeps its indent */
-.choice-card .form-check-input { grid-row: 1 / span 2; margin-top: 0.3rem; }
-.choice-card > :not(.form-check-input) { grid-column: 2; }
-.choice-card:has(input:checked) { border-color: var(--se-primary); box-shadow: inset 0 0 0 1px var(--se-primary); }
-.choice-card:focus-within { border-color: var(--se-primary); }
-.choice-card:has(input:disabled) { border-color: var(--se-border); color: var(--se-text-muted); cursor: default; }
 
 /* ---------- Заголовки и пагинация ---------- */
 h1, h2, h3 { text-wrap: balance; }
@@ -239,9 +220,9 @@ details > summary { cursor: pointer; }
 /* the line under the last row would make the table one pixel taller than its frame: a useless scrollbar */
 .scroll-y .table > tbody > tr:last-child > * { border-bottom-width: 0; }
 .scroll-y thead th { position: sticky; top: 0; z-index: 1; background: var(--se-surface); }
-/* only the figures of the chosen period are bold, not the first column */
 .table tbody th[scope="row"] { font-weight: 400; }
-.table tbody tr.is-in-period > * { font-weight: 600; }
+/* the chosen period: a tinted row, without bold */
+.table tbody tr.is-in-period > * { font-weight: 400; }
 .table > tbody > tr.is-in-period { --bs-table-bg: var(--se-period-row); }
 .rank-table th[scope="row"] { font-weight: 400; overflow-wrap: anywhere; }
 .rank-bar { display: block; height: 0.375rem; margin-top: 0.25rem; overflow: hidden; background: var(--se-border); border-radius: 999px; }
@@ -319,7 +300,7 @@ details > summary { cursor: pointer; }
   border-radius: 999px; background: var(--se-primary); color: var(--se-surface);
 }
 .cal-surface .fc .fc-timegrid-slot { height: 2rem; }
-.cal-surface .fc .fc-more-link { padding: 0 0.25rem; font-weight: 500; color: var(--se-primary); text-decoration: underline; }
+.cal-surface .fc .fc-more-link { padding: 0 0.25rem; font-weight: 500; color: var(--se-primary); }
 
 /* events: colour pair + icon + text */
 .cal-surface .fc .fc-event {
@@ -329,14 +310,17 @@ details > summary { cursor: pointer; }
 .cal-surface .fc .fc-event.cal-ontime  { --fc-event-bg-color: var(--se-accepted-bg); --fc-event-border-color: var(--se-accepted-fg); --fc-event-text-color: var(--se-accepted-fg); }
 .cal-surface .fc .fc-event.cal-overdue { --fc-event-bg-color: var(--se-overdue-bg);  --fc-event-border-color: var(--se-overdue-fg);  --fc-event-text-color: var(--se-overdue-fg); }
 .cal-surface .fc .fc-event.cal-soon    { --fc-event-bg-color: var(--se-soon-bg);     --fc-event-border-color: var(--se-soon-bg);     --fc-event-text-color: var(--se-soon-fg); }
-.cal-surface .fc .fc-event:hover { filter: none; text-decoration: underline; }
+.cal-surface .fc .fc-event:hover { filter: none; }
+/* the chips only show what is planned: a click goes to the day under them */
+.cal-surface .fc .fc-daygrid-event-harness { pointer-events: none; }
+.cal-surface .fc .fc-event { cursor: default; }
 .cal-ev { display: flex; align-items: center; gap: 0.25rem; min-width: 0; padding: 0.0625rem 0.3125rem; }
 .cal-ev .bi { flex: none; }
 .cal-ev-time { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
 .cal-ev-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* the "today" button is a dot between the arrows */
-.cal-surface .fc .fc-today-button::after { content: ""; display: block; width: 0.5rem; height: 0.5rem; margin: auto; border-radius: 50%; background: currentColor; }
+.cal-surface .fc .fc-now-button::after { content: ""; display: block; width: 0.5rem; height: 0.5rem; margin: auto; border-radius: 50%; background: currentColor; }
 .cal-surface .fc .fc-daygrid-day { cursor: pointer; }
 .cal-surface .fc .fc-daygrid-day.is-selected .fc-daygrid-day-frame { box-shadow: inset 0 0 0 2px var(--se-primary); }
 
@@ -352,7 +336,6 @@ details > summary { cursor: pointer; }
 }
 
 /* ---------- Окно выбора даты ---------- */
-.datetime-field .form-control[readonly] { background-color: var(--se-surface); cursor: pointer; }
 dialog::backdrop { background: var(--se-backdrop); }
 .picker-dialog {
   width: min(23rem, calc(100vw - 2rem));
@@ -363,7 +346,6 @@ dialog::backdrop { background: var(--se-backdrop); }
   color: var(--se-text);
 }
 .picker { padding: 1rem; }
-.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .picker-month { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
 .picker-month-label { font-weight: 600; }
 .picker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 0.75rem; }
@@ -383,8 +365,8 @@ dialog::backdrop { background: var(--se-backdrop); }
 .picker-day:hover { color: var(--se-surface); background: var(--se-primary-lit); }
 .picker-day.is-selected { color: var(--se-surface); background: var(--se-primary); font-weight: 600; }
 .picker-time { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
-.picker-time .form-select { width: 4.5rem; }
-.picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.picker-time .picker-number { width: 3.5rem; text-align: center; }
+.picker-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
 
 /* ---------- Окно настроек ---------- */
 .settings-dialog {
@@ -423,7 +405,7 @@ dialog::backdrop { background: var(--se-backdrop); }
   transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 .settings-tab:hover { color: var(--se-primary); background: var(--se-border); }
-.settings-tab:focus-visible { color: var(--se-primary); text-decoration: underline; }
+.settings-tab:focus-visible { color: var(--se-primary); background: var(--se-tint); }
 .settings-tab.is-active:focus-visible { color: var(--se-surface); }
 .settings-tab.is-active { color: var(--se-surface); background: var(--se-primary); }
 .settings-tab.is-active:hover { color: var(--se-surface); background: var(--se-primary-lit); }
@@ -542,7 +524,6 @@ select.form-select { width: auto; max-width: 100%; }
 .sel-option.is-selected::after { content: "\2713"; float: right; margin-left: 0.5rem; color: var(--se-primary); }
 .sel-option[aria-disabled="true"] { color: var(--se-text-muted); cursor: not-allowed; }
 .sel-sm .sel-option { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
-.picker-time .sel { min-width: 4.5rem; }
 @media (forced-colors: active) {
   .sel-option.is-active { outline: 2px solid Highlight; }
 }
@@ -590,10 +571,6 @@ input::-ms-reveal { display: none; }
 .form-actions.split { justify-content: space-between; align-items: center; }
 .form-actions.split > .btn-primary { margin-left: auto; }
 
-/* the warning belongs to "replace" only */
-.replace-warning { display: none; }
-.import-form:has(input[value="replace"]:checked) .replace-warning { display: flex; }
-
 .phone-row { display: flex; gap: 0.5rem; align-items: start; }
 
 /* lists of clients and services: the first column is as wide as "№" + "Клиент" of the orders
@@ -607,29 +584,24 @@ input::-ms-reveal { display: none; }
 }
 .picker-time[hidden] { display: none; }
 
-/* ---------- Окна входа и первого запуска: по центру ---------- */
-.auth-page main { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; }
-.auth-page .auth-wrap { width: 100%; margin: 0 auto; }
-
 /* ---------- Без «ауры» вокруг элементов ----------
-   Фокус с клавиатуры виден по самому элементу: цвет рамки, заливки или подчёркивание. */
+   Фокус с клавиатуры виден по самому элементу: цвет рамки или заливки. */
 *:focus, *:focus-visible, .btn:focus, .btn:active, .btn:focus-visible,
 .form-control:focus, .form-select:focus, .form-check-input:focus, .page-link:focus { outline: 0; box-shadow: none !important; }
 .form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible { border-color: var(--se-primary); border-width: 2px; }
-a:focus-visible, summary:focus-visible, .sort-link:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; }
+a:focus-visible, summary:focus-visible, .sort-link:focus-visible { background-color: var(--se-tint); }
 .btn-primary:focus-visible, .btn-danger:focus-visible, .btn-outline-primary:focus-visible, .page-link:focus-visible {
   background-color: var(--se-primary-active); border-color: var(--se-primary-active); color: var(--se-surface);
 }
 .btn-danger:focus-visible { background-color: var(--se-danger-press); border-color: var(--se-danger-press); }
 .picker-day:focus-visible, .chip:focus-visible, .reveal-button:focus-visible, .date-button:focus-visible,
 .item-remove:focus-visible, .cal-surface .fc .fc-daygrid-day:focus-visible, .cal-surface .fc .fc-event:focus-visible {
-  text-decoration: underline; background-color: var(--se-border); color: var(--se-primary-active);
+  background-color: var(--se-border); color: var(--se-primary-active);
 }
 @media (forced-colors: active) { *:focus-visible { outline: 2px solid Highlight; } }
 
 /* ---------- Неверно заполненное поле: красные рамка и фон ---------- */
 .form-control.is-invalid, .form-select.is-invalid, .sel-button.is-invalid, .form-check-input.is-invalid,
-.datetime-field .form-control.is-invalid[readonly] { border-color: var(--se-danger); background-color: var(--se-invalid-bg); }
 
 /* ---------- Страницы списка: наведение как у кнопок ---------- */
 .pagination .page-item:not(.page-status) .page-link:hover { color: var(--se-surface); background: var(--se-primary-lit); border-color: var(--se-primary-lit); }
@@ -660,16 +632,50 @@ a:focus-visible, summary:focus-visible, .sort-link:focus-visible { text-decorati
 .delete-dialog { width: min(34rem, calc(100vw - 2rem)); }
 .delete-dialog .leave-box { text-align: left; }
 .delete-dialog h1 { font-size: 1.25rem; }
-.delete-dialog .form-actions { justify-content: flex-end; }
-
-/* ---------- Заказы за период: длинная плашка ---------- */
-.counts-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
-.counts-list { display: flex; flex: 1 1 24rem; flex-wrap: wrap; justify-content: space-around; gap: 0.75rem 2rem; margin: 0; }
-.counts-list div { display: flex; align-items: baseline; gap: 0.5rem; }
-.counts-list dt { font-weight: 400; }
-.counts-list dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- Файл резервной копии ---------- */
-.import-form input[type="file"]::file-selector-button { color: var(--se-surface); background: var(--se-accent); }
-.import-form input[type="file"]:hover::file-selector-button { background: var(--se-accent-hover); }
+@media (min-width: 576px) { .settings-window .import-form .field-row { grid-template-columns: minmax(0, 1fr) 21rem; } }
 .import-form .btn:disabled { opacity: 0.5; }
+
+/* ---------- no underlines on anything clickable: colour and tint show it ---------- */
+a, a:hover, a:focus, .btn-link, .btn-link:hover, .btn-link:focus-visible { text-decoration: none !important; }
+
+/* the client of an order and the new-client fields are equally wide */
+.client-fields { max-width: 24rem; }
+.client-fields .sel, .client-fields > .mb-3 > select.form-select { width: 100%; }
+.client-fields .phone-row .sel { width: auto; }
+
+/* a date field is as wide as a date */
+.datetime-field { width: 13.5rem; max-width: 100%; }
+.datetime-field.is-date-only { width: 10.5rem; }
+
+/* deletion dialogs: "delete" left, "to the archive" right; without a choice "cancel" left */
+.delete-actions { display: flex; justify-content: space-between; }
+.delete-actions .act-cancel { order: 1; }
+.delete-actions .act-delete { order: 3; }
+.delete-actions.has-choice .act-delete { order: 1; }
+.delete-actions.has-choice .act-cancel { order: 2; }
+.delete-actions.has-choice .act-archive { order: 3; }
+.delete-dialog h1 { text-align: center; }
+
+/* the "add" window */
+.create-dialog { width: min(34rem, calc(100vw - 2rem)); height: fit-content; }
+.create-dialog[data-kind="order"] { width: min(56rem, calc(100vw - 2rem)); }
+.create-dialog .settings-frame { flex: 0 0 auto; height: 20rem; min-height: 20rem; max-height: calc(100vh - 6rem); }
+.create-dialog[data-kind="order"] .settings-frame { height: 44rem; }
+body.is-embedded.is-form { height: auto; min-height: 0; overflow: auto; }
+body.is-embedded.is-form main { display: flow-root; height: auto; overflow: visible; padding: 1rem 1.25rem !important; }
+
+/* the calendar: square buttons, the "+" above the list of the day */
+.cal-surface .fc .fc-toolbar .fc-button { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; min-width: 0; padding: 0; }
+.day-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.day-new { display: inline-grid; place-items: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; padding: 0; }
+
+/* statistics: the counts in one line, the table takes the rest of the height */
+.counts-list { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin: 0; }
+.counts-list > div { display: flex; align-items: baseline; gap: 0.5rem; }
+.counts-list dt { font-weight: 400; color: var(--se-text-muted); }
+.counts-list dd { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.data-card .card-body { display: flex; flex-direction: column; }
+.data-card .data-fill { min-height: 0; max-height: 20.5rem; }
+@media (min-width: 992px) { .data-card .data-fill { flex: 1 1 0; max-height: none; } }

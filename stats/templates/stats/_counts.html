@@ -1,0 +1,11 @@
+{% load i18n %}
+{# The orders of the period in one line. #}
+<section class="card" aria-label="{% trans 'Заказов за период' %}">
+  <div class="card-body">
+    <dl class="counts-list">
+      <div><dt>{% trans "Принято" %}</dt><dd>{{ summary.accepted_count }}</dd></div>
+      <div><dt>{% trans "Завершено" %}</dt><dd>{{ summary.completed_count }}</dd></div>
+      <div><dt>{% trans "Отменено" %}</dt><dd>{{ summary.canceled_count }}</dd></div>
+    </dl>
+  </div>
+</section>

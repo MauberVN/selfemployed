@@ -4,53 +4,30 @@
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
   <div data-modal-content>
-  <h1 class="h3 mb-3">{% blocktrans with n=order.pk %}Удалить заказ №{{ n }}?{% endblocktrans %}</h1>
+  <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
-  <form method="post" class="form-narrow">
+  <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
-    <p>{{ order.client|display_name }}, {{ order|status_pill }}, {% trans "сумма" %} {{ total|money }}.</p>
+    <p class="text-center">{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}: {{ order.client|display_name }}, {{ order|status_pill }}, {% trans "сумма" %} {{ total|money }}</p>
+    <p class="text-center">
+      {% if not closed %}{% trans "Незавершённый заказ не попадёт в архив." %}
+      {% elif fixed_mode == "archive" %}{% trans "Заказ попадёт в архив." %}
+      {% elif fixed_mode == "discard" %}{% trans "Заказ будет удалён навсегда." %}
+      {% else %}{% trans "Что делать с заказом?" %}{% endif %}
+    </p>
 
-    {% if closed and fixed_mode %}
-      <p class="mb-3">
-        {% if fixed_mode == "archive" %}{% blocktrans %}Заказ будет удалён и сохранён в статистике: в архиве останутся только даты, названия услуг, количество и цены, без имени клиента, телефона и описания.{% endblocktrans %}
-        {% else %}{% blocktrans %}Заказ будет удалён навсегда. Доход по нему исчезнет из статистики.{% endblocktrans %}{% endif %}
-        <a href="{% url 'preferences:index' %}">{% trans "Изменить правило в настройках" %}</a>
-      </p>
-      <input type="hidden" name="mode" value="{{ fixed_mode }}">
-    {% elif closed %}
-      <fieldset class="d-grid gap-2 mb-3">
-        <legend class="h6">{% trans "Что сделать с заказом" %}</legend>
-
-        <label class="choice-card" for="mode-archive">
-          <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-archive" value="archive"
-                 {% if default_mode == "archive" %}checked{% endif %} aria-describedby="mode-archive-help" required>
-          <span class="fw-medium">{% trans "Удалить и сохранить в архив" %}</span>
-          <span class="form-text" id="mode-archive-help">{% blocktrans %}Заказ перейдёт в архив без имени клиента, телефона и описания: останутся только даты, названия услуг, количество и цены. Доход по нему сохранится в статистике.{% endblocktrans %}</span>
-        </label>
-
-        <label class="choice-card" for="mode-discard">
-          <input class="form-check-input{% if mode_error %} is-invalid{% endif %}" type="radio" name="mode" id="mode-discard" value="discard"
-                 aria-describedby="mode-discard-help" required>
-          <span class="fw-medium">{% trans "Удалить навсегда" %}</span>
-          <span class="form-text" id="mode-discard-help">{% blocktrans %}Заказ будет удалён навсегда. Доход по нему исчезнет из статистики.{% endblocktrans %}</span>
-        </label>
-
-        {% if mode_error %}
-          <span class="visually-hidden" id="mode-error" role="alert">{% trans "Выберите, что сделать с заказом" %}</span>
-        {% endif %}
-      </fieldset>
+    {% if closed and not fixed_mode %}
+      <div class="form-actions delete-actions has-choice">
+        {# "to the archive" goes first in the page: Enter must never delete without saving #}
+        <button type="submit" class="btn btn-primary act-archive" name="mode" value="archive">{% trans "В архив" %}</button>
+        <button type="submit" class="btn btn-danger act-delete" name="mode" value="discard">{% trans "Удалить" %}</button>
+      </div>
     {% else %}
-      <p>{% blocktrans %}Заказ «Принят»: сохранять в статистике пока нечего, он будет удалён полностью. Если работа выполнена, лучше завершить заказ.{% endblocktrans %}</p>
+      {% if fixed_mode %}<input type="hidden" name="mode" value="{{ fixed_mode }}">{% endif %}
+      <div class="form-actions delete-actions">
+        <button type="submit" class="btn btn-danger act-delete">{% trans "Удалить" %}</button>
+      </div>
     {% endif %}
-
-    <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
-      {% icon "exclamation-triangle-fill" "mt-1" %}
-      <div>{% trans "Это действие нельзя отменить" %}</div>
-    </div>
-
-    <div class="form-actions">
-      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
-    </div>
   </form>
   </div>
 {% endblock %}

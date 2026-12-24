@@ -13,14 +13,13 @@
 
   var config = JSON.parse(configNode.textContent);
   var labels = config.labels;
-  var SVG_NS = "http://www.w3.org/2000/svg";
-  var ICONS = { overdue: "exclamation-triangle-fill", soon: "clock-fill" };
 
   var fallback = document.getElementById("calendar-fallback");
   var errorBox = document.getElementById("calendar-error");
   var retry = document.getElementById("calendar-retry");
   var dayTitle = document.getElementById("day-title");
   var dayList = document.getElementById("day-list");
+  var dayNew = document.getElementById("day-new");
   var selected = null;  // "yyyy-mm-dd"
   var loadFailed = false;
 
@@ -41,16 +40,6 @@
   }
 
   function key(date) { return date.toISOString().slice(0, 10); }
-
-  function icon(name) {
-    var svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("class", "bi");
-    svg.setAttribute("aria-hidden", "true");
-    var use = document.createElementNS(SVG_NS, "use");
-    use.setAttribute("href", config.spriteUrl + "#" + name);
-    svg.appendChild(use);
-    return svg;
-  }
 
   function node(tag, className, value) {
     var element = document.createElement(tag);
@@ -75,6 +64,7 @@
       day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
     }).format(date);
     dayTitle.textContent = title;
+    dayNew.href = config.newOrderUrl + "?date=" + selected;
     dayList.textContent = "";
     calendar.getEvents()
       .filter(function (event) { return key(event.start) === selected; })
@@ -83,13 +73,10 @@
         var props = event.extendedProps;
         var item = node("li", "day-item");
         var link = node("a", "row-title", props.order + " " + event.title);
-        link.href = event.url;
-        var state = node("span", "status status-" + (props.state === "ontime" ? "accepted" : props.state));
-        if (ICONS[props.state]) state.appendChild(icon(ICONS[props.state]));
-        state.appendChild(document.createTextNode(props.stateLabel));
+        link.href = props.link;
         if (!event.allDay) item.appendChild(node("span", "day-time", event.start.toISOString().slice(11, 16)));
         item.appendChild(link);
-        item.appendChild(state);
+        item.appendChild(node("span", "visually-hidden", props.stateLabel));
         dayList.appendChild(item);
       });
     // never claim "no orders" when nothing loaded
@@ -116,9 +103,16 @@
     timeZone: "UTC",
     now: appNow,
     initialView: "dayGridMonth",
-    headerToolbar: { left: "title", center: "", right: "prev,today,next" },
-    buttonText: { today: "" },
-    buttonHints: { prev: labels.prev, next: labels.next, today: labels.today },
+    headerToolbar: { left: "title", center: "", right: "prev,now,next" },
+    // an own button: the built-in "today" is disabled while the current month is shown
+    customButtons: {
+      now: {
+        text: "",
+        hint: labels.today,
+        click: function () { calendar.today(); select(key(appNow())); }
+      }
+    },
+    buttonHints: { prev: labels.prev, next: labels.next },
     height: "auto",       // cells of one fixed height (app.css)
     fixedWeekCount: false, // as many weeks as the month needs
     dayMaxEvents: 3,      // the rest is counted; the list beside shows all
@@ -130,6 +124,12 @@
       url: config.eventsUrl,
       success: function () { loadFailed = false; errorBox.hidden = true; },
       failure: function () { loadFailed = true; errorBox.hidden = false; if (selected) renderDay(); }
+    },
+    // the chips in the cells are not links: the address is kept for the list beside
+    eventDataTransform: function (data) {
+      data.link = data.url;
+      delete data.url;
+      return data;
     },
     eventContent: eventContent,
     eventDidMount: function (info) {
@@ -161,7 +161,7 @@
             info.view.currentStart.getUTCFullYear();
         }
         select(day);
-        var button = host.querySelector(".fc-today-button");
+        var button = host.querySelector(".fc-now-button");
         if (button) button.setAttribute("aria-label", labels.today);
       }, 0);
     }

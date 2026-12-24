@@ -8,20 +8,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+from core.dialog import dialog_only
 from core.templatetags.ui import display_name
 from orders.models import Order
 from preferences.store import get_preferences
-from orders.services import ArchiveNotAllowedError, NotFoundError, delete_client
+from orders.services import NotFoundError, delete_client
 
 from .forms import ClientForm
 from .models import Client
 
 PAGE_SIZE = 25
-
-FILTER_ALL = "all"
-FILTER_ACTIVE = "active"
-FILTER_NO_ORDERS = "none"
-
 
 def _clients_with_counts():
     return Client.objects.annotate(
@@ -33,7 +29,6 @@ def _clients_with_counts():
 
 def client_list(request):
     query = request.GET.get("q", "").strip()
-    flt = request.GET.get("f", FILTER_ALL)
     clients = _clients_with_counts()
 
     if query:
@@ -42,12 +37,6 @@ def client_list(request):
         if digits:
             condition |= Q(phone__contains=digits)
         clients = clients.filter(condition)
-    if flt == FILTER_ACTIVE:
-        clients = clients.filter(orders_accepted__gt=0)
-    elif flt == FILTER_NO_ORDERS:
-        clients = clients.filter(orders_total=0)
-    else:
-        flt = FILTER_ALL
 
     sort = request.GET.get("sort", "name")
     fields = {"name": Lower("display"), "orders": F("orders_total"), "accepted": F("orders_accepted")}
@@ -66,9 +55,9 @@ def client_list(request):
         {
             "page_obj": page,
             "query": query,
-            "filter": flt,
             "sort": sort,
-            "is_filtered": bool(query) or flt != FILTER_ALL,
+            "is_filtered": bool(query),
+            "can_reset": bool(query) or sort != "name",
             "query_string": f"{query_string}&" if query_string else "",
             "total_count": Client.objects.count(),
         },
@@ -76,6 +65,7 @@ def client_list(request):
 
 
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def client_create(request):
     form = ClientForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -121,31 +111,22 @@ def client_delete(request, pk):
     completed = counts.get(Order.Status.COMPLETED, 0)
     canceled = counts.get(Order.Status.CANCELED, 0)
     has_orders = bool(accepted + completed + canceled)
-    archive_allowed = has_orders and accepted == 0
-    # "Save to statistics" is preselected when possible; otherwise nothing is preselected and an
-    # explicit choice is required (deleting orders without saving must never happen by default).
-    default_mode = MODE_ARCHIVE if archive_allowed else None
-    # The setting can fix the choice (only when every order is closed: otherwise only deletion
-    # without saving is possible and the person confirms it explicitly, as before).
+    closed = completed + canceled
+    # The setting can fix what happens to the closed orders; accepted ones are only deleted.
     fixed_mode = None
-    if archive_allowed:
+    if closed:
         fixed_mode = {"archive": MODE_ARCHIVE, "discard": MODE_DISCARD}.get(get_preferences().client_rule)
     mode_error = False
 
     if request.method == "POST":
-        mode = (fixed_mode or request.POST.get("mode")) if has_orders else MODE_DISCARD
+        # without closed orders there is nothing to choose; otherwise deleting without saving
+        # must never happen by default
+        mode = (fixed_mode or request.POST.get("mode")) if closed else MODE_DISCARD
         if mode not in (MODE_ARCHIVE, MODE_DISCARD):
             mode_error = True
     if request.method == "POST" and not mode_error:
         try:
             result = delete_client(client, archive_orders=(mode == MODE_ARCHIVE))
-        except ArchiveNotAllowedError:
-            messages.error(
-                request,
-                _("Нельзя сохранить заказы в статистике, пока есть заказы «Принят». "
-                  "Завершите или отмените их либо выберите удаление без сохранения."),
-            )
-            return redirect("clients:delete", pk=pk)
         except NotFoundError:
             messages.error(request, _("Клиент уже удалён"))
             return redirect("clients:list")
@@ -168,16 +149,10 @@ def client_delete(request, pk):
         request,
         "clients/delete.html",
         {
-            "mode_error": mode_error,
-            "orders_total": accepted + completed + canceled,
             "client": client,
             "accepted": accepted,
-            "completed": completed,
-            "canceled": canceled,
-            "closed": completed + canceled,
+            "closed": closed,
             "has_orders": has_orders,
-            "archive_allowed": archive_allowed,
-            "default_mode": default_mode,
             "fixed_mode": fixed_mode,
         },
     )

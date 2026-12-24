@@ -223,12 +223,11 @@ class DeleteClientTests(ServicesTestBase):
     def test_archiving_is_blocked_while_the_client_has_an_accepted_order(self):
         self.new_order(status=Order.Status.COMPLETED)
         self.new_order()  # accepted
-        with self.assertRaises(services.ArchiveNotAllowedError):
-            services.delete_client(self.client_obj, archive_orders=True)
-        # nothing changed
-        self.assertTrue(Client.objects.exists())
-        self.assertEqual(Order.objects.count(), 2)
-        self.assertFalse(ArchivedOrder.objects.exists())
+        result = services.delete_client(self.client_obj, archive_orders=True)
+        # the closed order is kept in the statistics, the accepted one is only deleted
+        self.assertEqual((result.archived_orders, result.deleted_orders), (1, 1))
+        self.assertFalse(Client.objects.exists())
+        self.assertEqual(list(ArchivedOrder.objects.values_list("status", flat=True)), ["completed"])
 
     def test_delete_without_archive_removes_the_client_and_all_orders(self):
         self.new_order(status=Order.Status.COMPLETED)

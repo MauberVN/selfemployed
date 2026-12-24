@@ -1,12 +1,11 @@
 /* Messages (saved, deleted, errors) float in the bottom right corner instead of pushing the page
-   down. A message goes away by itself after a few seconds, but not while the pointer or the
-   keyboard focus is on it; an error stays until it is closed. The close button is added here:
+   down. Every message goes away by itself after a few seconds, but not while the pointer or the
+   keyboard focus is on it. The close button is added here:
    without the script the messages simply stay in the corner. */
 (function () {
   var stack = document.querySelector("[data-toasts]");
   if (!stack) return;
   var closeLabel = stack.dataset.closeLabel || "Close";
-  var SECONDS = 7;
 
   function remove(toast) {
     if (toast.dataset.leaving) return;
@@ -27,9 +26,10 @@
     button.addEventListener("click", function () { remove(toast); });
     toast.appendChild(button);
 
-    if (toast.dataset.toast === "error") return;
+    // every message closes by itself; an error or a warning stays longer
+    var seconds = toast.dataset.toast === "error" || toast.dataset.toast === "warning" ? 10 : 5;
     var timer = null;
-    function start() { clearTimeout(timer); timer = setTimeout(function () { remove(toast); }, SECONDS * 1000); }
+    function start() { clearTimeout(timer); timer = setTimeout(function () { remove(toast); }, seconds * 1000); }
     function stop() { clearTimeout(timer); }
     toast.addEventListener("mouseenter", stop);
     toast.addEventListener("mouseleave", start);

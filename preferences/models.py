@@ -34,6 +34,10 @@ class Preferences(models.Model):
         RU = "ru", "Русский"
         EN = "en", "English"
 
+    class Theme(models.TextChoices):
+        LIGHT = "light", _("Светлая")
+        DARK = "dark", _("Тёмная")
+
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
 
     # What happens to the data when something is deleted (the table of situations).
@@ -52,6 +56,8 @@ class Preferences(models.Model):
 
     # The language of the interface (independent of the currency and number format above).
     language = models.CharField(max_length=2, choices=Language.choices, default=Language.RU)
+
+    theme = models.CharField(max_length=5, choices=Theme.choices, default=Theme.LIGHT)
 
     # Automatic logout after this many minutes without activity; 0 = never.
     session_timeout_minutes = models.PositiveSmallIntegerField(default=DEFAULT_TIMEOUT_MINUTES)
@@ -82,6 +88,9 @@ class Preferences(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(language__in=["ru", "en"]), name="preferences_language_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(theme__in=["light", "dark"]), name="preferences_theme_valid"
             ),
             models.CheckConstraint(
                 condition=Q(session_timeout_minutes__lte=1440), name="preferences_timeout_valid"

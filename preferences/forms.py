@@ -34,6 +34,7 @@ class PreferencesForm(forms.ModelForm):
         model = Preferences
         fields = [
             "language",
+            "theme",
             "completed_order_rule",
             "canceled_order_rule",
             "client_rule",
@@ -42,16 +43,22 @@ class PreferencesForm(forms.ModelForm):
             "session_timeout_minutes",
         ]
         labels = {
-            "language": _("Язык / Language"),
+            "language": _("Язык"),
+            "theme": _("Тема"),
             "completed_order_rule": _("Заказ «Завершён»"),
             "canceled_order_rule": _("Заказ «Отменён»"),
-            "client_rule": _("Клиент, все заказы которого завершены или отменены"),
+            "client_rule": _("Завершённые и отменённые заказы удаляемого клиента"),
             "currency_position": _("Положение знака"),
             "decimal_separator": _("Десятичный разделитель"),
         }
 
+    def clean_theme(self):
+        # a request without the field leaves the theme as it is
+        return self.cleaned_data.get("theme") or self.instance.theme
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["theme"].required = False
         symbol = self.instance.currency_symbol
         if symbol and symbol not in PRESET_SIGNS:
             # a sign that is not in the list (typed in an older version, or set in the database)

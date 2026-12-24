@@ -128,11 +128,11 @@ class OrderListTests(OrdersTestCase):
         self.assertContains(response, "Страница 1 из 2")
         self.assertContains(response, "?s=accepted&amp;page=2")
 
-    def test_archive_link_shows_the_count(self):
+    def test_archive_link_has_no_count(self):
         order = self.order()
         change_status(order.pk, "completed")
         delete_order(Order.objects.get(pk=order.pk), archive=True)
-        self.assertContains(self.client.get(reverse("orders:index")), "Архив (1)")
+        self.assertNotContains(self.client.get(reverse("orders:index")), "Архив (")
 
 
 class OrderDetailTests(OrdersTestCase):
@@ -471,9 +471,8 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         url = reverse("orders:delete", args=[order.pk])
         html = self.client.get(url).content.decode()
-        self.assertIn("сохранять в статистике пока нечего", html)
+        self.assertIn("Незавершённый заказ не попадёт в архив", html)
         self.assertNotIn('name="mode"', html)
-        self.assertIn("alert alert-danger", html)
         self.assertRedirects(self.client.post(url), reverse("orders:index"))
         self.assertFalse(Order.objects.exists())
         self.assertFalse(ArchivedOrder.objects.exists())
@@ -483,8 +482,8 @@ class OrderDeleteTests(OrdersTestCase):
         change_status(order.pk, "completed")
         url = reverse("orders:delete", args=[order.pk])
         response = self.client.get(url)
-        self.assertEqual(response.context["default_mode"], "archive")
-        self.assertContains(response, 'value="archive"\n                 checked')
+        self.assertContains(response, 'value="archive">В архив</button>')
+        self.assertContains(response, 'value="discard">Удалить</button>')
         self.client.post(url, {"mode": "archive"}, follow=True)
         archived = ArchivedOrder.objects.get()
         self.assertEqual(archived.status, "completed")
@@ -502,7 +501,7 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         change_status(order.pk, "completed")
         response = self.client.post(reverse("orders:delete", args=[order.pk]), {})
-        self.assertContains(response, "Выберите, что сделать с заказом")
+        self.assertContains(response, "Что делать с заказом?")
         self.assertTrue(Order.objects.exists())
 
     def test_get_does_not_delete_and_cancel_comes_first(self):
@@ -594,7 +593,7 @@ class VocabularyTests(OrdersTestCase):
         self.assertIn(">Незавершённых<span", clients)
         self.assertNotIn("Принято", clients)
         delete = self.client.get(reverse("clients:delete", args=[self.ivan.pk])).content.decode()
-        self.assertIn("Принят: 1. Завершён: 1. Отменён: 0.", delete)
+        self.assertIn("1 незавершённый заказ", delete)
 
 
 class InterfaceRequirementsTests(OrdersTestCase):

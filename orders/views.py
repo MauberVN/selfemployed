@@ -1,4 +1,5 @@
 import re
+from datetime import date, datetime, time
 
 from django.conf import settings
 from django.contrib import messages
@@ -14,6 +15,8 @@ from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from core.dialog import dialog_only
 
 from . import rules
 from .deadlines import WindowError, deadline_event, parse_window
@@ -165,9 +168,9 @@ def order_list(request):
             "status_choices": [*Order.Status.choices[:1], ("overdue", _("Просрочен")), *Order.Status.choices[1:]],
             "sort": sort,
             "is_filtered": bool(query or statuses),
+            "can_reset": bool(query or statuses) or sort != "-accepted",
             "query_string": _query_string(request),
             "total_count": Order.objects.count(),
-            "archive_count": ArchivedOrder.objects.count(),
         },
     )
 
@@ -235,11 +238,30 @@ def _use_chosen_client(request):
     return data
 
 
+def _day_initial(value):
+    """The dates of a new order started from a day of the calendar.
+
+    Today or a past day is the date of acceptance. An order cannot be accepted in the future
+    (it could not be completed before that day), so a future day becomes the planned date.
+    """
+    try:
+        day = date.fromisoformat(value or "")
+    except ValueError:
+        return {}
+    now = timezone.localtime()
+    if day > now.date():
+        return {"planned_at": timezone.make_aware(datetime.combine(day, time(23, 59)))}
+    return {"accepted_at": timezone.make_aware(datetime.combine(day, now.time().replace(second=0, microsecond=0)))}
+
+
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def order_create(request):
     posted = request.method == "POST"
     data = _use_chosen_client(request) if posted else None
-    initial = {"client": request.GET.get("client")} if not posted else None
+    initial = None
+    if not posted:
+        initial = {"client": request.GET.get("client"), **_day_initial(request.GET.get("date"))}
     form = OrderForm(data, initial=initial)
     formset = OrderItemFormSet(data, prefix=ITEM_PREFIX)
 
@@ -264,7 +286,17 @@ def order_create(request):
         else:
             messages.success(request, _("Заказ №%(n)d сохранён") % {"n": order.pk})
             return redirect("orders:detail", pk=order.pk)
-    return render(request, "orders/form.html", {"form": form, "formset": formset, "order": None, "item_prefix": ITEM_PREFIX})
+    return render(
+        request,
+        "orders/form.html",
+        {
+            "form": form,
+            "formset": formset,
+            "order": None,
+            "item_prefix": ITEM_PREFIX,
+            "open_dates": bool(initial and ("accepted_at" in initial or "planned_at" in initial)),
+        },
+    )
 
 
 @require_http_methods(["GET", "POST"])
@@ -336,7 +368,6 @@ def order_delete(request, pk):
     # The setting "what to do on deletion" can fix the choice; "ask" leaves it to the dialog.
     rule = get_preferences().order_rule(order.status)
     fixed_mode = {"archive": MODE_ARCHIVE, "discard": MODE_DISCARD}.get(rule) if closed else None
-    default_mode = MODE_ARCHIVE if closed else None
     mode_error = False
 
     if request.method == "POST":
@@ -369,7 +400,6 @@ def order_delete(request, pk):
             "items": items,
             "total": total,
             "closed": closed,
-            "default_mode": default_mode,
             "fixed_mode": fixed_mode,
             "mode_error": mode_error,
         },
@@ -406,6 +436,7 @@ def archive_list(request):
             "status_choices": [c for c in Order.Status.choices if c[0] in ARCHIVE_FILTERS],
             "sort": sort,
             "is_filtered": bool(query or statuses),
+            "can_reset": bool(query or statuses) or sort != "-accepted",
             "query_string": _query_string(request),
             "total_count": ArchivedOrder.objects.count(),
         },

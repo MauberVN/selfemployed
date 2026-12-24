@@ -27,6 +27,7 @@ SECTION_KEYS = [key for key, _title, _icon in SECTIONS]
 # which section holds which field of the form (an error opens its section)
 FIELD_SECTIONS = {
     "language": "general",
+    "theme": "general",
     "completed_order_rule": "deletion",
     "canceled_order_rule": "deletion",
     "client_rule": "deletion",

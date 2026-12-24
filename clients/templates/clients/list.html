@@ -4,7 +4,7 @@
 {% block content %}
   <div class="page-header">
     <h1 class="h3 mb-0">{% trans "Клиенты" %}</h1>
-    {% if total_count %}<a class="btn btn-primary" href="{% url 'clients:create' %}">{% icon "plus-lg" "me-1" %}{% trans "Добавить" %}</a>{% endif %}
+    {% if total_count %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-create="client" data-title="{% trans 'Новый клиент' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый клиент" %}</a>{% endif %}
   </div>
 
   {% if total_count %}
@@ -13,17 +13,9 @@
         <label class="form-label" for="q">{% trans "Поиск" %}</label>
         <input class="form-control" type="search" id="q" name="q" value="{{ query }}" autocomplete="off">
       </div>
-      <div class="filter-field">
-        <label class="form-label" for="f">{% trans "Показать" %}</label>
-        <select class="form-select" id="f" name="f">
-          <option value="all"{% if filter == "all" %} selected{% endif %}>{% trans "Всех клиентов" %}</option>
-          <option value="active"{% if filter == "active" %} selected{% endif %}>{% trans "С заказами «Принят»" %}</option>
-          <option value="none"{% if filter == "none" %} selected{% endif %}>{% trans "Без заказов" %}</option>
-        </select>
-      </div>
       <input type="hidden" name="sort" value="{{ sort }}">
       <button type="submit" class="btn btn-outline-primary">{% trans "Найти" %}</button>
-      {% if is_filtered %}<a class="btn btn-link" href="{% url 'clients:list' %}">{% trans "Сбросить" %}</a>{% endif %}
+      {% if can_reset %}<a class="btn btn-link" href="{% url 'clients:list' %}">{% trans "Сбросить" %}</a>{% endif %}
     </form>
   {% endif %}
 
@@ -64,7 +56,7 @@
       {% icon "people" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Клиентов пока нет" %}</p>
       <p class="text-secondary">{% trans "Добавьте первого клиента: нужен только телефон" %}</p>
-      <a class="btn btn-primary" href="{% url 'clients:create' %}">{% trans "Добавить" %}</a>
+      <a class="btn btn-primary" href="{% url 'clients:create' %}" data-create="client" data-title="{% trans 'Новый клиент' %}">{% trans "Новый клиент" %}</a>
     </div></div>
   {% endif %}
 {% endblock %}

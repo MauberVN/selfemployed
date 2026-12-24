@@ -61,7 +61,7 @@ class BackLinkTests(TestCase):
 
     def test_a_form_leads_back_to_the_page_it_was_opened_from(self):
         self.client.get(self.client_url)
-        response = self.client.get(reverse("orders:create") + f"?client={self.ivan.pk}")
+        response = self.client.get(reverse("clients:edit", args=[self.ivan.pk]))
         self.assertEqual(back_href(response), self.client_url)
 
     def test_saving_a_new_order_does_not_leave_the_form_in_the_history(self):

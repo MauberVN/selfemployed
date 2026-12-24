@@ -1,5 +1,5 @@
 {% load static i18n ui %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE|default:'ru' }}" data-bs-theme="light">
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}" data-bs-theme="{{ ui_theme|default:'light' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,13 +10,12 @@
   <script>document.documentElement.classList.add("js");</script>
   {% block head %}{% endblock %}
 </head>
-<body{% if is_embedded %} class="is-embedded"{% endif %}{% block body_attrs %}{% endblock %}>
+<body{% if is_embedded %} class="is-embedded {% block embedded_class %}{% endblock %}"{% endif %}{% block body_attrs %}{% endblock %}>
 
   {% block navbar %}{% if not is_embedded %}
   <nav class="navbar navbar-expand-md app-navbar" aria-label="{% trans 'Основная навигация' %}">
     <div class="container-app">
-      <span class="navbar-brand">{% icon "journal-check" "me-2" %}{% trans "Учёт заказов" %}</span>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
               aria-controls="mainNav" aria-expanded="false" aria-label="{% trans 'Показать меню' %}">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -75,6 +74,16 @@
     <iframe class="settings-frame" title="{% trans 'Настройки' %}" src="about:blank"></iframe>
   </dialog>
   <script src="{% static 'js/settings-window.js' %}" defer></script>
+
+  {# The "add" forms: an <iframe> inside a <dialog> (static/js/create-window.js). #}
+  <dialog class="settings-dialog create-dialog" id="create-dialog" aria-labelledby="create-dialog-title">
+    <div class="settings-dialog-head">
+      <h2 class="h5 mb-0" id="create-dialog-title"></h2>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-create-close aria-label="{% trans 'Закрыть' %}">{% icon "x-lg" %}</button>
+    </div>
+    <iframe class="settings-frame" src="about:blank"></iframe>
+  </dialog>
+  <script src="{% static 'js/create-window.js' %}" defer></script>
   {% endif %}
   <script src="{% static 'js/table-tools.js' %}" defer></script>
   <script src="{% static 'js/modal-page.js' %}" defer></script>

@@ -1,15 +1,18 @@
 {% extends "base.html" %}
 {% load static i18n tz ui %}
 {% block title %}{% if order %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}{% endblock %}
+{% block embedded_class %}is-form{% endblock %}
 {% block content %}
+  {% if not is_embedded %}
   {% if order %}{% trans "К заказу" as back_label %}{% back_link "orders:detail" back_label order.pk %}{% else %}{% trans "К списку заказов" as back_label %}{% back_link "orders:index" back_label %}{% endif %}
   <h1 class="h3 mb-3">{% if order %}{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}{% else %}{% trans "Новый заказ" %}{% endif %}</h1>
+  {% endif %}
 
   <form method="post" class="form-order" data-guard novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
 
-    <section class="mb-4 form-narrow" aria-labelledby="client-heading">
+    <section class="mb-4 client-fields" aria-labelledby="client-heading">
       <h2 class="h5 mb-3" id="client-heading">{% trans "Клиент" %}</h2>
       {# the heading above already names the field: its own label is read by screen readers only #}
       {% include "includes/field.html" with field=form.client hide_optional=True label_hidden=True %}
@@ -42,7 +45,7 @@
     <section class="mb-3">
       {% include "includes/field.html" with field=form.description %}
 
-      <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
+      <details class="mb-3"{% if open_dates or form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
         <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
         <div class="pt-3 form-narrow">
           {% include "includes/field.html" with field=form.accepted_at %}
@@ -54,7 +57,7 @@
     </section>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" id="save-order">{% if order %}{% trans "Сохранить" %}{% else %}{% trans "Сохранить" %}{% endif %}</button>
+      <button type="submit" class="btn btn-primary" id="save-order">{% trans "Сохранить" %}</button>
     </div>
   </form>
 

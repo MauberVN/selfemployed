@@ -59,8 +59,8 @@
         var parent = window.parent;
         if (parent === window) return;
         if (typeof parent.settingsChanged === "function") parent.settingsChanged();
-        if (changed === "language") {
-          // the whole page changes its language; the window opens again afterwards
+        if (changed === "language" || changed === "theme") {
+          // the whole page changes its language or colours; the window opens again afterwards
           parent.sessionStorage.setItem("se-settings", "1");
           parent.location.reload();
         }

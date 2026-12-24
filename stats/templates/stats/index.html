@@ -87,7 +87,6 @@
               {% endif %}
             </div>
             {% if has_chart_data %}
-              <p class="text-secondary small">{% trans "Выбранный период: заполненные точки на графике и полужирный шрифт в таблице." %}</p>
               {% blocktrans asvar chart_label with best=chart_summary.best_label income=chart_summary.best_income|money %}Больше всего заработано: {{ best }}, {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
               <div class="chart-box">
                 <canvas id="income-chart" role="img" aria-label="{{ chart_label }}" data-currency="{% currency %}" data-decimal="{% decimal_mark %}" data-orders-label="{% trans 'Завершено заказов' %}">{{ chart_label }}</canvas>
@@ -102,22 +101,23 @@
 
       {% if has_chart_data %}
       {# ---------------------------------------------------------- monthly table #}
-      <div class="col-12 col-lg-5">
-        <section class="card h-100" aria-labelledby="months-title">
+      <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+        {% include "stats/_counts.html" %}
+        <section class="card data-card flex-grow-1" aria-labelledby="months-title">
           <div class="card-body">
             <h2 class="h6" id="months-title">{{ table_title }}</h2>
-            <div class="table-surface scroll-y" tabindex="0" role="region" aria-label="{{ table_title }}">
+            <div class="table-surface scroll-y data-fill" tabindex="0" role="region" aria-label="{{ table_title }}">
               <table class="table table-sm table-hover align-middle mb-0" data-sortable>
                 <caption class="visually-hidden">{{ table_title }}</caption>
                 <thead>
                   <tr>
-                    <th scope="col" data-sort>{{ column_title }}</th>
+                    <th scope="col" data-sort="asc">{{ column_title }}</th>
                     <th scope="col" class="num" data-sort>{% trans "Завершено" %}</th>
                     <th scope="col" class="num" data-sort>{% trans "Доход" %}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {% for row in month_rows reversed %}
+                  {% for row in month_rows %}
                     <tr{% if row.in_period %} class="is-in-period"{% endif %}>
                       <th scope="row" data-value="{{ row.start }}">{{ row.label }}{% if row.in_period %} <span class="visually-hidden">({% trans "в периоде" %})</span>{% endif %}</th>
                       <td class="num" data-value="{{ row.count }}">{{ row.count }}</td>
@@ -132,18 +132,7 @@
       </div>
       {% endif %}
     </div>
-
-    {# ------------------------------------------------------------ counts: a strip above the two tables #}
-    <section class="card mb-3" aria-labelledby="counts-title">
-      <div class="card-body counts-strip">
-        <h2 class="h6 mb-0" id="counts-title">{% trans "Заказов за период" %}</h2>
-        <dl class="counts-list">
-          <div><dt>{% trans "Принято" %}</dt><dd>{{ summary.accepted_count }}</dd></div>
-          <div><dt>{% trans "Завершено" %}</dt><dd>{{ summary.completed_count }}</dd></div>
-          <div><dt>{% trans "Отменено" %}</dt><dd>{{ summary.canceled_count }}</dd></div>
-        </dl>
-      </div>
-    </section>
+    {% if not has_chart_data %}<div class="mb-3">{% include "stats/_counts.html" %}</div>{% endif %}
 
     <div class="row g-3">
       {# ---------------------------------------------------------- top by revenue #}

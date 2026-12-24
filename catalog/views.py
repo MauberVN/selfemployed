@@ -10,6 +10,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from core.dialog import dialog_only
+
 from .forms import ServiceForm
 from .models import Service
 from .pricelist import render_price_list
@@ -45,6 +47,7 @@ def service_list(request):
             "state_choices": [("active", _("Активна")), ("inactive", _("Неактивна"))],
             "sort": sort,
             "is_filtered": bool(query or states),
+            "can_reset": bool(query or states) or sort != "name",
             "query_string": f"{query_string}&" if query_string else "",
             "total_count": Service.objects.count(),
             "has_active": Service.objects.filter(is_active=True).exists(),
@@ -53,6 +56,7 @@ def service_list(request):
 
 
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def service_create(request):
     form = ServiceForm(request.POST or None)
     if request.method == "POST" and form.is_valid():

@@ -28,11 +28,13 @@
       var arrow = document.createElement("span");
       arrow.className = "sort-arrow";
       arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = ARROWS.none;
+      // data-sort="asc" / "desc": the rows already come sorted by this column
+      var preset = { asc: "ascending", desc: "descending" }[head.dataset.sort] || "none";
+      arrow.textContent = ARROWS[preset];
       button.appendChild(arrow);
       head.textContent = "";
       head.appendChild(button);
-      head.setAttribute("aria-sort", "none");
+      head.setAttribute("aria-sort", preset);
       button.addEventListener("click", function () {
         var order = head.getAttribute("aria-sort") === "descending" ? "ascending" : "descending";
         table.querySelectorAll("th[data-sort]").forEach(function (other) {
