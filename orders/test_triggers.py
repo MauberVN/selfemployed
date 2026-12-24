@@ -11,10 +11,12 @@ from catalog.models import Service
 from clients.models import Client
 
 from .models import Order, OrderItem
+from .testing import allow_orders_without_services
 
 
 class TriggerTestBase(TestCase):
     def setUp(self):
+        allow_orders_without_services()
         self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
         # 2 hours per piece and 30 minutes per piece
         self.long = Service.objects.create(

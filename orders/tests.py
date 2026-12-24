@@ -10,10 +10,12 @@ from catalog.models import Service
 from clients.models import Client
 
 from .models import ArchivedOrder, ArchivedOrderItem, Order, OrderItem
+from .testing import allow_orders_without_services
 
 
 class OrderTestBase(TestCase):
     def setUp(self):
+        allow_orders_without_services()
         self.client_obj = Client.objects.create(phone="+375291234567", name="Иван")
         self.service = Service.objects.create(name="Логотип", price=Decimal("150.00"), estimated_duration=timedelta(hours=1))
         self.t0 = timezone.now()
@@ -186,6 +188,7 @@ class OrderItemConstraintTests(OrderTestBase):
 
 class ArchivedOrderTests(TestCase):
     def setUp(self):
+        allow_orders_without_services()
         self.t0 = timezone.now()
 
     def make_archived(self, **kwargs):
