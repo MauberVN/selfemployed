@@ -18,7 +18,7 @@
     {% include "includes/field.html" with field=form.price suffix=currency_sign %}
 
     <fieldset class="mb-3" >
-      <legend class="form-label fs-6">{% trans "Оценочная продолжительность одной единицы" %}</legend>
+      <legend class="form-label fs-6">{% trans "Оценочная продолжительность" %}</legend>
       <div class="duration-row">
         {% for field in form.visible_fields %}{% if field.name == "days" or field.name == "hours" or field.name == "minutes" %}
           <div>
@@ -47,7 +47,7 @@
       <input type="hidden" name="next" value="{% url 'catalog:edit' service.pk %}">
     </form>
     <div class="mt-4">
-      <a class="btn btn-danger" href="{% url 'catalog:delete' service.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
+      <a class="btn btn-danger" data-modal href="{% url 'catalog:delete' service.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
     </div>
   {% endif %}
 {% endblock %}

@@ -45,7 +45,7 @@
     <section class="mb-3">
       {% include "includes/field.html" with field=form.description %}
 
-      <details class="mb-3"{% if open_dates or form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
+      <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
         <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
         <div class="pt-3 form-narrow">
           {% include "includes/field.html" with field=form.accepted_at %}

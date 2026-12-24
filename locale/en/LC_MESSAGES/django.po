@@ -565,8 +565,8 @@ msgid "К списку услуг"
 msgstr "To the list of services"
 
 #: catalog/templates/catalog/form.html:18
-msgid "Оценочная продолжительность одной единицы"
-msgstr "Estimated duration of one unit"
+msgid "Оценочная продолжительность"
+msgstr "Estimated duration"
 
 #: catalog/templates/catalog/form.html:35 catalog/templates/catalog/list.html:9
 #: catalog/templates/catalog/list.html:70

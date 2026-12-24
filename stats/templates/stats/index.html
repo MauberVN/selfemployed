@@ -32,7 +32,7 @@
           <label class="form-label" for="to">{% trans "По" %}</label>
           <input class="form-control{% if choice.end_error or choice.order_error %} is-invalid{% endif %}" type="text" id="to" name="to" value="{{ end_text }}" data-date autocomplete="off"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
         </div>
-        <button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button>
+        <noscript><button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button></noscript>
       </div>
       {% if choice.has_errors %}
         <div class="visually-hidden" id="period-error" role="alert">{{ choice.start_error }} {{ choice.end_error }} {{ choice.order_error }} {% trans "Пока показан текущий месяц" %}</div>
@@ -162,7 +162,7 @@
 {% endblock %}
 
 {% block scripts %}
-  {% if has_data %}<script src="{% static 'js/datetime-picker.js' %}" defer></script>{% endif %}
+  {% if has_data %}<script src="{% static 'js/datetime-picker.js' %}" defer></script><script src="{% static 'js/period-form.js' %}" defer></script>{% endif %}
   {% if has_data and has_chart_data %}
     <script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script>
     <script src="{% static 'js/stats-chart.js' %}" defer></script>
