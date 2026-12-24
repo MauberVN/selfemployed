@@ -37,6 +37,7 @@
     }).then(function (html) {
       var content = new DOMParser().parseFromString(html, "text/html").querySelector("[data-modal-content]");
       if (!content) throw new Error("no content");
+      dialog.classList.toggle("is-small", content.hasAttribute("data-modal-small"));
       box.textContent = "";
       box.appendChild(document.adoptNode(content));
       var form = content.querySelector("form");
@@ -44,14 +45,18 @@
         if (!form.hasAttribute("action")) form.setAttribute("action", href);
         checkChoice(form);
       }
-      var cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.className = "btn btn-outline-primary act-cancel";
-      cancel.textContent = dialog.dataset.cancel;
-      cancel.addEventListener("click", function () { dialog.close(); });
-      (content.querySelector(".form-actions") || content).appendChild(cancel);
+      var cancel = null;
+      // a window with a choice has no "cancel": Escape or a click outside closes it
+      if (!content.hasAttribute("data-no-cancel")) {
+        cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "btn btn-outline-primary";
+        cancel.textContent = dialog.dataset.cancel;
+        cancel.addEventListener("click", function () { dialog.close(); });
+        (content.querySelector(".form-actions") || content).appendChild(cancel);
+      }
       dialog.showModal();
-      cancel.focus();
+      if (cancel) cancel.focus();
     }).catch(function () { window.location.href = href; });
   }
   window.seOpenModal = open;

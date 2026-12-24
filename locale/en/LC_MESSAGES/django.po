@@ -518,20 +518,6 @@ msgstr "Delete"
 msgid "К услуге"
 msgstr "To the service"
 
-#: catalog/templates/catalog/delete.html:6
-#, python-format
-msgid "Удалить услугу «%(name)s»?"
-msgstr "Delete the service “%(name)s”?"
-
-#: catalog/templates/catalog/delete.html:11
-#, python-format
-msgid "Позиций заказов с этой услугой: %(n)s. Удалить её нельзя."
-msgstr "Order items with this service: %(n)s. It cannot be deleted."
-
-#: catalog/templates/catalog/delete.html:13
-msgid "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых."
-msgstr "Make the service inactive: it stays in old orders and statistics but is no longer offered in new ones."
-
 #: catalog/templates/catalog/delete.html:19
 #: catalog/templates/catalog/form.html:37
 msgid "Сделать неактивной"
@@ -540,10 +526,6 @@ msgstr "Make inactive"
 #: catalog/templates/catalog/delete.html:23
 msgid "Услуга уже неактивна"
 msgstr "The service is already inactive"
-
-#: catalog/templates/catalog/delete.html:26
-msgid "Услуга не используется ни в одном заказе. Она будет удалена полностью."
-msgstr "The service is not used in any order. It will be deleted completely."
 
 #: catalog/templates/catalog/delete.html:29
 #: clients/templates/clients/delete.html:61
@@ -760,10 +742,6 @@ msgstr "To the client’s page"
 #, python-format
 msgid "Удалить клиента «%(name)s»?"
 msgstr "Delete the client “%(name)s”?"
-
-#: clients/templates/clients/delete.html:12
-msgid "У клиента нет заказов. Будет удалена только его карточка."
-msgstr "The client has no orders. Only their record will be deleted."
 
 #: clients/templates/clients/delete.html:15 core/templatetags/ui.py:29
 #: orders/models.py:24 orders/templates/orders/archive_detail.html:13
@@ -2153,9 +2131,6 @@ msgstr "Completed and canceled orders will go to the archive."
 msgid "Завершённые и отменённые заказы будут удалены навсегда."
 msgstr "Completed and canceled orders will be deleted forever."
 
-msgid "Незавершённый заказ не попадёт в архив."
-msgstr "An unfinished order does not go to the archive."
-
 msgid "Заказ попадёт в архив."
 msgstr "The order will go to the archive."
 
@@ -2186,7 +2161,22 @@ msgstr "“Accepted” orders are always deleted without being saved"
 msgid "Пароль и кодовая фраза заданы. Всё готово к работе!"
 msgstr "The password and the code phrase are set. Everything is ready!"
 
-msgid "У клиента есть %(n)s незавершённый заказ, он не попадёт в архив."
-msgid_plural "У клиента есть %(n)s незавершённых заказов, они не попадут в архив."
-msgstr[0] "The client has %(n)s unfinished order, it will not go to the archive."
-msgstr[1] "The client has %(n)s unfinished orders, they will not go to the archive."
+msgid "У клиента есть %(n)s незавершённый заказ, он будет удалён."
+msgid_plural "У клиента есть %(n)s незавершённых заказов, они будут удалены."
+msgstr[0] "The client has %(n)s unfinished order, it will be deleted."
+msgstr[1] "The client has %(n)s unfinished orders, they will be deleted."
+
+msgid "Удалить услугу нельзя, так как она присутствует в заказах"
+msgstr "The service cannot be deleted because it is used in orders"
+
+msgid "Но вы можете сделать её неактивной, и её нельзя будет добавить в новые заказы"
+msgstr "But you can make it inactive, and it cannot be added to new orders"
+
+msgid "Услуга будет удалена навсегда"
+msgstr "The service will be deleted forever"
+
+msgid "Клиент будет удалён навсегда"
+msgstr "The client will be deleted forever"
+
+msgid "Заказ будет удалён навсегда"
+msgstr "The order will be deleted forever"

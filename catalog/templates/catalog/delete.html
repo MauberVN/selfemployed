@@ -3,35 +3,35 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'catalog:edit' service.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К услуге" %}</a>
-  <div data-modal-content>
-  <h1 class="h3 mb-3">{% blocktrans with name=service.name %}Удалить услугу «{{ name }}»?{% endblocktrans %}</h1>
+  <div data-modal-content data-modal-small>
+  <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
-  <div class="form-narrow">
+  <div class="form-narrow mx-auto">
     {% if used_in %}
-      <div class="alert alert-warning" role="status">
-        {% blocktrans with n=used_in %}Позиций заказов с этой услугой: {{ n }}. Удалить её нельзя.{% endblocktrans %}
-      </div>
-      <p>{% trans "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых." %}</p>
+      <p class="text-center">{% trans "Удалить услугу нельзя, так как она присутствует в заказах" %}</p>
       {% if service.is_active %}
-        <div class="form-actions delete-actions">
-          <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="act-delete">
+        <p class="text-center">{% trans "Но вы можете сделать её неактивной, и её нельзя будет добавить в новые заказы" %}</p>
+      {% else %}
+        <p class="text-center text-muted-se">{% trans "Услуга уже неактивна" %}</p>
+      {% endif %}
+      <div class="form-actions d-grid gap-2">
+        {% if service.is_active %}
+          <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="d-grid">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'catalog:list' %}">
             <button type="submit" class="btn btn-primary">{% trans "Сделать неактивной" %}</button>
           </form>
-        </div>
-      {% else %}
-        <p class="text-muted-se">{% trans "Услуга уже неактивна" %}</p>
-      {% endif %}
+        {% endif %}
+      </div>
     {% else %}
-      <p>{% trans "Услуга не используется ни в одном заказе. Она будет удалена полностью." %}</p>
+      <p class="text-center">{% trans "Услуга будет удалена навсегда" %}</p>
       <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
         {% icon "exclamation-triangle-fill" "mt-1" %}
         <div>{% trans "Это действие нельзя отменить" %}</div>
       </div>
-      <form method="post" class="form-actions delete-actions">
+      <form method="post" class="form-actions d-grid gap-2">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger act-delete">{% trans "Удалить" %}</button>
+        <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
       </form>
     {% endif %}
   </div>

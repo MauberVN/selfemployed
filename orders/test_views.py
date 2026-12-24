@@ -471,7 +471,7 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         url = reverse("orders:delete", args=[order.pk])
         html = self.client.get(url).content.decode()
-        self.assertIn("Незавершённый заказ не попадёт в архив", html)
+        self.assertIn("Заказ будет удалён навсегда", html)
         self.assertNotIn('name="mode"', html)
         self.assertRedirects(self.client.post(url), reverse("orders:index"))
         self.assertFalse(Order.objects.exists())

@@ -3,29 +3,28 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
-  <div data-modal-content>
+  <div data-modal-content data-modal-small>
   <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
   <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
-    <p class="text-center">{% blocktrans with n=order.pk %}Заказ №{{ n }}{% endblocktrans %}: {{ order.client|display_name }}, {{ order|status_pill }}, {% trans "сумма" %} {{ total|money }}</p>
     <p class="text-center">
-      {% if not closed %}{% trans "Незавершённый заказ не попадёт в архив." %}
+      {% if not closed %}{% trans "Заказ будет удалён навсегда" %}
       {% elif fixed_mode == "archive" %}{% trans "Заказ попадёт в архив." %}
       {% elif fixed_mode == "discard" %}{% trans "Заказ будет удалён навсегда." %}
       {% else %}{% trans "Что делать с заказом?" %}{% endif %}
     </p>
 
     {% if closed and not fixed_mode %}
-      <div class="form-actions delete-actions has-choice">
+      <div class="form-actions d-grid gap-2">
         {# "to the archive" goes first in the page: Enter must never delete without saving #}
-        <button type="submit" class="btn btn-primary act-archive" name="mode" value="archive">{% trans "В архив" %}</button>
-        <button type="submit" class="btn btn-danger act-delete" name="mode" value="discard">{% trans "Удалить" %}</button>
+        <button type="submit" class="btn btn-primary" name="mode" value="archive">{% trans "В архив" %}</button>
+        <button type="submit" class="btn btn-danger" name="mode" value="discard">{% trans "Удалить" %}</button>
       </div>
     {% else %}
       {% if fixed_mode %}<input type="hidden" name="mode" value="{{ fixed_mode }}">{% endif %}
-      <div class="form-actions delete-actions">
-        <button type="submit" class="btn btn-danger act-delete">{% trans "Удалить" %}</button>
+      <div class="form-actions d-grid gap-2">
+        <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
       </div>
     {% endif %}
   </form>

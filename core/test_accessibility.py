@@ -207,7 +207,7 @@ class ServiceDeleteTests(LoggedIn):
         self.used()
         for n_extra in (0,):
             html = self.client.get(reverse("catalog:delete", args=[self.service.pk])).content.decode()
-            self.assertIn("Позиций заказов с этой услугой: 1.", html)
+            self.assertIn("Удалить услугу нельзя", html)
             self.assertIn("Сделать неактивной</button>", html)
             self.assertNotIn(">Отмена</a>", html)
 

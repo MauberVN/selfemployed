@@ -3,16 +3,16 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'clients:detail' client.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К карточке клиента" %}</a>
-  <div data-modal-content>
+  <div data-modal-content data-modal-small{% if closed and not fixed_mode %} data-no-cancel{% endif %}>
   <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
   <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
     {% if not has_orders %}
-      <p class="text-center">{% trans "У клиента нет заказов. Будет удалена только его карточка." %}</p>
+      <p class="text-center">{% trans "Клиент будет удалён навсегда" %}</p>
     {% else %}
       <p class="text-center">
-        {% if accepted %}{% blocktrans count n=accepted %}У клиента есть {{ n }} незавершённый заказ, он не попадёт в архив.{% plural %}У клиента есть {{ n }} незавершённых заказов, они не попадут в архив.{% endblocktrans %}{% endif %}
+        {% if accepted %}{% blocktrans count n=accepted %}У клиента есть {{ n }} незавершённый заказ, он будет удалён.{% plural %}У клиента есть {{ n }} незавершённых заказов, они будут удалены.{% endblocktrans %}{% endif %}
         {% if closed %}
           {% if fixed_mode == "archive" %}{% trans "Завершённые и отменённые заказы попадут в архив." %}
           {% elif fixed_mode == "discard" %}{% trans "Завершённые и отменённые заказы будут удалены навсегда." %}
@@ -23,15 +23,15 @@
     {% endif %}
 
     {% if closed and not fixed_mode %}
-      <div class="form-actions delete-actions has-choice">
+      <div class="form-actions d-grid gap-2">
         {# "to the archive" goes first in the page: Enter must never delete without saving #}
-        <button type="submit" class="btn btn-primary act-archive" name="mode" value="archive">{% trans "В архив" %}</button>
-        <button type="submit" class="btn btn-danger act-delete" name="mode" value="discard">{% trans "Удалить" %}</button>
+        <button type="submit" class="btn btn-primary" name="mode" value="archive">{% trans "В архив" %}</button>
+        <button type="submit" class="btn btn-danger" name="mode" value="discard">{% trans "Удалить" %}</button>
       </div>
     {% else %}
       {% if fixed_mode %}<input type="hidden" name="mode" value="{{ fixed_mode }}">{% endif %}
-      <div class="form-actions delete-actions">
-        <button type="submit" class="btn btn-danger act-delete">{% trans "Удалить" %}</button>
+      <div class="form-actions d-grid gap-2">
+        <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
       </div>
     {% endif %}
   </form>

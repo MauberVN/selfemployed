@@ -10,6 +10,21 @@
 
   var stale = false;
 
+  // The order window keeps one size, that of the form with a chosen client, closed dates and one
+  // line; whatever is opened or added later scrolls inside it.
+  function sizeOrder(doc, main) {
+    var client = doc.getElementById("new-client");
+    var extra = Array.prototype.slice.call(doc.querySelectorAll("#item-rows .item-row"))
+      .filter(function (row) { return !row.hidden; }).slice(1);
+    if (client && !client.hidden) extra.push(client);
+    var open = Array.prototype.slice.call(doc.querySelectorAll("details[open]"));
+    extra.forEach(function (node) { node.hidden = true; });
+    open.forEach(function (node) { node.open = false; });
+    frame.style.height = main.scrollHeight + "px";
+    extra.forEach(function (node) { node.hidden = false; });
+    open.forEach(function (node) { node.open = true; });
+  }
+
   // the window is as high as the form in it
   function fit() {
     var main = frame.contentDocument && frame.contentDocument.querySelector("main");
@@ -35,11 +50,13 @@
     var doc = frame.contentDocument;
     var main = doc && doc.querySelector("main");
     if (!main) return;
-    if (window.ResizeObserver) new frame.contentWindow.ResizeObserver(fit).observe(main);
-    new frame.contentWindow.MutationObserver(fit).observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    var isOrder = dialog.dataset.kind === "order";
+    if (isOrder) sizeOrder(doc, main);
+    else if (window.ResizeObserver) new frame.contentWindow.ResizeObserver(fit).observe(main);
+    if (!isOrder) new frame.contentWindow.MutationObserver(fit).observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     // something was saved without closing the window: the page behind is out of date
     if (doc.querySelector(".alert-success")) stale = true;
-    fit();
+    if (!isOrder) fit();
     var first = main.querySelector("input:not([type=hidden]), select, textarea");
     if (first) first.focus();
     doc.addEventListener("keydown", function (event) {

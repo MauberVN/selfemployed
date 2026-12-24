@@ -119,7 +119,7 @@ class ServiceCrudTests(LoggedInTestCase):
     def test_delete_unused_service(self):
         service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         url = reverse("catalog:delete", args=[service.pk])
-        self.assertContains(self.client.get(url), "не используется ни в одном заказе")
+        self.assertContains(self.client.get(url), "Услуга будет удалена навсегда")
         self.assertRedirects(self.client.post(url), reverse("catalog:list"))
         self.assertFalse(Service.objects.exists())
 
@@ -127,7 +127,7 @@ class ServiceCrudTests(LoggedInTestCase):
         service = Service.objects.create(name="Сайт", price=1, estimated_duration=timedelta(hours=1))
         create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(service, 1)])
         url = reverse("catalog:delete", args=[service.pk])
-        self.assertContains(self.client.get(url), "Позиций заказов с этой услугой: 1")
+        self.assertContains(self.client.get(url), "Удалить услугу нельзя")
         self.client.post(url)
         self.assertTrue(Service.objects.exists())
 

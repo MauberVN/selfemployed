@@ -653,13 +653,6 @@ a, a:hover, a:focus, .btn-link, .btn-link:hover, .btn-link:focus-visible { text-
 .datetime-field { width: 13.5rem; max-width: 100%; }
 .datetime-field.is-date-only { width: 10.5rem; }
 
-/* deletion dialogs: "delete" left, "to the archive" right; without a choice "cancel" left */
-.delete-actions { display: flex; justify-content: space-between; }
-.delete-actions .act-cancel { order: 1; }
-.delete-actions .act-delete { order: 3; }
-.delete-actions.has-choice .act-delete { order: 1; }
-.delete-actions.has-choice .act-cancel { order: 2; }
-.delete-actions.has-choice .act-archive { order: 3; }
 .delete-dialog h1 { text-align: center; }
 
 /* the "add" window */
@@ -691,3 +684,4 @@ body.is-embedded.is-form main { display: flow-root; height: auto; overflow: visi
 .col-actions a[data-modal] .bi { margin: 0; vertical-align: 0; }
 /* the fields of the new-client window are as wide as those of the service window */
 form.client-fields { max-width: none; }
+.delete-dialog.is-small { width: min(26rem, calc(100vw - 2rem)); }
