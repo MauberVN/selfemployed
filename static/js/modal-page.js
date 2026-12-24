@@ -25,7 +25,13 @@
     var link = event.target.closest("a[data-modal]");
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    fetch(link.href, { credentials: "same-origin" }).then(function (response) {
+    // inside the edit window the question is asked by the page behind, over everything
+    if (window.parent !== window && window.parent.seOpenModal) window.parent.seOpenModal(link.href);
+    else open(link.href);
+  });
+
+  function open(href) {
+    fetch(href, { credentials: "same-origin" }).then(function (response) {
       if (!response.ok || response.redirected) throw new Error("no page");
       return response.text();
     }).then(function (html) {
@@ -34,18 +40,21 @@
       box.textContent = "";
       box.appendChild(document.adoptNode(content));
       var form = content.querySelector("form");
-      form.setAttribute("action", link.href);
-      checkChoice(form);
+      if (form) {
+        if (!form.hasAttribute("action")) form.setAttribute("action", href);
+        checkChoice(form);
+      }
       var cancel = document.createElement("button");
       cancel.type = "button";
       cancel.className = "btn btn-outline-primary act-cancel";
       cancel.textContent = dialog.dataset.cancel;
       cancel.addEventListener("click", function () { dialog.close(); });
-      form.querySelector(".form-actions").appendChild(cancel);
+      (content.querySelector(".form-actions") || content).appendChild(cancel);
       dialog.showModal();
       cancel.focus();
-    }).catch(function () { window.location.href = link.href; });
-  });
+    }).catch(function () { window.location.href = href; });
+  }
+  window.seOpenModal = open;
   dialog.addEventListener("click", function (event) {
     if (event.target === dialog) dialog.close();
   });

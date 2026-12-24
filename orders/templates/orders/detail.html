@@ -18,7 +18,7 @@
           <button type="submit" class="btn btn-outline-primary">{% if value == "completed" %}{% icon "check-lg" "me-1" %}{% trans "Завершить заказ" %}{% elif value == "canceled" %}{% icon "x-lg" "me-1" %}{% trans "Отменить заказ" %}{% else %}{% icon "arrow-counterclockwise" "me-1" %}{% trans "Вернуть в работу" %}{% endif %}</button>
         </form>
       {% endfor %}
-      <a class="btn btn-outline-primary" href="{% url 'orders:edit' order.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить заказ" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'orders:edit' order.pk %}" data-create="order" data-title="{% trans 'Изменить заказ' %}">{% icon "pencil" "me-1" %}{% trans "Изменить заказ" %}</a>
     </div>
   </div>
 

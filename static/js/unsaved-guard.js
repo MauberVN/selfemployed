@@ -11,6 +11,11 @@
   var leaving = false;
 
   window.seConfirmLeave = function (proceed) {
+    // in a framed window the question is asked by the page behind: it dims and covers the whole screen
+    if (window.parent !== window && window.parent.seConfirmLeave) {
+      window.parent.seConfirmLeave(function () { leaving = true; proceed(); });
+      return;
+    }
     if (!dialog || typeof dialog.showModal !== "function") { proceed(); return; }
     pending = proceed;
     dialog.showModal();
@@ -70,7 +75,7 @@
   document.addEventListener("click", function (event) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     var link = event.target.closest("a[href]");
-    if (!link || link.target === "_blank" || link.hasAttribute("download") || link.hasAttribute("data-settings-open")) return;
+    if (!link || link.target === "_blank" || link.hasAttribute("download") || link.hasAttribute("data-settings-open") || link.hasAttribute("data-modal")) return;
     var href = link.getAttribute("href");
     if (!href || href.charAt(0) === "#" || /^javascript:/i.test(href)) return;
     if (!isDirty()) return;

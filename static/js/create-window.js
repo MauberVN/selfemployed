@@ -8,10 +8,15 @@
   var frame = dialog.querySelector("iframe");
   var title = dialog.querySelector("h2");
 
+  var stale = false;
+
   // the window is as high as the form in it
   function fit() {
     var main = frame.contentDocument && frame.contentDocument.querySelector("main");
-    if (main && dialog.open && dialog.dataset.kind !== "order") frame.style.height = main.scrollHeight + "px";
+    if (!main || !dialog.open) return;
+    // a window opened inside the form (the date picker) needs room too
+    var inner = frame.contentDocument.querySelector("dialog[open]");
+    frame.style.height = Math.max(main.scrollHeight, inner ? inner.scrollHeight + 32 : 0) + "px";
   }
 
   document.addEventListener("click", function (event) {
@@ -31,6 +36,9 @@
     var main = doc && doc.querySelector("main");
     if (!main) return;
     if (window.ResizeObserver) new frame.contentWindow.ResizeObserver(fit).observe(main);
+    new frame.contentWindow.MutationObserver(fit).observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    // something was saved without closing the window: the page behind is out of date
+    if (doc.querySelector(".alert-success")) stale = true;
     fit();
     var first = main.querySelector("input:not([type=hidden]), select, textarea");
     if (first) first.focus();
@@ -52,5 +60,7 @@
   dialog.querySelector("[data-create-close]").addEventListener("click", close);
   dialog.addEventListener("cancel", function (event) { event.preventDefault(); close(); });
   dialog.addEventListener("click", function (event) { if (event.target === dialog) close(); });
-  dialog.addEventListener("close", function () { frame.contentWindow.location.replace("about:blank"); });
+  dialog.addEventListener("close", function () { frame.contentWindow.location.replace("about:blank");
+    if (stale) window.location.reload();
+  });
 })();

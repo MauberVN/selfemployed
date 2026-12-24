@@ -85,6 +85,7 @@ def client_detail(request, pk):
 
 
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def client_edit(request, pk):
     client = get_object_or_404(Client, pk=pk)
     form = ClientForm(request.POST or None, instance=client)

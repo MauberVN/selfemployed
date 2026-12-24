@@ -121,7 +121,8 @@ class ListsTests(LoggedIn):
         for name in ("clients:list", "catalog:list"):
             html = self.client.get(reverse(name)).content.decode()
             main = html.split("<main")[1].split("</main>")[0]
-            self.assertNotIn("Изменить", main, name)
+            self.assertNotIn("bi bi-pencil", main, name)
+            self.assertNotIn(">Изменить", main, name)
             self.assertNotIn("col-actions", main, name)
             self.assertIn(">Поиск<", main, name)
 

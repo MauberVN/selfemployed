@@ -3,6 +3,7 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'catalog:edit' service.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К услуге" %}</a>
+  <div data-modal-content>
   <h1 class="h3 mb-3">{% blocktrans with name=service.name %}Удалить услугу «{{ name }}»?{% endblocktrans %}</h1>
 
   <div class="form-narrow">
@@ -12,8 +13,8 @@
       </div>
       <p>{% trans "Сделайте услугу неактивной: она останется в старых заказах и статистике, но не будет предлагаться в новых." %}</p>
       {% if service.is_active %}
-        <div class="form-actions">
-          <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="order-1">
+        <div class="form-actions delete-actions">
+          <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="act-delete">
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'catalog:list' %}">
             <button type="submit" class="btn btn-primary">{% trans "Сделать неактивной" %}</button>
@@ -28,10 +29,11 @@
         {% icon "exclamation-triangle-fill" "mt-1" %}
         <div>{% trans "Это действие нельзя отменить" %}</div>
       </div>
-      <form method="post" class="form-actions">
+      <form method="post" class="form-actions delete-actions">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
+        <button type="submit" class="btn btn-danger act-delete">{% trans "Удалить" %}</button>
       </form>
     {% endif %}
+  </div>
   </div>
 {% endblock %}

@@ -59,10 +59,10 @@ class BackLinkTests(TestCase):
         html = self.client.get(self.order_url).content.decode()
         self.assertIn("К списку заказов", html.split("breadcrumb-back")[1][:200])
 
-    def test_a_form_leads_back_to_the_page_it_was_opened_from(self):
-        self.client.get(self.client_url)
-        response = self.client.get(reverse("clients:edit", args=[self.ivan.pk]))
-        self.assertEqual(back_href(response), self.client_url)
+    def test_an_edit_form_exists_only_in_its_window(self):
+        url = reverse("clients:edit", args=[self.ivan.pk])
+        self.assertIsNone(back_href(self.client.get(url)))
+        self.assertEqual(self.client.get(url, HTTP_SEC_FETCH_DEST="document").status_code, 404)
 
     def test_saving_a_new_order_does_not_leave_the_form_in_the_history(self):
         self.client.get(self.list_url)

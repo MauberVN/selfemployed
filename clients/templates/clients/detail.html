@@ -6,7 +6,7 @@
   <div class="page-header">
     <h1 class="h3 mb-0">{{ client|display_name }}</h1>
     <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'clients:edit' client.pk %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'clients:edit' client.pk %}" data-create="client" data-title="{% trans 'Изменить клиента' %}">{% icon "pencil" "me-1" %}{% trans "Изменить клиента" %}</a>
       <a class="btn btn-primary" href="{% url 'orders:create' %}?client={{ client.pk }}" data-create="order" data-title="{% trans 'Новый заказ' %}">{% icon "plus-lg" "me-1" %}{% trans "Новый заказ" %}</a>
     </div>
   </div>

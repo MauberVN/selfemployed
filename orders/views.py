@@ -192,7 +192,9 @@ def order_detail(request, pk):
             "total": total,
             "overdue": rules.is_overdue(order.status, order.accepted_at, order.planned_at),
             "no_deadline": rules.has_no_deadline(order.accepted_at, order.planned_at),
-            "transitions": [(value, label) for value, label in Order.Status.choices if value != order.status],
+            "transitions": [(value, label) for value, label in Order.Status.choices if value != order.status
+                            # "complete" and "cancel" only for an accepted order; a closed one can only be returned
+                            and Order.Status.ACCEPTED in (value, order.status)],
         },
     )
 
@@ -294,12 +296,12 @@ def order_create(request):
             "formset": formset,
             "order": None,
             "item_prefix": ITEM_PREFIX,
-            "open_dates": bool(initial and ("accepted_at" in initial or "planned_at" in initial)),
         },
     )
 
 
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def order_edit(request, pk):
     order = get_object_or_404(Order.objects.select_related("client"), pk=pk)
     items = list(order.items.order_by("pk"))

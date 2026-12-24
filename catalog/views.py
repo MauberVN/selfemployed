@@ -67,6 +67,7 @@ def service_create(request):
 
 
 @require_http_methods(["GET", "POST"])
+@dialog_only
 def service_edit(request, pk):
     service = get_object_or_404(Service, pk=pk)
     form = ServiceForm(request.POST or None, instance=service)

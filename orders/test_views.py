@@ -161,7 +161,7 @@ class OrderDetailTests(OrdersTestCase):
         change_status(order.pk, "completed")
         html = self.client.get(reverse("orders:detail", args=[order.pk])).content.decode()
         self.assertIn("Вернуть в работу", html)
-        self.assertIn("Отменить заказ", html)
+        self.assertNotIn("Отменить заказ", html)
         self.assertNotIn("Завершить заказ", html)
         self.assertNotIn("btn btn-primary", html)
         self.assertIn("Дата завершения", html)
