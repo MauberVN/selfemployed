@@ -307,9 +307,8 @@ details > summary { cursor: pointer; }
   margin: 1px 6px 2px; border-width: 0 0 0 3px; border-radius: 3px;
   color: var(--fc-event-text-color); font-size: 0.75rem; line-height: 1.25;
 }
-.cal-surface .fc .fc-event.cal-ontime  { --fc-event-bg-color: var(--se-accepted-bg); --fc-event-border-color: var(--se-accepted-fg); --fc-event-text-color: var(--se-accepted-fg); }
+.cal-surface .fc .fc-event.cal-ontime, .cal-surface .fc .fc-event.cal-soon { --fc-event-bg-color: var(--se-accepted-bg); --fc-event-border-color: var(--se-accepted-fg); --fc-event-text-color: var(--se-accepted-fg); }
 .cal-surface .fc .fc-event.cal-overdue { --fc-event-bg-color: var(--se-overdue-bg);  --fc-event-border-color: var(--se-overdue-fg);  --fc-event-text-color: var(--se-overdue-fg); }
-.cal-surface .fc .fc-event.cal-soon    { --fc-event-bg-color: var(--se-soon-bg);     --fc-event-border-color: var(--se-soon-bg);     --fc-event-text-color: var(--se-soon-fg); }
 .cal-surface .fc .fc-event:hover { filter: none; }
 /* the chips only show what is planned: a click goes to the day under them */
 .cal-surface .fc .fc-daygrid-event-harness { pointer-events: none; }
@@ -685,3 +684,7 @@ body.is-embedded.is-form main { display: flow-root; height: auto; overflow: visi
 /* the fields of the new-client window are as wide as those of the service window */
 form.client-fields { max-width: none; }
 .delete-dialog.is-small { width: min(26rem, calc(100vw - 2rem)); }
+/* a long name or number stays inside its cell and ends with an ellipsis */
+.cal-surface .fc .fc-daygrid-event { min-width: 0; max-width: 100%; overflow: hidden; }
+.cal-surface .fc .fc-event .cal-ev { flex: 1 1 0; width: 100%; overflow: hidden; }
+.cal-surface .fc .cal-ev-name { flex: 1 1 0; }

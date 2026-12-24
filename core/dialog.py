@@ -20,7 +20,9 @@ def dialog_only(view):
             raise Http404("This form opens only in its window.")
         response = view(request, *args, **kwargs)
         if framed and response.status_code == 302:
-            return render(request, "core/dialog_done.html", {"target": response["Location"]})
+            # after adding, the person stays on the page they were on
+            target = "" if request.path.endswith("/new/") else response["Location"]
+            return render(request, "core/dialog_done.html", {"target": target})
         return response
 
     return wrapper

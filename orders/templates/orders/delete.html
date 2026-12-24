@@ -3,7 +3,7 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
-  <div data-modal-content data-modal-small>
+  <div data-modal-content data-modal-small data-no-cancel>
   <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
   <form method="post" class="form-narrow mx-auto">

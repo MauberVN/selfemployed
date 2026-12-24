@@ -45,25 +45,25 @@
   // a changed setting is saved at once, one after another
   if (!prefsForm) return;
   var queue = Promise.resolve();
+  var pending = 0;
+  var visible = false;
   prefsForm.addEventListener("submit", function (event) { event.preventDefault(); });
   document.addEventListener("change", function (event) {
     if (event.target.form !== prefsForm) return;  // also the fields outside it (form="prefs-form")
     var body = new FormData(prefsForm);
-    var changed = event.target.name;
+    // only these change what the page behind looks like
+    if (/^(language|theme|currency|decimal)/.test(event.target.name)) visible = true;
+    pending += 1;
     queue = queue.then(function () {
       return fetch(prefsForm.action, {
         method: "POST", body: body, credentials: "same-origin",
         headers: { "X-Requested-With": "fetch" },
       }).then(function (response) {
+        pending -= 1;
         if (response.status !== 204) { window.location.reload(); return; }
         var parent = window.parent;
-        if (parent === window) return;
-        if (typeof parent.settingsChanged === "function") parent.settingsChanged();
-        if (changed === "language" || changed === "theme") {
-          // the whole page changes its language or colours; the window opens again afterwards
-          parent.sessionStorage.setItem("se-settings", "1");
-          parent.location.reload();
-        }
+        // after the last of several quick changes the page behind shows them all
+        if (!pending && visible && parent !== window && typeof parent.settingsChanged === "function") parent.settingsChanged();
       });
     }).catch(function () { window.location.reload(); });
   });

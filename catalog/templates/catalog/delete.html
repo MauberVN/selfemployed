@@ -8,12 +8,8 @@
 
   <div class="form-narrow mx-auto">
     {% if used_in %}
-      <p class="text-center">{% trans "Удалить услугу нельзя, так как она присутствует в заказах" %}</p>
-      {% if service.is_active %}
-        <p class="text-center">{% trans "Но вы можете сделать её неактивной, и её нельзя будет добавить в новые заказы" %}</p>
-      {% else %}
-        <p class="text-center text-muted-se">{% trans "Услуга уже неактивна" %}</p>
-      {% endif %}
+      <p class="text-center">{% trans "Удалить услугу нельзя, так как она присутствует в заказах" %}.
+        {% if service.is_active %}{% trans "Но вы можете сделать её неактивной, и её нельзя будет добавить в новые заказы" %}{% else %}{% trans "Услуга уже неактивна" %}{% endif %}</p>
       <div class="form-actions d-grid gap-2">
         {% if service.is_active %}
           <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="d-grid">

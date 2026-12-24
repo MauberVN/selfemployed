@@ -3,19 +3,14 @@
 {% block title %}{% trans "Удалить" %}{% endblock %}
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:archive' %}">{% icon "arrow-left" "me-1" %}{% trans "К архиву" %}</a>
-  <div data-modal-content>
-  <h1 class="h3 mb-3">{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}?{% endblocktrans %}</h1>
+  <div data-modal-content data-modal-small>
+  <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
 
-  <form method="post" class="form-narrow">
+  <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
-    <p>{{ record|status_pill }}, {% trans "сумма" %} {{ total|money }}: {% for item in record.items.all %}{{ item.service_name }} × {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
-    <p>{% trans "Запись исчезнет из статистики вместе с доходом по ней" %}</p>
-    <div class="alert alert-danger d-flex gap-2 align-items-start" role="note">
-      {% icon "exclamation-triangle-fill" "mt-1" %}
-      <div>{% trans "Это действие нельзя отменить" %}</div>
-    </div>
-    <div class="form-actions">
-      <button type="submit" class="btn btn-danger order-1">{% trans "Удалить" %}</button>
+    <p class="text-center">{% trans "Запись исчезнет из статистики вместе с доходом по ней" %}</p>
+    <div class="form-actions d-grid gap-2">
+      <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
     </div>
   </form>
   </div>

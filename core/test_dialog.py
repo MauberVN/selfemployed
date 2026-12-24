@@ -21,10 +21,10 @@ class AddWindowTests(TestCase):
                 framed = self.client.get(reverse(name), **FRAME)
                 self.assertNotContains(framed, "app-navbar")
 
-    def test_after_saving_the_frame_sends_the_page_to_the_result(self):
+    def test_after_adding_the_page_behind_stays_where_it_is(self):
         response = self.client.post(reverse("clients:create"), {"phone_code": "375", "phone": "291234567"}, **FRAME)
-        target = reverse("clients:detail", args=[Client.objects.get().pk])
-        self.assertContains(response, f'data-go="{target}"')
+        self.assertEqual(Client.objects.count(), 1)
+        self.assertContains(response, 'data-go=""')
 
     def test_lists_open_the_window(self):
         for name, kind in (("clients:list", "client"), ("catalog:list", "service"), ("orders:calendar", "order")):

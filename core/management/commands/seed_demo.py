@@ -1,5 +1,6 @@
 """Fill the database with demo data: clients, services, orders (some of them archived).
 
+    python manage.py seed_demo --reset              # replace all records with new demo ones
     python manage.py seed_demo                      # about 300 orders over the last 14 months
     python manage.py seed_demo --orders 10000 --months 36   # a big set for EXPLAIN ANALYZE
 
@@ -40,9 +41,11 @@ SERVICES = [
 ]
 
 FIRST_NAMES = ["Алексей", "Анна", "Борис", "Виктория", "Глеб", "Дарья", "Евгений", "Ирина", "Кирилл",
-               "Лариса", "Максим", "Наталья", "Олег", "Полина", "Роман", "Светлана", "Тимур", "Юлия"]
+               "Лариса", "Максим", "Наталья", "Олег", "Полина", "Роман", "Светлана", "Тимур", "Юлия",
+               "Артём", "Вероника", "Денис", "Ксения", "Павел", "Маргарита"]
 LAST_NAMES = ["Иванов", "Петрова", "Сидоров", "Ковалёва", "Новик", "Лукашевич", "Мазуров", "Шевченко",
-              "Козлов", "Романова", "Гринёв", "Захарова"]
+              "Козлов", "Романова", "Гринёв", "Захарова", "Орлова",
+              "Жук", "Савицкий", "Бельская", "Мельник", "Корень"]
 
 
 # The same demo set in English (--lang en): names of services and people are data, not interface
@@ -67,14 +70,33 @@ LAST_NAMES_EN = ["Ivanov", "Petrova", "Sidorov", "Kovalev", "Novik", "Lukas", "M
                  "Kozlov", "Romanova", "Grin", "Zakharova"]
 
 
+FEMALE_NAMES = {"Анна", "Виктория", "Дарья", "Ирина", "Лариса", "Наталья", "Полина", "Светлана", "Юлия",
+                "Вероника", "Ксения", "Маргарита"}
+
+
+def _agree(name):
+    """A Russian surname in the gender of the first name; other names are returned as they are."""
+    first, _, last = name.partition(" ")
+    if not last or not ("а" <= last[0].lower() <= "я"):
+        return name
+    stem = last[:-1] if last.endswith(("ова", "ёва", "ева")) else last
+    if last.endswith(("ий", "ая")):
+        stem = last[:-2]
+        return f"{first} {stem}{'ая' if first in FEMALE_NAMES else 'ий'}"
+    if stem.endswith(("ов", "ёв", "ев")) and first in FEMALE_NAMES:
+        stem += "а"
+    return f"{first} {stem}"
+
+
 class Command(BaseCommand):
     help = "Fill the database with demo clients, services and orders (for statistics and screenshots)."
 
     def add_arguments(self, parser):
         parser.add_argument("--orders", type=int, default=300, help="number of orders (default 300)")
         parser.add_argument("--months", type=int, default=14, help="how many months back they are spread (default 14)")
-        parser.add_argument("--seed", type=int, default=2026, help="random seed (default 2026)")
+        parser.add_argument("--seed", type=int, default=2027, help="random seed (default 2027)")
         parser.add_argument("--lang", choices=["ru", "en"], default=None, help="language of the demo names (default: the interface language of the settings)")
+        parser.add_argument("--reset", action="store_true", help="DELETE all clients, services, orders and the archive, then add the demo data")
         parser.add_argument("--force", action="store_true", help="add data even if the database is not empty")
 
     def handle(self, *args, **options):
@@ -82,7 +104,7 @@ class Command(BaseCommand):
         if total < 1 or months < 1:
             raise CommandError("--orders and --months must be positive.")
         busy = Client.objects.exists() or Service.objects.exists() or Order.objects.exists() or ArchivedOrder.objects.exists()
-        if busy and not options["force"]:
+        if busy and not (options["force"] or options["reset"]):
             raise CommandError("The database already has data. Nothing was changed; use --force to add demo data anyway.")
 
         from preferences.store import get_preferences
@@ -94,6 +116,9 @@ class Command(BaseCommand):
         rng = random.Random(options["seed"])
         now = timezone.now()
         with transaction.atomic():
+            if options["reset"]:
+                for model in (Order, ArchivedOrder, Client, Service):  # lines go with their orders
+                    model.objects.all().delete()
             services = self._services()
             clients = self._clients(rng, max(20, total // 8))
             counts = self._orders(rng, now, total, months, services, clients)
@@ -128,7 +153,7 @@ class Command(BaseCommand):
         rows = []
         for phone in sorted(phones):
             name = "" if rng.random() < 0.15 else f"{rng.choice(self.first_names)} {rng.choice(self.last_names)}"
-            rows.append(Client(phone=phone, name=name))
+            rows.append(Client(phone=phone, name=_agree(name)))
         return Client.objects.bulk_create(rows)
 
     def _orders(self, rng, now, total, months, services, clients):
@@ -152,12 +177,20 @@ class Command(BaseCommand):
                 lines.append((service, quantity, price))
             work = sum((s.estimated_duration * q for s, q, _ in lines), timedelta(0))
 
+            # the first few are fresh orders with a deadline in the next two weeks (for the calendar)
+            upcoming = len(batch) < min(total // 12, 24)
+            if upcoming:
+                accepted = now - timedelta(hours=rng.randint(2, 72))
             age_days = (now - accepted).days
             roll = rng.random()
-            if age_days < 5:
+            if upcoming:
+                status = "accepted"
+            elif age_days < 5:
                 status = "accepted" if roll < 0.65 else "completed" if roll < 0.92 else "canceled"
-            else:
+            elif age_days < 21:
                 status = "completed" if roll < 0.80 else "canceled" if roll < 0.92 else "accepted"
+            else:  # old orders are closed: the demo calendar is not full of forgotten ones
+                status = "completed" if roll < 0.87 else "canceled"
 
             completed = canceled = None
             if status == "completed":
@@ -191,6 +224,11 @@ class Command(BaseCommand):
             if order.status != "accepted":
                 counts["closed"].append(order.pk)
         OrderItem.objects.bulk_create(items, batch_size=1000)
+        # set after the lines: adding lines recalculates the planned date
+        for order in orders[: min(total // 12, 24)]:
+            planned = timezone.localtime(now + timedelta(days=rng.randint(0, 14)))
+            planned = planned.replace(hour=rng.randint(10, 18), minute=rng.choice([0, 30]), second=0, microsecond=0)
+            Order.objects.filter(pk=order.pk).update(planned_at=max(planned, now + timedelta(hours=1)))
         return counts
 
     def _archive(self, rng, now, closed_ids):
