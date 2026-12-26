@@ -251,3 +251,22 @@ class ArchivedOrderTests(TestCase):
         field_names = {f.name for f in ArchivedOrder._meta.get_fields()}
         self.assertNotIn("client", field_names)
         self.assertNotIn("description", field_names)
+
+
+class OrderNumberTests(TestCase):
+    """The number of a new order is the smallest free one (migration 0008)."""
+
+    def setUp(self):
+        allow_orders_without_services()
+        self.client_row = Client.objects.create(phone="+375291234567")
+
+    def test_a_freed_number_is_taken_again(self):
+        first, second, third = [Order.objects.create(client=self.client_row).pk for _ in range(3)]
+        self.assertEqual((first, second, third), (1, 2, 3))
+        Order.objects.filter(pk=second).delete()
+        self.assertEqual(Order.objects.create(client=self.client_row).pk, 2)
+        self.assertEqual(Order.objects.create(client=self.client_row).pk, 4)
+
+    def test_several_rows_of_one_insert_get_different_numbers(self):
+        made = Order.objects.bulk_create([Order(client=self.client_row) for _ in range(3)])
+        self.assertEqual([order.pk for order in made], [1, 2, 3])

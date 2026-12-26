@@ -25,7 +25,7 @@ class KnownDataTests(TestCase):
         cls.orders = build_dataset()
 
     # ---- summary
-    def test_income_counts_live_and_archive_by_completion_date_in_local_time(self):
+    def test_income_counts_the_archive_by_completion_date_in_local_time(self):
         s = queries.summary(NOVEMBER)
         # O1 200 + O2 200 + O3 50 + O4 50 + O8 100 + O10 100 + AO1 130
         self.assertEqual(s.income, Decimal("830"))
@@ -56,8 +56,8 @@ class KnownDataTests(TestCase):
 
     def test_status_counts(self):
         s = queries.summary(NOVEMBER)
-        # accepted in November: O2 O3 O4 O5 O6 O8 O9 AO1 AO2 (O1 and O10 were accepted in October)
-        self.assertEqual(s.accepted_count, 9)
+        # the archived orders accepted in November: O2 O3 O4 O5 O8 O9 AO1 AO2 (O6 is still open)
+        self.assertEqual(s.accepted_count, 8)
         self.assertEqual(s.canceled_count, 2)  # O5 and AO2
         self.assertEqual(s.closed_count, 9)
         self.assertAlmostEqual(float(s.canceled_share), 2 / 9)
@@ -137,13 +137,6 @@ class AgainstPythonTests(TestCase):
         income = Decimal("0")
         completed = in_time = 0
         items = {}
-        for o in Order.objects.filter(status="completed", completed_at__gte=start, completed_at__lt=end):
-            total = sum(i.quantity * i.unit_price for i in o.items.all())
-            income += total
-            completed += 1
-            in_time += rules.finished_in_time(o.accepted_at, o.planned_at, o.completed_at)
-            for i in o.items.select_related("service"):
-                items[i.service.name] = items.get(i.service.name, Decimal(0)) + i.quantity * i.unit_price
         for a in ArchivedOrder.objects.filter(completed_at__gte=start, completed_at__lt=end):
             total = sum(i.quantity * i.unit_price for i in a.items.all())
             income += total
@@ -152,12 +145,10 @@ class AgainstPythonTests(TestCase):
             for i in a.items.all():
                 items[i.service_name] = items.get(i.service_name, Decimal(0)) + i.quantity * i.unit_price
         canceled = (
-            Order.objects.filter(status="canceled", canceled_at__gte=start, canceled_at__lt=end).count()
-            + ArchivedOrder.objects.filter(canceled_at__gte=start, canceled_at__lt=end).count()
+            ArchivedOrder.objects.filter(canceled_at__gte=start, canceled_at__lt=end).count()
         )
         accepted = (
-            Order.objects.filter(accepted_at__gte=start, accepted_at__lt=end).count()
-            + ArchivedOrder.objects.filter(accepted_at__gte=start, accepted_at__lt=end).count()
+            ArchivedOrder.objects.filter(accepted_at__gte=start, accepted_at__lt=end).count()
         )
         return income, completed, in_time, canceled, accepted, items
 

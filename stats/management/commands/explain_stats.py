@@ -24,7 +24,7 @@ from stats.periods import Period, build_presets
 from stats import queries
 
 # partial indexes that serve the statistics (see orders/models.py)
-INDEXES = ["orders_completed_at_idx", "archived_completed_at_idx", "archived_canceled_at_idx"]
+INDEXES = ["archived_completed_at_idx", "archived_canceled_at_idx"]
 
 
 def _date(value: str) -> date:

@@ -50,16 +50,22 @@ class EmptyStateTests(StatsTestCase):
     def test_no_orders_at_all(self):
         response = self.get()
         self.assertContains(response, "Статистики пока нет")
-        self.assertContains(response, reverse("orders:index"))
+        self.assertContains(response, "Она появится, когда в архиве появится первая запись")
         self.assertNotContains(response, "income-chart")
         self.assertNotContains(response, "chart.umd.js")
-        self.assertEqual(response.content.decode().count("btn btn-primary"), 1)
+        self.assertNotContains(response, "Перейти к заказам")
+
+    def test_a_period_without_orders_turns_the_dates_red(self):
+        build_dataset()
+        html = self.get(**{"from": "2020-01-01", "to": "2020-01-31"}).content.decode()
+        self.assertEqual(html.count('class="form-control is-invalid"'), 2)
+        self.assertNotIn('class="form-control is-invalid"', self.get(**NOVEMBER).content.decode())
 
     def test_orders_exist_but_nothing_in_the_period(self):
         build_dataset()
         response = self.get(**{"from": "2020-01-01", "to": "2020-01-31"})
         self.assertContains(response, "За этот период нет завершённых заказов", count=2)
-        self.assertContains(response, f"0,00{NBSP}Br")
+        self.assertContains(response, f"0,00{NBSP}Б")
         self.assertContains(response, "Нет завершённых заказов", count=2)  # average check, in time
         self.assertContains(response, "Нет закрытых заказов", count=1)
         self.assertNotContains(response, 'id="months-title"')  # no table of empty months
@@ -74,9 +80,9 @@ class SummaryRenderingTests(StatsTestCase):
         response = self.get(**NOVEMBER)
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn(f"830,00{NBSP}Br", html)
-        self.assertIn(f"930,00{NBSP}Br", html)  # all time
-        self.assertIn(f"118,57{NBSP}Br", html)  # average check 830 / 7
+        self.assertIn(f"830,00{NBSP}Б", html)
+        self.assertIn(f"930,00{NBSP}Б", html)  # all time
+        self.assertIn(f"118,57{NBSP}Б", html)  # average check 830 / 7
         self.assertIn(f"71,4{NBSP}%", html)  # 5 of 7 in time
         self.assertIn(f"22,2{NBSP}%", html)  # 2 of 9 closed orders canceled
         self.assertIn("5 из 7 завершённых", html)
@@ -87,7 +93,7 @@ class SummaryRenderingTests(StatsTestCase):
         html = self.get(**NOVEMBER).content.decode()
         block = html[html.index('class="counts-list"'):]
         values = re.findall(r"<dd>(\d+)</dd>", block)
-        self.assertEqual(values, ["9", "7", "2"])  # accepted, completed, canceled
+        self.assertEqual(values, ["8", "7", "2"])  # accepted, completed, canceled
 
     def test_average_duration_is_worded(self):
         self.assertContains(self.get(**NOVEMBER), f"1{NBSP}д 14{NBSP}ч")  # ~38 hours
@@ -102,7 +108,7 @@ class SummaryRenderingTests(StatsTestCase):
         revenue = html[html.index('id="top-revenue-title"'):html.index('id="top-orders-title"')]
         self.assertLess(revenue.index("Диагностика"), revenue.index("Консультация"))
         self.assertLess(revenue.index("Консультация"), revenue.index("Старая услуга"))
-        self.assertIn(f"600,00{NBSP}Br", revenue)
+        self.assertIn(f"600,00{NBSP}Б", revenue)
         self.assertIn('<span class="rank-bar" aria-hidden="true"><span style="width: 100%"></span></span>', revenue)
         self.assertIn('style="width: 33%"', revenue)  # 200 / 600
         orders = html[html.index('id="top-orders-title"'):]
@@ -111,7 +117,7 @@ class SummaryRenderingTests(StatsTestCase):
     def test_the_lists_show_every_service(self):
         from catalog.models import Service
         from clients.models import Client
-        from orders.services import OrderItemData, create_order
+        from orders.services import OrderItemData, create_order, delete_order
         from .sample_data import at
 
         client = Client.objects.get()
@@ -119,6 +125,7 @@ class SummaryRenderingTests(StatsTestCase):
             service = Service.objects.create(name=f"Услуга {number}", price=10 + number, estimated_duration=timedelta(hours=1))
             order = create_order(client, [OrderItemData(service, 1)], accepted_at=at(11, 15, 9))
             Order.objects.filter(pk=order.pk).update(status="completed", completed_at=at(11, 15, 10))
+            delete_order(order, archive=True)
         html = self.get(**NOVEMBER).content.decode()
         self.assertEqual(html.count("Услуга 0"), 2)  # even the smallest one is in both lists
         self.assertNotIn("Показаны первые", html)
@@ -169,7 +176,7 @@ class ChartTests(StatsTestCase):
         html = self.get(**NOVEMBER).content.decode()
         self.assertRegex(html, r'<canvas id="income-chart" role="img" aria-label="Больше всего заработано')
         self.assertIn("Данные по дням", html)
-        self.assertIn('data-currency="Br"', html)
+        self.assertIn('data-currency="Б"', html)
         self.assertIn("js/stats-chart.js", html)
         self.assertIn("vendor/chartjs/chart.umd.js", html)
 
@@ -311,8 +318,8 @@ class SecurityTests(StatsTestCase):
         build_dataset()
         response = self.get(**{"from": "2026-11-01'; DROP TABLE orders; --", "to": "2026-11-30"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(Order.objects.count(), 9)
-        self.assertEqual(ArchivedOrder.objects.count(), 2)
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(ArchivedOrder.objects.count(), 10)
 
     def test_the_period_form_is_a_get_form_without_a_csrf_token(self):
         build_dataset()

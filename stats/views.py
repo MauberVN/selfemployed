@@ -107,6 +107,9 @@ def index(request):
     context.update(
         {
             "summary": summary,
+            # not a single archived order in the period: the date fields turn red
+            "period_empty": not (summary.accepted_count or summary.completed_count or summary.canceled_count),
+            "all_time": not choice.has_errors and period == presets[-1].period,
             "total_income": queries.total_income(),
             "month_rows": month_rows,
             "has_chart_data": bool(chart_total),

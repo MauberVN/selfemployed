@@ -10,8 +10,7 @@
     <div class="card"><div class="card-body empty-state">
       {% icon "bar-chart-line" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Статистики пока нет" %}</p>
-      <p class="text-secondary">{% trans "Она появится, когда в приложении будут заказы. Завершите заказ на его странице, и доход попадёт сюда." %}</p>
-      <a class="btn btn-primary" href="{% url 'orders:index' %}">{% trans "Перейти к заказам" %}</a>
+      <p class="text-secondary mb-0">{% trans "Она появится, когда в архиве появится первая запись" %}</p>
     </div></div>
   {% else %}
 
@@ -26,11 +25,11 @@
       <div class="period-fields">
         <div class="period-field">
           <label class="form-label" for="from">{% trans "С" %}</label>
-          <input class="form-control{% if choice.start_error or choice.order_error %} is-invalid{% endif %}" type="text" id="from" name="from" value="{{ start_text }}" data-date autocomplete="off"{% if choice.start_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+          <input class="form-control{% if choice.start_error or choice.order_error or period_empty %} is-invalid{% endif %}" type="text" id="from" name="from" value="{{ start_text }}" data-date autocomplete="off"{% if choice.start_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
         </div>
         <div class="period-field">
           <label class="form-label" for="to">{% trans "По" %}</label>
-          <input class="form-control{% if choice.end_error or choice.order_error %} is-invalid{% endif %}" type="text" id="to" name="to" value="{{ end_text }}" data-date autocomplete="off"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
+          <input class="form-control{% if choice.end_error or choice.order_error or period_empty %} is-invalid{% endif %}" type="text" id="to" name="to" value="{{ end_text }}" data-date autocomplete="off"{% if choice.end_error or choice.order_error %} aria-invalid="true" aria-describedby="period-error"{% endif %}>
         </div>
         <noscript><button type="submit" class="btn btn-outline-primary">{% trans "Показать" %}</button></noscript>
       </div>
@@ -43,10 +42,10 @@
     <section class="mb-3" aria-labelledby="summary-title">
       <h2 class="visually-hidden" id="summary-title">{% trans "Итоги периода" %}</h2>
       <dl class="stat-grid">
-        <div class="stat stat-lead">
+        <div class="stat">
           <dt>{% trans "Доход за период" %}</dt>
           <dd class="stat-value">{{ summary.income|money }}</dd>
-          <dd class="stat-note">{% trans "За всё время:" %} <span class="tnum">{{ total_income|money }}</span></dd>
+          {% if not all_time %}<dd class="stat-note">{% trans "За всё время:" %} <span class="tnum">{{ total_income|money }}</span></dd>{% endif %}
         </div>
         <div class="stat">
           <dt>{% trans "Средний чек" %}</dt>
@@ -56,7 +55,7 @@
         <div class="stat">
           <dt>{% trans "Среднее время выполнения" %}</dt>
           <dd class="stat-value">{{ summary.avg_duration|duration_avg }}</dd>
-          <dd class="stat-note">{% trans "От приёма до завершения" %}</dd>
+          {% if not all_time %}<dd class="stat-note">{% trans "От приёма до завершения" %}</dd>{% endif %}
         </div>
         <div class="stat">
           <dt>{% trans "Доля заказов в срок" %}</dt>
@@ -93,7 +92,7 @@
               </div>
               {{ chart_data|json_script:"stats-monthly" }}
             {% else %}
-              <p class="text-secondary mb-0">{% trans "Здесь нет завершённых заказов. Выберите другой период." %}</p>
+              <p class="text-secondary mb-0">{% trans "Здесь нет завершённых заказов. Выберите другой период" %}</p>
             {% endif %}
           </div>
         </section>

@@ -128,7 +128,7 @@ def read_period(params, default: Period) -> PeriodChoice:
         if end is None:
             end_error = _("Введите дату в формате ДД.ММ.ГГГГ")
     if start and end and start > end:
-        order_error = _("Начало периода позже его конца. Поменяйте даты местами.")
+        order_error = _("Начало периода позже его конца. Поменяйте даты местами")
 
     if start_error or end_error or order_error:
         return PeriodChoice(default, raw_start, raw_end, start_error, end_error, order_error)

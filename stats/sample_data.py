@@ -24,7 +24,7 @@ from django.utils import timezone
 from catalog.models import Service
 from clients.models import Client
 from orders.models import ArchivedOrder, ArchivedOrderItem, Order
-from orders.services import OrderItemData, create_order
+from orders.services import OrderItemData, create_order, delete_order
 
 
 def at(month, day, hour=0, minute=0, year=2026):
@@ -50,7 +50,8 @@ def build_dataset():
         elif status == "canceled":
             Order.objects.filter(pk=order.pk).update(status="canceled", canceled_at=closed)
         order.refresh_from_db()
-        orders[key] = order
+        # statistics are built from the archive: a closed order is moved there
+        orders[key] = delete_order(order, archive=True) if status != "accepted" else order
 
     live("O1", at(10, 28, 10), [(audit, 1), (advice, 2)], "completed", at(11, 2, 12))
     live("O2", at(11, 3, 9), [(audit, 2)], "completed", at(11, 4, 18))

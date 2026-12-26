@@ -232,10 +232,10 @@ class Command(BaseCommand):
         return counts
 
     def _archive(self, rng, now, closed_ids):
-        """About a third of the closed orders older than two months go to the archive."""
-        cutoff = now - timedelta(days=60)
+        """Most closed orders older than a week go to the archive: statistics are built from it."""
+        cutoff = now - timedelta(days=7)
         old = Order.objects.filter(pk__in=closed_ids, accepted_at__lt=cutoff).values_list("pk", flat=True)
-        chosen = [pk for pk in old if rng.random() < 0.35]
+        chosen = [pk for pk in old if rng.random() < 0.9]
         for pk in chosen:
             delete_order(Order(pk=pk), archive=True)
         return len(chosen)

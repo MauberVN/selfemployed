@@ -1,6 +1,6 @@
 """Statistics queries: thin Python wrappers over the views and SQL functions of migration 0001.
 
-All figures are calculated by PostgreSQL (working tables + archive through UNION ALL views); this
+All figures are calculated by PostgreSQL from the archive only (views of migration 0002); this
 module only passes the period and shapes the rows. Every query is parameterised.
 """
 
@@ -74,7 +74,7 @@ def summary(period: Period) -> Summary:
 
 
 def total_income() -> Decimal:
-    """Income of all completed orders ever (working tables + archive)."""
+    """Income of all archived completed orders."""
     (row,) = _rows("SELECT income FROM stats_summary('-infinity'::timestamptz, 'infinity'::timestamptz)", [])
     return row[0]
 
@@ -113,7 +113,7 @@ def top_by_orders(rows: list[ServiceRow]) -> list[ServiceRow]:
 
 
 def earliest_order_date() -> Optional[date]:
-    """The local date of the oldest order (working tables or archive), None if there are none."""
+    """The local date of the oldest archived order, None if the archive is empty."""
     (row,) = _rows(
         "SELECT (MIN(accepted_at) AT TIME ZONE %s)::date FROM v_order_intake", [settings.TIME_ZONE]
     )
