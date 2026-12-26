@@ -3,7 +3,7 @@
    scripts of the content are run again. The windows themselves stay open. */
 (function () {
   // these listen on the document or own a window of the frame page: they must run only once
-  var ONCE = /(refresh|create-window|settings-window|modal-page|unsaved-guard|select|reveal-secret|input-filter|form-focus|bootstrap\.bundle\.min)\.js/;
+  var ONCE = /(refresh|create-window|settings-window|modal-page|unsaved-guard|select|toasts|reveal-secret|input-filter|form-focus|bootstrap\.bundle\.min)\.js/;
 
   window.seRefresh = function () {
     return fetch(window.location.href, { credentials: "same-origin" }).then(function (response) {
@@ -31,10 +31,11 @@
         var old = document.querySelector("[data-toasts]");
         if (old) old.remove();
         document.body.appendChild(document.adoptNode(toasts));
+        if (window.seStartToasts) window.seStartToasts();
       }
       fresh.querySelectorAll("script[src]").forEach(function (script) {
         var src = script.getAttribute("src");
-        if (ONCE.test(src) || (!toasts && /toasts\.js/.test(src))) return;
+        if (ONCE.test(src)) return;
         var again = document.createElement("script");
         again.src = src;
         again.async = false;  // in the order of the page

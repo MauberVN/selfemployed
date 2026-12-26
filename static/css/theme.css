@@ -56,6 +56,11 @@
   --se-period-row: #EFF4FF;
   --se-accent-hover: #B45309;
   --se-disabled-bg: #E2E8F0;
+  /* filled elements (selected chip, day, tab) and their hover */
+  --se-fill: #1E40AF;
+  --se-fill-hover: #2F5BE0;
+  --se-on-fill: #FFFFFF;
+  --se-scroll: #B6C2D4;
 }
 
 /* ---------- Переопределение переменных Bootstrap ---------- */
@@ -181,7 +186,6 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .status-accepted  { background: var(--se-accepted-bg); color: var(--se-accepted-fg); }
 .status-completed { background: #DCFCE7; color: #166534; }
 .status-canceled  { background: #E2E8F0; color: #334155; }
-.status-overdue   { background: var(--se-overdue-bg); color: var(--se-overdue-fg); border-color: var(--se-overdue-fg); }
 /* Срок близко (ближайшие 24 часа): только в календаре и его легенде. */
 .status-soon      { background: var(--se-soon-bg); color: var(--se-soon-fg); }
 
@@ -208,7 +212,7 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
   --se-primary-hover: #AFC8FF;
   --se-primary-active: #C7D8FF;
   --se-primary-lit: #B4CAFF;
-  --se-danger: #F87171;
+  --se-danger: #E58C8C;
   --se-bg: #0B1220;
   --se-surface: #131C2E;
   --se-text: #E5EAF3;
@@ -222,7 +226,11 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
   --se-invalid-bg: #3A1B1F;
   --se-period-row: #1B2946;
   --se-disabled-bg: #222D42;
-  --se-accepted-bg: #1E3A70;  --se-accepted-fg: #DBEAFE;
+  --se-fill: #2E4A85;
+  --se-fill-hover: #385694;
+  --se-on-fill: #F1F5FF;
+  --se-scroll: #39486A;
+  --se-accepted-bg: #1D2D4F;  --se-accepted-fg: #B7C9EE;
   --se-overdue-bg:  #5A3A0A;  --se-overdue-fg:  #FDE68A;
   --se-soon-bg:     #93B4FF;  --se-soon-fg:     #0B1220;
   --bs-primary: #93B4FF;
@@ -238,12 +246,14 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
   --bs-link-hover-color: #C7D8FF;
   --bs-link-hover-color-rgb: 199, 216, 255;
 }
-[data-bs-theme="dark"] .btn-primary { --bs-btn-bg: #2F5BE0; --bs-btn-border-color: #2F5BE0; --bs-btn-hover-bg: #4A73EE; --bs-btn-hover-border-color: #4A73EE; --bs-btn-disabled-bg: #2F5BE0; --bs-btn-disabled-border-color: #2F5BE0; }
-[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #93B4FF; --bs-btn-border-color: #93B4FF; --bs-btn-hover-bg: #2F5BE0; --bs-btn-hover-border-color: #2F5BE0; --bs-btn-disabled-color: #93B4FF; --bs-btn-disabled-border-color: #93B4FF; }
+/* muted blues and reds: filled buttons, their hover and the messages do not glare in the dark */
+[data-bs-theme="dark"] .btn-primary { --bs-btn-bg: #2E4A85; --bs-btn-border-color: #2E4A85; --bs-btn-hover-bg: #385694; --bs-btn-hover-border-color: #385694; --bs-btn-active-bg: #263E72; --bs-btn-active-border-color: #263E72; --bs-btn-disabled-bg: #2E4A85; --bs-btn-disabled-border-color: #2E4A85; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #9DB6EC; --bs-btn-border-color: #4C66A0; --bs-btn-hover-bg: #2E4A85; --bs-btn-hover-border-color: #4C66A0; --bs-btn-hover-color: #F1F5FF; --bs-btn-active-bg: #263E72; --bs-btn-disabled-color: #9DB6EC; --bs-btn-disabled-border-color: #4C66A0; }
+[data-bs-theme="dark"] .btn-danger { --bs-btn-bg: #7E353D; --bs-btn-border-color: #7E353D; --bs-btn-hover-bg: #8F3F48; --bs-btn-hover-border-color: #8F3F48; --bs-btn-active-bg: #6D2D34; --bs-btn-active-border-color: #6D2D34; --bs-btn-disabled-bg: #7E353D; --bs-btn-disabled-border-color: #7E353D; }
+[data-bs-theme="dark"] .alert-primary { --bs-alert-bg: #1A2744; --bs-alert-color: #B7C9EE; --bs-alert-border-color: #2F426B; }
+[data-bs-theme="dark"] .alert-danger { --bs-alert-bg: #2C1D25; --bs-alert-color: #E3B4B8; --bs-alert-border-color: #573640; }
+[data-bs-theme="dark"] .alert-success { --bs-alert-bg: #16291F; --bs-alert-color: #B5DCC3; --bs-alert-border-color: #2E4F3C; }
+[data-bs-theme="dark"] .alert-warning { --bs-alert-bg: #2C2616; --bs-alert-color: #E4D3A0; --bs-alert-border-color: #51441F; }
 [data-bs-theme="dark"] .status-completed { background: #14432A; color: #BBF7D0; }
 [data-bs-theme="dark"] .status-canceled { background: #2A3550; color: #CBD5E1; }
-[data-bs-theme="dark"] .form-check-input:checked { background-color: #2F5BE0; border-color: #2F5BE0; }
-
-/* кнопка «Выберите файл» — синяя, как остальные основные кнопки */
-.import-form input[type="file"]::file-selector-button { color: #FFFFFF; background: #1E40AF; }
-.import-form input[type="file"]:hover::file-selector-button { background: #2F5BE0; }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: #2E4A85; border-color: #6B84BC; }

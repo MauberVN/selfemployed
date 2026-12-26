@@ -5,7 +5,7 @@
      data-url="{% url 'accounts:password_rules' %}"
      data-chars="{% trans 'Ещё {n} символ|Ещё {n} символа|Ещё {n} символов' %}"
      data-words="{% trans 'Ещё {n} разное слово|Ещё {n} разных слова|Ещё {n} разных слов' %}"
-     data-digits="{% trans 'Добавьте буквы или знаки' %}" data-common="{% trans 'Это распространённый пароль — придумайте другой' %}"
+     data-digits="{% trans 'Добавьте буквы или знаки' %}" data-common="{% trans 'Это распространённый пароль' %}"
      data-strong="{% trans 'Это надёжный пароль' %}" data-good="{% trans 'Это хороший пароль' %}"
      data-ok-password="{% trans 'Пароль подходит' %}" data-ok-phrase="{% trans 'Фраза подходит' %}">
   {% if kind == "password" %}

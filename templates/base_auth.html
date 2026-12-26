@@ -3,6 +3,15 @@
 {% block body_attrs %} class="auth-page"{% endblock %}
 {% block navbar %}{% endblock %}
 {% block content %}
+  {# inside a window (the session has ended there) the login page takes over the whole page #}
+  <script>
+    if (window.parent !== window) {
+      var address = new URL(window.location.href);
+      // after logging in, back to the page that was open (not to the inside of the window)
+      address.searchParams.set("next", window.top.location.pathname + window.top.location.search);
+      window.top.location.replace(address.href);
+    }
+  </script>
   <div class="auth-wrap">
     {% block auth_tools %}{% endblock %}
     {# the content lives in a window of its own #}

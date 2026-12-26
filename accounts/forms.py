@@ -214,7 +214,7 @@ class PasswordLoginForm(ThrottledForm):
                 throttle.LOGIN,
                 lambda: self._authenticate(owner, password),
                 "password",
-                _("Неверный пароль. Проверьте раскладку и попробуйте ещё раз."),
+                _("Неверный пароль. Проверьте раскладку и попробуйте ещё раз"),
             )
         return cleaned
 

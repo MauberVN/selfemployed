@@ -60,7 +60,7 @@ class WaitTextTests(SimpleTestCase):
 
     def test_messages(self):
         self.assertEqual(
-            throttle.locked_message(90), "Слишком много неудачных попыток. Повторите через 1 мин 30 с."
+            throttle.locked_message(90), "Слишком много неудачных попыток. Повторите через 1 мин 30 с"
         )
         self.assertEqual(throttle.wrong_message("Неверно", 0), "Неверно")
         self.assertEqual(throttle.wrong_message("Неверно", 30), "Неверно. Следующая попытка — через 30 с")

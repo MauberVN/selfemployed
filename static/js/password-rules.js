@@ -43,6 +43,8 @@
         // the bar does not depend on the list of common passwords, so it does not jump while typing
         var points = score(value);
         if (value.length < 8 || /^\d*$/.test(value)) points = Math.min(points, 40);
+        // a commonly used password is as weak as a password can be, whatever it is made of
+        if (isCommon) points = 5;
         bar.firstElementChild.style.width = points + "%";
         bar.setAttribute("aria-valuenow", String(points));
         level = box.dataset.level = points < 45 ? "weak" : points < 75 ? "medium" : "strong";

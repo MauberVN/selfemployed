@@ -6,7 +6,7 @@
     <h1 class="h3 mb-0">{% trans "Услуги" %}</h1>
     <div class="d-flex flex-wrap gap-2">
       {% if has_active %}<a class="btn btn-outline-primary" href="{% url 'catalog:price_list' %}">{% icon "file-earmark-pdf" "me-1" %}{% trans "Скачать прайс-лист (PDF)" %}</a>{% endif %}
-      {% if total_count %}<a class="btn btn-primary" href="{% url 'catalog:create' %}" data-create="service" data-title="{% trans 'Новая услуга' %}">{% icon "plus-lg" "me-1" %}{% trans "Новая услуга" %}</a>{% endif %}
+      <a class="btn btn-primary" href="{% url 'catalog:create' %}" data-create="service" data-title="{% trans 'Новая услуга' %}">{% icon "plus-lg" "me-1" %}{% trans "Новая услуга" %}</a>
     </div>
   </div>
 
@@ -44,7 +44,14 @@
               <td class="num">{{ service.price|money }}</td>
               <td class="num d-none d-sm-table-cell">{{ service.estimated_duration|duration }}</td>
               <td class="num d-none d-sm-table-cell">{{ service.used_in }}</td>
-              <td class="col-end d-none d-sm-table-cell">{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</td>
+              <td class="col-end d-none d-sm-table-cell">
+                {# the state is a button: a click turns it into the opposite one #}
+                <form method="post" action="{% url 'catalog:toggle' service.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="state-toggle" title="{% if service.is_active %}{% trans 'Сделать неактивной' %}{% else %}{% trans 'Сделать активной' %}{% endif %}">{% if service.is_active %}{% trans "Активна" %}{% else %}{% trans "Неактивна" %}{% endif %}</button>
+                </form>
+              </td>
             </tr>
           {% empty %}
             <tr><td colspan="5" class="empty-row">{% trans "Ничего не нашли" %}. {% trans "Измените запрос или сбросьте фильтр" %}</td></tr>
@@ -56,9 +63,7 @@
   {% else %}
     <div class="card"><div class="card-body empty-state">
       {% icon "tags" "empty-icon" %}
-      <p class="mb-1 fw-medium">{% trans "Услуг пока нет" %}</p>
-      <p class="text-secondary">{% trans "Добавьте первую услугу: название, цену и продолжительность. Они понадобятся для заказов." %}</p>
-      <a class="btn btn-primary" href="{% url 'catalog:create' %}" data-create="service" data-title="{% trans 'Новая услуга' %}">{% trans "Новая услуга" %}</a>
+      <p class="mb-0 fw-medium">{% trans "Услуг пока нет" %}</p>
     </div></div>
   {% endif %}
 {% endblock %}

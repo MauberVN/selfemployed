@@ -4,17 +4,10 @@
 */
 
 /* ---------- Контейнеры ---------- */
-/* One width for every page. A classic scrollbar takes room from the page only on the pages that are
-   long enough to need one; "100vw - 100%" is the width of that scrollbar (0 without it), added to
-   the left padding and to the maximum width, so the content keeps its width and its place when
-   one moves from a long page to a short one. */
-.container-app {
-  width: 100%;
-  max-width: calc(1280px + 100vw - 100%);
-  margin-inline: auto;
-  padding-inline: 0.75rem;
-  padding-left: calc(0.75rem + 100vw - 100%);
-}
+/* One width for every page. The place of the scrollbar is always reserved, so the content does
+   not move when a scrollbar appears or disappears. */
+html { scrollbar-gutter: stable; }
+.container-app { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 0.75rem; }
 .form-narrow { max-width: 640px; }
 .auth-wrap { max-width: 460px; margin: 6vh auto 0; }
 /* the content of the login and first-launch pages is a window of its own */
@@ -47,9 +40,15 @@
 }
 .nav-logout, .nav-settings { background: none; border: 0; }
 .nav-tools { display: flex; align-items: center; gap: 0; }
-/* "Настройки" and "Выход": the same size of highlight and the same spacing as the section links */
-.navbar .nav-tools .nav-link { display: inline-flex; align-items: center; padding: 0.5rem; }
-@media (max-width: 767.98px) { .nav-tools { flex-direction: column; align-items: flex-start; } }
+/* the four sections and the two tools: one size, one height, one line */
+.navbar .nav-link { display: inline-flex; align-items: center; height: 2.5rem; padding: 0 0.5rem; line-height: 1.5; }
+.navbar .nav-tools form { margin: 0; }
+.navbar .nav-link:focus-visible { color: var(--se-primary); background-color: var(--se-tint); }
+/* the tab of the page that is already open looks as before but cannot be pressed */
+.navbar .nav-link[aria-current="page"] { pointer-events: none; cursor: default; }
+@media (max-width: 767.98px) {
+  .navbar-nav, .nav-tools { flex-direction: column; align-items: flex-start; }
+}
 /* ---------- Заголовок страницы ---------- */
 .page-header {
   display: flex;
@@ -94,15 +93,11 @@ tr.is-inactive td { color: var(--se-text-muted); }
 .table-orders th.col-mid, .table-orders td.col-mid { text-align: center; }
 @media (min-width: 768px) {
   .table-orders { table-layout: fixed; }
-  .table-orders .col-id { width: 5%; }
-  .table-orders .col-wide { width: 22%; }
+  .table-orders .col-id { width: 7%; }
+  .table-orders .col-wide { width: 21%; }
   .table-orders .col-mid { width: 17%; }
   .table-orders td { overflow-wrap: anywhere; }
 }
-/* an accepted order whose planned date has passed: the row is tinted, the status stays "Принят" */
-.table > tbody > tr.row-overdue { --bs-table-bg: var(--se-overdue-row); }
-.table > tbody > tr.row-overdue > td { border-bottom-color: var(--se-overdue-bg); }
-
 /* ---------- Формы ---------- */
 .field-error { display: flex; gap: 0.375rem; align-items: flex-start; margin-top: 0.25rem; font-size: 0.875rem; color: var(--se-danger); }
 .field-error .bi { margin-top: 0.2em; }
@@ -111,7 +106,11 @@ tr.is-inactive td { color: var(--se-text-muted); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 .form-text { color: var(--se-text-muted); }
 .duration-row { display: flex; gap: 0.75rem; }
-.duration-row > div { flex: 0 0 5rem; }
+.duration-row > div { flex: 0 0 3.75rem; }
+.duration-row .form-control { padding-inline: 0.5rem; text-align: center; }
+/* no arrows that change the number */
+.duration-row input::-webkit-outer-spin-button, .duration-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.duration-row input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ---------- Карточки и пустые состояния ---------- */
 .empty-state { padding: 2.5rem 1rem; text-align: center; }
@@ -183,15 +182,16 @@ details > summary { cursor: pointer; }
   transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 .chip:hover { color: var(--se-primary); border-color: var(--se-primary); }
-.chip.is-selected { color: var(--se-surface); background: var(--se-primary); border-color: var(--se-primary); }
+.chip.is-selected { color: var(--se-on-fill); background: var(--se-fill); border-color: var(--se-fill); }
 @media (forced-colors: active) { .chip.is-selected { border-width: 3px; } }
 .period-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-top: 0.75rem; }
-.period-field { flex: 0 1 11rem; min-width: 9rem; }
+.period-field { flex: 0 0 auto; }
 
-/* summary strip: one surface divided by hairlines, the income is the lead */
+/* summary strip: blocks of one size, divided by hairlines; every value is written the same way */
 .stat-grid {
   display: grid;
   grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
   gap: 1px;
   margin: 0;
   overflow: hidden;
@@ -199,19 +199,12 @@ details > summary { cursor: pointer; }
   border: 1px solid var(--se-border);
   border-radius: 0.5rem;
 }
-.stat { padding: 0.875rem 1rem; background: var(--se-surface); }
-.stat dt { font-size: 0.9375rem; font-weight: 500; color: var(--se-text-muted); }
+.stat { min-width: 0; padding: 0.875rem 0.875rem; background: var(--se-surface); }
+.stat dt { font-size: 0.875rem; font-weight: 500; color: var(--se-text-muted); white-space: nowrap; }
 .stat-value { margin: 0.25rem 0 0; font-size: 1.5rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stat-lead .stat-value { font-size: 2rem; }
 .stat-note { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--se-text-muted); }
-@media (min-width: 576px) {
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat-lead { grid-column: 1 / -1; }
-}
-@media (min-width: 992px) {
-  .stat-grid { grid-template-columns: 1.5fr repeat(4, 1fr); }
-  .stat-lead { grid-column: auto; }
-}
+@media (min-width: 576px) { .stat-grid { grid-template-columns: repeat(6, 1fr); } .stat { grid-column: span 2; } .stat:nth-child(n+4) { grid-column: span 3; } }
+@media (min-width: 1200px) { .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .stat, .stat:nth-child(n+4) { grid-column: auto; } }
 
 /* chart and tables */
 .chart-box { position: relative; height: 20rem; }
@@ -297,7 +290,7 @@ details > summary { cursor: pointer; }
 .cal-surface .fc .fc-day-other .fc-daygrid-day-events { opacity: 0.6; }
 .cal-surface .fc .fc-day-other .fc-daygrid-day-number { color: var(--se-text-muted); }
 .cal-surface .fc .fc-day-today .fc-daygrid-day-number {
-  border-radius: 999px; background: var(--se-primary); color: var(--se-surface);
+  border-radius: 999px; background: var(--se-fill); color: var(--se-on-fill);
 }
 .cal-surface .fc .fc-timegrid-slot { height: 2rem; }
 .cal-surface .fc .fc-more-link { padding: 0 0.25rem; font-weight: 500; color: var(--se-primary); }
@@ -307,8 +300,6 @@ details > summary { cursor: pointer; }
   margin: 1px 6px 2px; border-width: 0 0 0 3px; border-radius: 3px;
   color: var(--fc-event-text-color); font-size: 0.75rem; line-height: 1.25;
 }
-.cal-surface .fc .fc-event.cal-ontime, .cal-surface .fc .fc-event.cal-soon { --fc-event-bg-color: var(--se-accepted-bg); --fc-event-border-color: var(--se-accepted-fg); --fc-event-text-color: var(--se-accepted-fg); }
-.cal-surface .fc .fc-event.cal-overdue { --fc-event-bg-color: var(--se-overdue-bg);  --fc-event-border-color: var(--se-overdue-fg);  --fc-event-text-color: var(--se-overdue-fg); }
 .cal-surface .fc .fc-event:hover { filter: none; }
 /* the chips only show what is planned: a click goes to the day under them */
 .cal-surface .fc .fc-daygrid-event-harness { pointer-events: none; }
@@ -361,8 +352,8 @@ dialog::backdrop { background: var(--se-backdrop); }
 }
 .picker-day.is-outside { color: var(--se-text-muted); }
 .picker-day.is-today { border-color: var(--se-primary); }
-.picker-day:hover { color: var(--se-surface); background: var(--se-primary-lit); }
-.picker-day.is-selected { color: var(--se-surface); background: var(--se-primary); font-weight: 600; }
+.picker-day:hover { color: var(--se-on-fill); background: var(--se-fill-hover); }
+.picker-day.is-selected { color: var(--se-on-fill); background: var(--se-fill); font-weight: 600; }
 .picker-time { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .picker-time .picker-number { width: 3.5rem; text-align: center; }
 .picker-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
@@ -379,6 +370,9 @@ dialog::backdrop { background: var(--se-backdrop); }
   overflow: hidden;
 }
 .settings-dialog[open] { display: flex; flex-direction: column; }
+/* laid out and measured, but not shown until the page inside is ready */
+.settings-dialog.is-loading { visibility: hidden; }
+.settings-dialog.is-loading::backdrop { background: transparent; }
 .settings-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border-bottom: 1px solid var(--se-border); }
 .settings-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: var(--se-surface); }
 
@@ -401,13 +395,12 @@ dialog::backdrop { background: var(--se-backdrop); }
   background: transparent;
   border: 0;
   border-radius: 0.5rem;
-  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 .settings-tab:hover { color: var(--se-primary); background: var(--se-border); }
 .settings-tab:focus-visible { color: var(--se-primary); background: var(--se-tint); }
-.settings-tab.is-active:focus-visible { color: var(--se-surface); }
-.settings-tab.is-active { color: var(--se-surface); background: var(--se-primary); }
-.settings-tab.is-active:hover { color: var(--se-surface); background: var(--se-primary-lit); }
+.settings-tab.is-active:focus-visible { color: var(--se-on-fill); }
+.settings-tab.is-active { color: var(--se-on-fill); background: var(--se-fill); }
+.settings-tab.is-active:hover { color: var(--se-on-fill); background: var(--se-fill-hover); }
 .settings-content { padding: 1.25rem 1.5rem; min-width: 0; }
 .settings-content form[hidden] { display: none; }
 .settings-panel { margin-bottom: 1.5rem; }
@@ -450,34 +443,36 @@ body.is-embedded .settings-content { height: 100vh; overflow-y: auto; padding-to
   z-index: 2100;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 0.5rem;
-  width: min(24rem, calc(100vw - 2rem));
   pointer-events: none;
 }
+/* as wide as the text needs, up to a limit; a longer text takes several lines */
 .toast-item {
   position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
+  align-items: center;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2rem));
+  min-height: 3rem;
   margin: 0;
-  padding: 0.75rem 2.5rem 0.75rem 0.875rem;
+  padding: 0.625rem 2.75rem 0.625rem 0.875rem;
+  text-align: left;
   border-width: 1px;
   border-radius: 0.625rem;
   pointer-events: auto;
-  animation: toast-in 220ms ease-out;
+  animation: toast-in 280ms ease-out;
 }
-.toast-item.is-leaving { animation: toast-out 220ms ease-in forwards; }
-.toast-icon { flex: none; margin-top: 0.2em; font-size: 1.0625rem; }
+.toast-item.is-shown { animation: none; }
+.toast-item.is-leaving { animation: toast-out 280ms ease-in forwards; }
 .toast-text { min-width: 0; overflow-wrap: anywhere; }
 .toast-close {
   position: absolute;
-  top: 0.375rem;
+  top: 0.5rem;
   right: 0.375rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.875rem;
   height: 1.875rem;
+  padding: 0;
   color: inherit;
   background: transparent;
   border: 0;
@@ -485,17 +480,15 @@ body.is-embedded .settings-content { height: 100vh; overflow-y: auto; padding-to
   opacity: 0.75;
 }
 .toast-close:hover { opacity: 1; background: var(--se-tint); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
-@keyframes toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(0.75rem); } }
+/* from beyond the right edge of the screen and back */
+@keyframes toast-in { from { transform: translateX(calc(100% + 1.5rem)); } to { transform: none; } }
+@keyframes toast-out { from { transform: none; } to { transform: translateX(calc(100% + 1.5rem)); } }
 @media (prefers-reduced-motion: reduce) { .toast-item, .toast-item.is-leaving { animation-duration: 1ms; } }
 
 /* ---------- Стилизованные выпадающие списки ---------- */
 .sel { position: relative; width: fit-content; max-width: 100%; }
 select.form-select { width: auto; max-width: 100%; }
-/* every option lies invisibly under the shown text, so the button is as wide as the longest one */
-.sel-button { display: grid; }
-.sel-button > span { grid-area: 1 / 1; min-width: 0; }
-.sel-size { height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+.sel-button { display: block; white-space: nowrap; }
 .sel-native {
   position: absolute !important;
   width: 1px; height: 1px; margin: 0; padding: 0;
@@ -517,7 +510,7 @@ select.form-select { width: auto; max-width: 100%; }
   border-radius: 0.5rem;
 }
 .sel-list[hidden] { display: none; }
-.sel-option { padding: 0.4375rem 0.625rem; border-radius: 0.375rem; cursor: pointer; overflow-wrap: anywhere; }
+.sel-option { padding: 0.4375rem 0.625rem; border-radius: 0.375rem; cursor: pointer; white-space: nowrap; }
 .sel-option.is-active { background: var(--se-border); color: var(--se-primary); }
 .sel-option.is-selected { font-weight: 600; }
 .sel-option.is-selected::after { content: "\2713"; float: right; margin-left: 0.5rem; color: var(--se-primary); }
@@ -587,7 +580,7 @@ input::-ms-reveal { display: none; }
    Фокус с клавиатуры виден по самому элементу: цвет рамки или заливки. */
 *:focus, *:focus-visible, .btn:focus, .btn:active, .btn:focus-visible,
 .form-control:focus, .form-select:focus, .form-check-input:focus, .page-link:focus { outline: 0; box-shadow: none !important; }
-.form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible { border-color: var(--se-primary); border-width: 2px; }
+.form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible { border-color: var(--se-primary); }
 a:focus-visible, summary:focus-visible, .sort-link:focus-visible { background-color: var(--se-tint); }
 .btn-primary:focus-visible, .btn-danger:focus-visible, .btn-outline-primary:focus-visible, .page-link:focus-visible {
   background-color: var(--se-primary-active); border-color: var(--se-primary-active); color: var(--se-surface);
@@ -604,10 +597,10 @@ a:focus-visible, summary:focus-visible, .sort-link:focus-visible { background-co
 .form-control.is-invalid:focus, .form-select.is-invalid:focus, .sel-button.is-invalid:focus, .form-check-input.is-invalid:focus {
   border-color: var(--se-danger); background-color: var(--se-invalid-bg);
 }
-.is-invalid:focus { box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--se-danger) 25%, transparent); }
 
 /* ---------- Страницы списка: наведение как у кнопок ---------- */
-.pagination .page-item:not(.page-status) .page-link:hover { color: var(--se-surface); background: var(--se-primary-lit); border-color: var(--se-primary-lit); }
+.pagination .page-item:not(.page-status) .page-link:hover { color: var(--se-on-fill); background: var(--se-fill-hover); border-color: var(--se-fill-hover); }
+.pagination .page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; }
 
 /* ---------- Сортировка и фильтр в заголовках таблиц ---------- */
 .sort-link { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; font: inherit; color: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; list-style: none; }
@@ -626,8 +619,8 @@ a:focus-visible, summary:focus-visible, .sort-link:focus-visible { background-co
 
 /* ---------- Значок календаря внутри поля ---------- */
 .datetime-field { position: relative; }
-.datetime-field > .form-control, .datetime-field > .form-control.is-invalid { padding-right: 3rem; }
-.date-button { position: absolute; top: 0; bottom: 0; right: 0.125rem; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; padding: 0; color: var(--se-text-muted); background: transparent; border: 0; border-radius: 0.375rem; }
+.datetime-field > .form-control, .datetime-field > .form-control.is-invalid { padding: 0.375rem 2.25rem 0.375rem 0.625rem; cursor: default; }
+.date-button { position: absolute; top: 0; bottom: 0; right: 0.125rem; display: inline-flex; align-items: center; justify-content: center; width: 2.125rem; padding: 0; color: var(--se-text-muted); background: transparent; border: 0; border-radius: 0.375rem; }
 .date-button:hover { color: var(--se-primary); }
 
 /* ---------- Окна «Вы уверены?» и удаления ---------- */
@@ -645,12 +638,10 @@ a, a:hover, a:focus, .btn-link, .btn-link:hover, .btn-link:focus-visible { text-
 
 /* the client of an order and the new-client fields are equally wide */
 .client-fields { max-width: 24rem; }
-.client-fields .sel, .client-fields > .mb-3 > select.form-select { width: 100%; }
-.client-fields .phone-row .sel { width: auto; }
 
 /* a date field is as wide as a date */
-.datetime-field { width: 13.5rem; max-width: 100%; }
-.datetime-field.is-date-only { width: 10.5rem; }
+.datetime-field { width: 11.25rem; max-width: 100%; font-variant-numeric: tabular-nums; }
+.datetime-field.is-date-only { width: 9rem; }
 
 .delete-dialog h1 { text-align: center; }
 
@@ -699,3 +690,78 @@ form.client-fields { max-width: none; }
 .cal-surface .fc .fc-event .cal-ev { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cal-surface .fc .cal-ev-time { margin-right: 0.25rem; }
 .cal-surface .fc .cal-ev-name { overflow: visible; }
+
+/* ---------- Узкий скроллбар без стрелок ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--se-scroll); border-radius: 4px; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--se-scroll) transparent; } }
+.table-surface.scroll-y, .day-list, .settings-content { scrollbar-gutter: stable; }
+/* a window has one scrolling part of its own: no second reserved place around it */
+html:has(> body.is-embedded) { scrollbar-gutter: auto; }
+html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
+
+/* ---------- Сортировка и фильтр: стрелка в своём месте у правого края столбца ----------
+   Every cell of a column with an arrow keeps that place free, so nothing goes under the arrow
+   and nothing moves when the order or the filter changes. */
+.table thead th { position: relative; }
+.table .sort-arrow { position: absolute; top: 50%; right: 0.375rem; width: 1rem; text-align: center; transform: translateY(-50%); }
+.table .col-filter { position: static; }
+.table:has(thead th:nth-child(1) .sort-arrow) tr > :nth-child(1):not([colspan]),
+.table:has(thead th:nth-child(2) .sort-arrow) tr > :nth-child(2):not([colspan]),
+.table:has(thead th:nth-child(3) .sort-arrow) tr > :nth-child(3):not([colspan]),
+.table:has(thead th:nth-child(4) .sort-arrow) tr > :nth-child(4):not([colspan]),
+.table:has(thead th:nth-child(5) .sort-arrow) tr > :nth-child(5):not([colspan]),
+.table:has(thead th:nth-child(6) .sort-arrow) tr > :nth-child(6):not([colspan]) { padding-right: 1.75rem; }
+.table tfoot tr > td:last-child { padding-right: 1.75rem; }
+/* the list of a filter: its middle stands under the middle of the arrow */
+.table .col-filter-panel, .table .col-end .col-filter-panel { left: auto; right: 0.875rem; width: 9rem; min-width: 0; transform: translateX(50%); }
+/* the last column of the services: its arrow stands further from the edge, to leave room for the list */
+.table-services thead th:last-child .sort-arrow { right: 3.75rem; }
+.table-services tr > :last-child:not([colspan]) { padding-right: 5.25rem !important; }
+.table-services .col-filter-panel { right: 4.25rem !important; }
+/* widths do not depend on the content: sorting and filtering do not move the columns */
+.table[data-sortable], .rank-table { table-layout: fixed; }
+.table[data-sortable] td, .table[data-sortable] th[scope="row"] { overflow-wrap: anywhere; }
+.rank-table th:last-child { width: 9rem; }
+.data-card .table th:first-child { width: 36%; }
+.data-card .table th:nth-child(2) { width: 27%; }
+.data-card .table td, .data-card .table thead th { padding-left: 0.25rem; }
+@media (min-width: 992px) {
+  .table-archive { table-layout: fixed; }
+  .table-archive th:nth-child(1) { width: 6%; }
+  .table-archive th:nth-child(2) { width: 13%; }
+  .table-archive th:nth-child(3), .table-archive th:nth-child(4) { width: 17%; }
+  .table-archive th:nth-child(6) { width: 14%; }
+  .table-archive th:nth-child(7) { width: 4rem; }
+}
+
+/* the state of a service is a quiet button */
+.state-toggle { margin: 0; padding: 0.125rem 0.625rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--se-border); border-radius: 999px; }
+.state-toggle:hover, .state-toggle:focus-visible { color: var(--se-on-fill); background: var(--se-fill-hover); border-color: var(--se-fill-hover); }
+
+/* ---------- Резервная копия ---------- */
+.count-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+.count-tiles > div { padding: 0.5rem 0.75rem; background: var(--se-bg); border: 1px solid var(--se-border); border-radius: 0.5rem; }
+.count-tiles dt { font-size: 0.875rem; font-weight: 400; color: var(--se-text-muted); }
+.count-tiles dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.drop-zone { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.25rem 1rem; text-align: center; border: 2px dashed var(--se-field-border); border-radius: 0.625rem; }
+.drop-zone.is-over { border-color: var(--se-primary); background: var(--se-tint); }
+.drop-zone.is-invalid { border-color: var(--se-danger); background: var(--se-invalid-bg); }
+.drop-hint { margin: 0; color: var(--se-text-muted); }
+.drop-button { position: relative; overflow: hidden; }
+.drop-input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.drop-input::file-selector-button { cursor: pointer; }
+.drop-button:focus-within { background-color: var(--bs-btn-hover-bg); border-color: var(--bs-btn-hover-border-color); }
+/* a long name is cut at its end */
+.drop-name { max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.drop-name:empty { display: none; }
+
+/* a button is as wide as what it holds, also when buttons stand one under another */
+.d-grid > .btn, .d-grid > form > .btn, form.d-grid > .btn { justify-self: center; }
+.col-filter-panel .btn { justify-self: center; }
+/* the name carries its own ellipsis and can never widen the cell (a long phone number too) */
+.cal-surface .fc .fc-event .cal-ev { display: flex; align-items: baseline; }
+.cal-surface .fc .cal-ev-time { flex: none; }
+.cal-surface .fc .cal-ev-name { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

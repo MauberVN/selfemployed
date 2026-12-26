@@ -25,9 +25,20 @@
 
   function open(event) {
     event.preventDefault();
+    // shown when the page inside is ready, so the sections do not appear one after another
+    dialog.classList.add("is-loading");
     frame.src = dialog.dataset.src;
     dialog.showModal();
   }
+
+  frame.addEventListener("load", function () {
+    var page = frame.contentDocument;
+    // the session has ended: the login page takes over the whole page
+    if (!page || !page.querySelector("[data-settings-window]")) return;
+    dialog.classList.remove("is-loading");
+    var tab = page.querySelector('[role="tab"][aria-selected="true"]');
+    if (tab) tab.focus();
+  });
 
   function closed() {
     frame.src = "about:blank";

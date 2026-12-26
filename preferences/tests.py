@@ -11,7 +11,7 @@ from catalog.models import Service
 from clients.models import Client
 from orders import test_views as order_tests
 from orders.models import ArchivedOrder, Order
-from orders.services import OrderItemData, change_status, create_order
+from orders.services import OrderItemData, change_status, create_order, delete_order
 
 from . import store
 from .currency import NBSP, format_amount
@@ -33,7 +33,7 @@ def form_data(**overrides):
         "completed_order_rule": "ask",
         "canceled_order_rule": "ask",
         "client_rule": "ask",
-        "currency_choice": "Br",
+        "currency_choice": "Б",
         "currency_position": "after",
         "decimal_separator": "comma",
         "session_timeout_minutes": "30",
@@ -50,7 +50,7 @@ class LoggedIn(TestCase):
 
 class FormatAmountTests(SimpleTestCase):
     def test_after_with_comma(self):
-        self.assertEqual(format_amount(Decimal("1250"), "Br", "after", "comma"), f"1{NBSP}250,00{NBSP}Br")
+        self.assertEqual(format_amount(Decimal("1250"), "Б", "after", "comma"), f"1{NBSP}250,00{NBSP}Б")
 
     def test_before_with_point(self):
         self.assertEqual(format_amount(Decimal("1250.5"), "$", "before", "point"), f"${NBSP}1{NBSP}250.50")
@@ -60,11 +60,11 @@ class FormatAmountTests(SimpleTestCase):
         self.assertEqual(format_amount(Decimal("-5"), "€", "after", "comma"), f"−5,00{NBSP}€")
 
     def test_missing_value(self):
-        self.assertEqual(format_amount(None, "Br", "after", "comma"), "—")
-        self.assertEqual(format_amount("abc", "Br", "after", "comma"), "—")
+        self.assertEqual(format_amount(None, "Б", "after", "comma"), "—")
+        self.assertEqual(format_amount("abc", "Б", "after", "comma"), "—")
 
     def test_rounds_half_up(self):
-        self.assertEqual(format_amount(Decimal("0.005"), "Br", "after", "comma"), f"0,01{NBSP}Br")
+        self.assertEqual(format_amount(Decimal("0.005"), "Б", "after", "comma"), f"0,01{NBSP}Б")
 
 
 class ModelTests(TestCase):
@@ -74,7 +74,7 @@ class ModelTests(TestCase):
         self.assertEqual(
             (prefs.completed_order_rule, prefs.canceled_order_rule, prefs.client_rule), ("ask",) * 3
         )
-        self.assertEqual((prefs.currency_symbol, prefs.currency_position, prefs.decimal_separator), ("Br", "after", "comma"))
+        self.assertEqual((prefs.currency_symbol, prefs.currency_position, prefs.decimal_separator), ("Б", "after", "comma"))
         self.assertEqual(prefs.session_timeout_minutes, 30)
 
     def test_the_row_is_created_by_the_migration(self):
@@ -90,7 +90,6 @@ class ModelTests(TestCase):
 
     def test_database_refuses_bad_values(self):
         for field, value in [
-            ("completed_order_rule", "later"),
             ("currency_position", "middle"),
             ("decimal_separator", "space"),
             ("currency_symbol", "a b"),
@@ -187,7 +186,6 @@ class PreferencesFormTests(TestCase):
 
     def test_unknown_choices_are_refused(self):
         for key, value in [
-            ("completed_order_rule", "later"),
             ("currency_position", "middle"),
             ("decimal_separator", "space"),
             ("session_timeout_minutes", "7"),
@@ -227,7 +225,7 @@ class SettingsPageTests(LoggedIn):
 
     def test_page_shows_the_sections_and_one_primary_button(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
-        for text in ["Общие", "Удаление", "Безопасность", "Сменить пароль", "Резервная копия"]:
+        for text in ["Общие", "Безопасность", "Сменить пароль", "Резервная копия"]:
             self.assertIn(text, html)
         # the settings form has one primary button; the password and the phrase have their own
         # forms, and so do the backup forms (the last section)
@@ -262,7 +260,7 @@ class SettingsPageTests(LoggedIn):
         prefs = Preferences.objects.get()
         self.assertEqual(
             (prefs.completed_order_rule, prefs.canceled_order_rule, prefs.client_rule),
-            ("archive", "discard", "archive"),
+            ("ask", "ask", "ask"),  # no longer set in the window
         )
         self.assertEqual((prefs.currency_symbol, prefs.currency_position, prefs.decimal_separator), ("$", "before", "point"))
         self.assertEqual(prefs.session_timeout_minutes, 60)
@@ -297,6 +295,7 @@ class SettingsPageTests(LoggedIn):
         service = Service.objects.create(name="Сайт", price=Decimal("10"), estimated_duration=timedelta(hours=1))
         order = create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(service, 1)])
         change_status(order.pk, "completed")
+        delete_order(order, archive=True)  # statistics are built from the archive
         html = self.client.get(reverse("stats:index")).content.decode()
         self.assertIn('data-currency="zł"', html)
 
@@ -524,7 +523,7 @@ class SettingsWindowTests(LoggedIn):
     def test_the_sections_are_listed_in_a_column_and_the_backup_is_one_of_them(self):
         html = self.client.get(reverse("preferences:index")).content.decode()
         self.assertIn('role="tablist" aria-orientation="vertical"', html)
-        for key in ("general", "deletion", "login", "backup"):
+        for key in ("general", "login", "backup"):
             self.assertIn(f'id="tab-{key}"', html)
             self.assertIn(f'id="panel-{key}"', html)
         self.assertIn('action="/settings/backup/export/"', html)

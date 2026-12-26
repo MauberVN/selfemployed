@@ -551,12 +551,14 @@ class SettingsInBackupTests(BackupTestBase):
         expected = self.change_settings()
         raw = codec.build_backup()
         Preferences.objects.filter(pk=1).update(
-            completed_order_rule="ask", client_rule="ask", currency_symbol="Br",
+            completed_order_rule="ask", client_rule="ask", currency_symbol="Б",
             currency_position="after", decimal_separator="comma", session_timeout_minutes=30,
         )
         codec.restore_backup(raw)
         restored = Preferences.objects.get(pk=1)
-        for field in ["completed_order_rule", "client_rule", "currency_symbol", "currency_position",
+        # the deletion rules are no longer offered in the settings: they are always "ask"
+        self.assertEqual((restored.completed_order_rule, restored.client_rule), ("ask", "ask"))
+        for field in ["currency_symbol", "currency_position",
                       "decimal_separator", "session_timeout_minutes"]:
             self.assertEqual(getattr(restored, field), getattr(expected, field), field)
         self.assertEqual(Preferences.objects.count(), 1)
@@ -573,7 +575,7 @@ class SettingsInBackupTests(BackupTestBase):
         from preferences.models import Preferences
 
         raw = codec.build_backup()
-        raw = repack(raw, lambda manifest, data: data[codec.SETTINGS_KEY][0].update(client_rule="later"))
+        raw = repack(raw, lambda manifest, data: data[codec.SETTINGS_KEY][0].update(currency_position="middle"))
         before = snapshot()
         Order.objects.all().delete()
         with self.assertRaises(codec.BackupError):

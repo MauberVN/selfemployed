@@ -46,7 +46,7 @@ class Preferences(models.Model):
     client_rule = models.CharField(max_length=7, choices=Rule.choices, default=Rule.ASK)
 
     # Currency: only a label, no amounts are ever converted.
-    currency_symbol = models.CharField(max_length=6, blank=True, default="Br")
+    currency_symbol = models.CharField(max_length=6, blank=True, default="Б")
     currency_position = models.CharField(
         max_length=6, choices=CurrencyPosition.choices, default=CurrencyPosition.AFTER
     )

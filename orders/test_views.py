@@ -64,7 +64,7 @@ class OrderListTests(OrdersTestCase):
         response = self.client.get(reverse("orders:index"))
         self.assertContains(response, f'>{order.pk}</a>')  # the "№" is in the column header only
         self.assertContains(response, "Иван")
-        self.assertContains(response, f"300,00{NBSP}Br")
+        self.assertContains(response, f"300,00{NBSP}Б")
         self.assertContains(response, "status-accepted")
         self.assertContains(response, 'role="region"')
 
@@ -90,22 +90,14 @@ class OrderListTests(OrdersTestCase):
         change_status(gone.pk, "canceled")
         url = reverse("orders:index")
         self.assertEqual(set(self.numbers(self.client.get(url, {"s": "accepted"}))), {accepted.pk, overdue.pk})
-        self.assertEqual(self.numbers(self.client.get(url, {"s": "overdue"})), [overdue.pk])
         self.assertEqual(self.numbers(self.client.get(url, {"s": "completed"})), [done.pk])
         self.assertEqual(self.numbers(self.client.get(url, {"s": "canceled"})), [gone.pk])
-        self.assertContains(self.client.get(url, {"s": "overdue"}), "row-overdue")
+        self.assertNotContains(self.client.get(url), "row-overdue")
 
-    def test_zero_duration_order_is_overdue_only_after_its_day(self):
-        # no deadline: the planned date was set by hand to the accepted date
+    def test_an_order_without_a_deadline_is_due_at_the_end_of_its_day(self):
         now = timezone.now()
-        past = now - timedelta(days=1, hours=1)
-        today = self.order(services=[(self.free, 1)], accepted_at=now, planned_at=now)
-        yesterday = self.order(services=[(self.free, 1)], accepted_at=past, planned_at=past)
-        response = self.client.get(reverse("orders:index"), {"s": "overdue"})
-        self.assertEqual(self.numbers(response), [yesterday.pk])
-        self.assertNotIn(today.pk, self.numbers(response))
+        self.order(services=[(self.free, 1)], accepted_at=now, planned_at=now)
         html = self.client.get(reverse("orders:index")).content.decode()
-        # no "no deadline" note: such an order is due at 23:59 of the day it was accepted
         self.assertNotIn("без срока", html)
         self.assertIn("23:59", html)
 
@@ -119,13 +111,13 @@ class OrderListTests(OrdersTestCase):
         self.assertEqual(self.numbers(self.client.get(url, {"q": f"№{a.pk}"})), [a.pk])
         Order.objects.filter(pk=a.pk).update(description="срочный заказ")
         self.assertEqual(self.numbers(self.client.get(url, {"q": "срочный"})), [a.pk])
-        self.assertContains(self.client.get(url, {"q": "нет такого"}), "Заказов не нашли")
+        self.assertContains(self.client.get(url, {"q": "нет такого"}), "Таких заказов не найдено")
 
     def test_pagination_keeps_the_filter(self):
         for _ in range(27):
             self.order()
         response = self.client.get(reverse("orders:index"), {"s": "accepted"})
-        self.assertContains(response, "Страница 1 из 2")
+        self.assertContains(response, "1 / 2")
         self.assertContains(response, "?s=accepted&amp;page=2")
 
     def test_archive_link_has_no_count(self):
@@ -141,7 +133,7 @@ class OrderDetailTests(OrdersTestCase):
         response = self.client.get(reverse("orders:detail", args=[order.pk]))
         self.assertContains(response, f"Заказ №{order.pk}")
         self.assertContains(response, "Фирменный стиль")
-        self.assertContains(response, f"1{NBSP}550,00{NBSP}Br")  # 2*150 + 1250
+        self.assertContains(response, f"1{NBSP}550,00{NBSP}Б")  # 2*150 + 1250
         self.assertContains(response, reverse("clients:detail", args=[self.ivan.pk]))
         self.assertContains(response, "Завершить заказ")
         self.assertNotContains(response, "Вернуть в работу")
@@ -166,11 +158,11 @@ class OrderDetailTests(OrdersTestCase):
         self.assertNotIn("btn btn-primary", html)
         self.assertIn("Дата завершения", html)
 
-    def test_overdue_note(self):
+    def test_a_passed_planned_date_adds_no_note(self):
         order = self.order(accepted_at=timezone.now() - timedelta(days=3))
         response = self.client.get(reverse("orders:detail", args=[order.pk]))
-        self.assertNotContains(response, "status-overdue")  # the pill does not change
-        self.assertContains(response, "срок прошёл")
+        self.assertNotContains(response, "срок прошёл")
+        self.assertContains(response, "отсутствует")
 
     def test_missing_order_is_404(self):
         self.assertEqual(self.client.get(reverse("orders:detail", args=[999])).status_code, 404)
@@ -268,16 +260,14 @@ class OrderCreateTests(OrdersTestCase):
         response = self.client.post(self.url, data)
         self.assertContains(response, "Клиент с таким номером уже есть")
         self.assertContains(response, f'name="use_client" value="{self.ivan.pk}"')
-        self.assertContains(response, "Использовать клиента «Иван» и сохранить заказ")
+        self.assertContains(response, "Подставить клиента «Иван»")
         self.assertFalse(Order.objects.exists())
         self.assertEqual(Client.objects.count(), 2)
-        # the button substitutes the existing client and saves the order
+        # the button substitutes the existing client and saves nothing
         data["use_client"] = str(self.ivan.pk)
         response = self.client.post(self.url, data)
-        order = Order.objects.get()
-        self.assertRedirects(response, reverse("orders:detail", args=[order.pk]))
-        self.assertEqual(order.client, self.ivan)
-        self.assertEqual(Client.objects.count(), 2)
+        self.assertContains(response, f'value="{self.ivan.pk}" selected')
+        self.assertFalse(Order.objects.exists())
 
     def test_a_new_client_is_not_created_when_the_order_is_invalid(self):
         response = self.client.post(
@@ -340,16 +330,18 @@ class OrderCreateTests(OrdersTestCase):
         self.assertEqual(timezone.localtime(order.accepted_at).replace(second=0, microsecond=0), accepted)
         self.assertEqual(timezone.localtime(order.planned_at).replace(second=0, microsecond=0), planned)
 
-    def test_contradicting_dates_are_explained(self):
+    def test_contradicting_dates_turn_the_fields_red(self):
         now = timezone.localtime()
         response = self.post(
             [{"service": self.logo.pk}],
             accepted_at=now.strftime("%Y-%m-%dT%H:%M"),
             planned_at=(now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
         )
-        self.assertContains(response, "Даты заказа противоречат друг другу")
+        self.assertNotContains(response, "Даты заказа противоречат друг другу")
         self.assertFalse(Order.objects.exists())
-        self.assertContains(response, "<details class=\"mb-3\">")  # the dates stay collapsed: the error is general
+        form = response.context["form"]
+        self.assertEqual(set(form.errors), {"accepted_at", "planned_at"})
+        self.assertRegex(response.content.decode(), r'<details class="mb-3" data-dates open>')
 
 
 class OrderEditTests(OrdersTestCase):
@@ -515,7 +507,7 @@ class OrderDeleteTests(OrdersTestCase):
         order = self.order()
         change_status(order.pk, "completed")
         response = self.client.post(reverse("orders:delete", args=[order.pk]), {"mode": "archive"}, follow=True)
-        self.assertContains(response, f"Заказ №{order.pk} удалён и сохранён в статистике")
+        self.assertContains(response, f"Заказ №{order.pk} сохранён в архив")
 
 
 class ArchiveTests(OrdersTestCase):
@@ -532,7 +524,7 @@ class ArchiveTests(OrdersTestCase):
         response = self.client.get(reverse("orders:archive"))
         self.assertContains(response, f"№{record.pk}")
         self.assertContains(response, "Логотип × 2")
-        self.assertContains(response, f"1{NBSP}550,00{NBSP}Br")
+        self.assertContains(response, f"1{NBSP}550,00{NBSP}Б")
         self.assertNotContains(response, "Иван")
         self.assertNotContains(response, "+375")
 
@@ -605,24 +597,16 @@ class InterfaceRequirementsTests(OrdersTestCase):
         self.assertNotIn(f"№{order.pk}", html.split("<tbody>")[1])  # no "№" sign in the cells
         for link in ("sort=-id", "sort=accepted", "sort=planned", "sort=-total"):
             self.assertIn(f'href="?{link}"', html)
-        self.assertIn('name="s" value="overdue"', html)
+        self.assertNotIn('value="overdue"', html)
+        self.assertEqual(html.count('name="s" value=') , html.count('" checked> <span'))  # all ticked at first
         self.assertNotIn('id="sort"', html)
         self.assertNotIn("Новые сверху", html)
 
-    def test_an_overdue_order_keeps_its_status_and_gets_a_colour(self):
-        past = timezone.now() - timedelta(days=5)
-        order = self.order(accepted_at=past)
-        self.assertEqual(Order.objects.get(pk=order.pk).status, "accepted")
+    def test_there_is_no_overdue_status(self):
+        self.order(accepted_at=timezone.now() - timedelta(days=5))
         html = self.client.get(reverse("orders:index")).content.decode()
-        row = html.split("<tbody>")[1].split("</tr>")[0]
-        self.assertIn('class="row-overdue"', row)
-        self.assertNotIn("status-overdue", row)  # the pill looks like any accepted one: only the row is tinted
-        self.assertIn("status-accepted", row)
-        self.assertIn("Принят", row)
-        self.assertNotIn("Просрочен<", row)
-        self.order(accepted_at=timezone.now())
-        html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertEqual(html.count('class="row-overdue"'), 1)  # the fresh order is not tinted
+        self.assertNotIn("row-overdue", html)
+        self.assertNotIn("Просрочен", html)
 
     def test_the_detail_header_has_the_number_and_the_status_on_one_line(self):
         order = self.order()

@@ -17,12 +17,23 @@ TIMEOUT_CHOICES = [
 ]
 
 
+class CurrencySelect(forms.Select):
+    """The closed list shows only the sign, the open one the sign with its description."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        if value != NO_SIGN:
+            option["attrs"]["data-short"] = value
+        return option
+
+
 class PreferencesForm(forms.ModelForm):
     """The settings except the password and the code phrase: one form, one button."""
 
     currency_choice = forms.ChoiceField(
         label=_("Валюта"),
         choices=[*PRESETS, (NO_SIGN, _("Без знака"))],
+        widget=CurrencySelect,
     )
     session_timeout_minutes = forms.TypedChoiceField(
         label=_("Автоматический выход после бездействия"),
@@ -35,9 +46,6 @@ class PreferencesForm(forms.ModelForm):
         fields = [
             "language",
             "theme",
-            "completed_order_rule",
-            "canceled_order_rule",
-            "client_rule",
             "currency_position",
             "decimal_separator",
             "session_timeout_minutes",
@@ -45,9 +53,6 @@ class PreferencesForm(forms.ModelForm):
         labels = {
             "language": _("Язык"),
             "theme": _("Тема"),
-            "completed_order_rule": _("Заказ «Завершён»"),
-            "canceled_order_rule": _("Заказ «Отменён»"),
-            "client_rule": _("Завершённые и отменённые заказы удаляемого клиента"),
             "currency_position": _("Положение знака"),
             "decimal_separator": _("Десятичный разделитель"),
         }

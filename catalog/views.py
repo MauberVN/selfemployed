@@ -30,7 +30,9 @@ def service_list(request):
     services = Service.objects.annotate(used_in=Count("order_items"))
     if query:
         services = services.filter(name__icontains=query)
-    if len(states) == 1:
+    if len(states) == 2:
+        states = []  # everything ticked is no filter
+    if states:
         services = services.filter(is_active=states[0] == "active")
 
     page = Paginator(services.order_by(column.desc() if sort.startswith("-") else column.asc(), "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
@@ -75,7 +77,9 @@ def service_edit(request, pk):
         form.save()
         messages.success(request, _("Изменения услуги сохранены"))
         return redirect("catalog:list")
-    return render(request, "catalog/form.html", {"form": form, "service": service})
+    # a used service can only be made inactive; an inactive one leaves nothing to delete
+    locked = not service.is_active and service.order_items.exists()
+    return render(request, "catalog/form.html", {"form": form, "service": service, "delete_locked": locked})
 
 
 @require_POST
@@ -88,7 +92,7 @@ def service_toggle_active(request, pk):
     else:
         messages.success(
             request,
-            _("Услуга «%(name)s» неактивна: в новые заказы её добавить нельзя") % {"name": service.name},
+            _("Услуга «%(name)s» стала неактивна") % {"name": service.name},
         )
     target = request.POST.get("next", "")
     if target and url_has_allowed_host_and_scheme(
@@ -106,9 +110,9 @@ def service_delete(request, pk):
         try:
             service.delete()
         except ProtectedError:
-            messages.error(request, _("Услугу уже добавили в заказ. Сделайте её неактивной."))
+            messages.error(request, _("Услуга присутствует в заказах. Её можно только сделать неактивной"))
             return redirect("catalog:delete", pk=pk)
-        messages.success(request, _("Услуга удалена: %(name)s") % {"name": service.name})
+        messages.success(request, _("Услуга «%(name)s» удалена") % {"name": service.name})
         return redirect("catalog:list")
     return render(request, "catalog/delete.html", {"service": service, "used_in": used_in})
 
@@ -120,7 +124,7 @@ def service_price_list(request):
     if not services:
         messages.warning(
             request,
-            _("Прайс-лист пуст: нет активных услуг. Добавьте услугу или сделайте неактивную активной."),
+            _("Прайс-лист пуст: нет активных услуг"),
         )
         return redirect("catalog:list")
     today = timezone.localdate()

@@ -213,8 +213,7 @@ def _update_order_row(order_id: int, **fields) -> None:
     except IntegrityError as exc:
         raise InvalidDatesError(
             _(
-                "Даты заказа противоречат друг другу: плановая, завершения и отмены "
-                "не могут быть раньше даты принятия."
+                "Даты заказа противоречат друг другу"
             )
         ) from exc
 

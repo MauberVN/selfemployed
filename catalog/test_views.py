@@ -144,7 +144,7 @@ class ServiceListTests(LoggedInTestCase):
     def test_list_shows_price_and_duration(self):
         response = self.client.get(reverse("catalog:list"))
         self.assertEqual(self.names(response), ["Логотип", "Сайт"])
-        self.assertContains(response, "1\u00a0250,00\u00a0Br")
+        self.assertContains(response, "1\u00a0250,00\u00a0Б")
         self.assertContains(response, "2\u00a0ч")
 
     def test_filters(self):

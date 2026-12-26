@@ -2,10 +2,9 @@
    (the date only, "dd.mm.yyyy").
 
    The native date-time pickers of browsers cannot be styled and look different everywhere, so
-   a date can be typed, or chosen in one <dialog> that the calendar button opens: a month,
-   the time and Save / Cancel. A wrongly typed value is corrected when the field is left
-   (31.02 becomes the last day of February, a missing year is the current one). The field
-   shows and sends "dd.mm.yyyy hh:mm", which the server reads.
+   a date is chosen in one <dialog> that the calendar button of the field opens: a month, the
+   time and Cancel / Save. Nothing is typed into the field (Delete or Backspace empties it). The
+   field shows and sends "dd.mm.yyyy hh:mm", which the server reads.
 
    Progressive enhancement: without JavaScript (or without <dialog>) the field is an ordinary text
    input in which the same format can be typed. "Today" is taken in the time zone of the application
@@ -74,7 +73,9 @@
     var offset = (first.getDay() + 6) % 7;
     var today = now();
     var longDate = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" });
-    for (var cell = 0; cell < 42; cell++) {
+    // only the weeks that hold days of this month
+    var cells = Math.ceil((offset + new Date(view.y, view.m + 1, 0).getDate()) / 7) * 7;
+    for (var cell = 0; cell < cells; cell++) {
       var date = new Date(view.y, view.m, 1 - offset + cell);
       var button = document.createElement("button");
       button.type = "button";
@@ -140,9 +141,7 @@
     var button = event.target.closest(".picker-day");
     if (!button) return;
     chosen = { y: +button.dataset.y, m: +button.dataset.m, d: +button.dataset.d };
-    focusDay = chosen;
-    view.y = chosen.y;
-    view.m = chosen.m;
+    focusDay = chosen;  // a day of a neighbouring month is chosen without leaving this one
     render();
     var again = grid.querySelector(".picker-day.is-selected");
     if (again) again.focus();
@@ -169,29 +168,8 @@
   dialog.querySelector("[data-picker-prev]").setAttribute("aria-label", dialog.dataset.prev);
   dialog.querySelector("[data-picker-next]").setAttribute("aria-label", dialog.dataset.next);
 
-  // ---- what is typed
+  // ---- the time
   function clamp(value, low, high) { return Math.min(high, Math.max(low, value)); }
-
-  // Any typed text -> the closest valid date; "" when it holds no digit at all.
-  function correct(text, dateOnly) {
-    var parts = String(text).split(/\D+/).filter(Boolean);
-    if (!parts.length) return "";
-    if (parts[0].length >= 6) {  // typed without separators: ddmmyyyy[hhmm]
-      var all = parts.join("");
-      parts = [all.slice(0, 2), all.slice(2, 4), all.slice(4, 8), all.slice(8, 10), all.slice(10, 12)].filter(Boolean);
-    }
-    var current = now();
-    var number = function (i, fallback) { return parts[i] === undefined ? fallback : parseInt(parts[i], 10); };
-    var y = number(2, current.y);
-    if (y < 100) y += 2000;
-    y = clamp(y, 2000, 2100);
-    var m = clamp(number(1, current.m + 1), 1, 12);
-    var d = clamp(number(0, current.d), 1, new Date(y, m, 0).getDate());
-    var h = clamp(number(3, current.h), 0, 23);
-    var min = clamp(number(4, parts[3] === undefined ? current.min : 0), 0, 59);
-    var text2 = format({ y: y, m: m - 1, d: d, h: h, min: min });
-    return dateOnly ? text2.slice(0, 10) : text2;
-  }
 
   [[hourInput, 23], [minuteInput, 59]].forEach(function (pair) {
     var input = pair[0];
@@ -209,7 +187,7 @@
     dialog.querySelector(".picker-time").hidden = input.hasAttribute("data-date");
     var label = document.querySelector('label[for="' + input.id + '"]');
     dialog.setAttribute("aria-label", label ? label.textContent.trim() : dialog.dataset.label);
-    var value = parse(correct(input.value)) || now();
+    var value = parse(input.value) || now();
     chosen = { y: value.y, m: value.m, d: value.d };
     focusDay = chosen;
     view.y = value.y;
@@ -242,7 +220,6 @@
   // ---- the fields: a text input that can be typed into, with a calendar button
   fields.forEach(function (input) {
     var dateOnly = input.hasAttribute("data-date");
-    input.setAttribute("inputmode", "numeric");
     var wrap = document.createElement("div");
     wrap.className = dateOnly ? "datetime-field is-date-only" : "datetime-field";
     input.parentNode.insertBefore(wrap, input);
@@ -255,11 +232,14 @@
     button.innerHTML = '<svg class="bi" aria-hidden="true" focusable="false"><use href="' + spriteBase + '#calendar-event"></use></svg>';
     wrap.appendChild(button);
     button.addEventListener("click", function () { open(input); });
-    input.addEventListener("input", function () {
-      var clean = input.value.replace(/[^\d.,:\/\- ]/g, "");
-      if (clean !== input.value) input.value = clean;
+    input.readOnly = true;
+    input.addEventListener("keydown", function (event) {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      event.preventDefault();
+      if (!input.value) return;
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    // "change" also comes before the form is sent with Enter
-    input.addEventListener("change", function () { input.value = correct(input.value, dateOnly); });
   });
 })();

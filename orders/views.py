@@ -28,6 +28,7 @@ from preferences.store import get_preferences
 
 from .services import (
     ArchiveNotAllowedError,
+    InvalidDatesError,
     NotFoundError,
     OrderItemData,
     OrderServiceError,
@@ -75,13 +76,8 @@ def _calendar_config():
             "prev": _("Предыдущий месяц"),
             "next": _("Следующий месяц"),
             "newOrder": _("Новый заказ"),
-            "noEvents": _("В этот день нет заказов со сроком"),
+            "noEvents": _("На этот день нет заказов"),
             "more": _("ещё %d"),
-        },
-        "states": {
-            rules.OVERDUE: _("Просрочен"),
-            rules.SOON: _("Скоро"),
-            rules.ON_TIME: _("В срок"),
         },
     }
 
@@ -103,19 +99,20 @@ def calendar_events(request):
         .select_related("client")
         .order_by("planned_at", "pk")
     )
-    now = timezone.now()
-    return JsonResponse([deadline_event(order, now) for order in orders], safe=False)
+    return JsonResponse([deadline_event(order) for order in orders], safe=False)
 
 
 # ---------------------------------------------------------------------------- list
 
-STATUS_FILTERS = ("accepted", "overdue", "completed", "canceled")
+STATUS_FILTERS = ("accepted", "completed", "canceled")
 ORDER_SORTS = {"id": "pk", "accepted": "accepted_at", "planned": "planned_at", "total": "total"}
 
 
 def _chosen(request, name, allowed):
-    """The ticked values of a column filter; an empty list means "everything"."""
-    return [value for value in allowed if value in request.GET.getlist(name)]
+    """The ticked values of a column filter; an empty list means "everything" (also when
+    every box is ticked)."""
+    chosen = [value for value in allowed if value in request.GET.getlist(name)]
+    return [] if len(chosen) == len(allowed) else chosen
 
 
 def _sorting(request, fields, default):
@@ -141,17 +138,16 @@ def order_list(request):
             | Q(description__icontains=query)
             | Q(items__service__name__icontains=query)
         )
-        if digits:
+        if query[0] in "№#" and query[1:].strip().isdigit() and len(digits) <= 9:
+            condition = Q(pk=int(digits))  # "№7" means exactly this order
+        elif digits:
             condition |= Q(client__phone__contains=digits)
-            if len(digits) <= 9 and query.lstrip("№#").strip().isdigit():
+            if len(digits) <= 9 and query.isdigit():
                 condition |= Q(pk=int(digits))
         matching = Order.objects.filter(condition).values("pk")
         orders = orders.filter(pk__in=matching)
     if statuses:
-        wanted = Q(status__in=[value for value in statuses if value != "overdue"])
-        if "overdue" in statuses:
-            wanted |= rules.overdue_q()
-        orders = orders.filter(wanted)
+        orders = orders.filter(status__in=statuses)
 
     if sort == "planned":
         # by the nearest deadline: the orders that still have to be done come first
@@ -165,7 +161,7 @@ def order_list(request):
             "page_obj": page,
             "query": query,
             "statuses": statuses,
-            "status_choices": [*Order.Status.choices[:1], ("overdue", _("Просрочен")), *Order.Status.choices[1:]],
+            "status_choices": Order.Status.choices,
             "sort": sort,
             "is_filtered": bool(query or statuses),
             "can_reset": bool(query or statuses) or sort != "-accepted",
@@ -190,7 +186,6 @@ def order_detail(request, pk):
             "order": order,
             "items": items,
             "total": total,
-            "overdue": rules.is_overdue(order.status, order.accepted_at, order.planned_at),
             "no_deadline": rules.has_no_deadline(order.accepted_at, order.planned_at),
             "transitions": [(value, label) for value, label in Order.Status.choices if value != order.status
                             # "complete" and "cancel" only for an accepted order; a closed one can only be returned
@@ -228,11 +223,12 @@ def _formset(request, initial=None):
 
 
 def _use_chosen_client(request):
-    """The "use this client" button of the duplicate-phone error: the client is substituted into
-    the submitted data and the form is processed as usual."""
+    """The "substitute this client" button of the duplicate-phone error (the page script does it
+    on the spot; this is the way without JavaScript): the client is put into the submitted data
+    and the form is shown again. Nothing is saved."""
     chosen = request.POST.get("use_client")
     if not chosen:
-        return request.POST
+        return None
     data = request.POST.copy()
     data["client"] = chosen
     data["new_phone"] = ""
@@ -260,14 +256,15 @@ def _day_initial(value):
 @dialog_only
 def order_create(request):
     posted = request.method == "POST"
-    data = _use_chosen_client(request) if posted else None
+    substituted = _use_chosen_client(request) if posted else None
+    data = (substituted or request.POST) if posted else None
     initial = None
     if not posted:
         initial = {"client": request.GET.get("client"), **_day_initial(request.GET.get("date"))}
     form = OrderForm(data, initial=initial)
     formset = OrderItemFormSet(data, prefix=ITEM_PREFIX)
 
-    if posted and form.is_valid() and formset.is_valid():
+    if posted and substituted is None and form.is_valid() and formset.is_valid():
         changes = [c for c in formset.changes() if not c.delete]
         try:
             with transaction.atomic():
@@ -283,10 +280,12 @@ def order_create(request):
                     accepted_at=form.cleaned_data.get("accepted_at"),
                     planned_at=form.cleaned_data.get("planned_at"),
                 )
+        except InvalidDatesError:
+            form.mark_dates()
         except OrderServiceError as error:
             form.add_error(None, str(error))
         else:
-            messages.success(request, _("Заказ №%(n)d сохранён") % {"n": order.pk})
+            messages.success(request, _("Заказ №%(n)d добавлен") % {"n": order.pk})
             return redirect("orders:detail", pk=order.pk)
     return render(
         request,
@@ -324,10 +323,10 @@ def order_edit(request, pk):
     )
     formset = OrderItemEditFormSet(request.POST if posted else None, prefix=ITEM_PREFIX, initial=item_initial)
 
-    data = _use_chosen_client(request) if posted else None
-    if posted and data is not request.POST:
-        form = OrderForm(data, order=order)
-    if posted and form.is_valid() and formset.is_valid():
+    substituted = _use_chosen_client(request) if posted else None
+    if substituted is not None:
+        form = OrderForm(substituted, order=order)
+    if posted and substituted is None and form.is_valid() and formset.is_valid():
         try:
             client = form.cleaned_data.get("client")
             if client is None:
@@ -349,6 +348,8 @@ def order_edit(request, pk):
         except NotFoundError:
             messages.error(request, _("Заказ не найден: возможно, он уже удалён"))
             return redirect("orders:index")
+        except InvalidDatesError:
+            form.mark_dates()
         except OrderServiceError as error:
             form.add_error(None, str(error))
         else:
@@ -383,15 +384,15 @@ def order_delete(request, pk):
             try:
                 archived = delete_order(order, archive=(mode == MODE_ARCHIVE))
             except ArchiveNotAllowedError:
-                messages.error(request, _("Заказ «Принят» нельзя сохранить в статистике"))
+                messages.error(request, _("Незавершённый заказ нельзя сохранить в архив"))
                 return redirect("orders:delete", pk=pk)
             except NotFoundError:
                 messages.error(request, _("Заказ уже удалён"))
                 return redirect("orders:index")
             if archived is not None:
-                messages.success(request, _("Заказ №%(n)d удалён и сохранён в статистике") % {"n": pk})
+                messages.success(request, _("Заказ №%(n)d сохранён в архив") % {"n": pk})
             else:
-                messages.success(request, _("Заказ №%(n)d удалён без сохранения") % {"n": pk})
+                messages.success(request, _("Заказ №%(n)d удалён") % {"n": pk})
             return redirect("orders:index")
 
     return render(

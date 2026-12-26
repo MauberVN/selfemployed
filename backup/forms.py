@@ -8,7 +8,7 @@ class ImportForm(forms.Form):
     file = forms.FileField(
         label=_("Файл резервной копии"),
         error_messages={"required": _("Выберите файл резервной копии")},
-        widget=forms.ClearableFileInput(attrs={"accept": ".sebak"}),
+        widget=forms.FileInput(attrs={"accept": ".sebak"}),
     )
     mode = forms.ChoiceField(
         label=_("Что сделать с содержимым файла"),

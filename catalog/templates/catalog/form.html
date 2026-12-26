@@ -35,6 +35,10 @@
     </fieldset>
 
     <div class="form-actions">
+      {% if service %}
+        {% if delete_locked %}<button type="button" class="btn btn-danger" disabled>{% icon "trash" "me-1" %}{% trans "Удалить" %}</button>
+        {% else %}<a class="btn btn-danger" data-modal href="{% url 'catalog:delete' service.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>{% endif %}
+      {% endif %}
       <button type="submit" class="btn btn-primary">{% if service %}{% trans "Сохранить" %}{% else %}{% trans "Добавить" %}{% endif %}</button>
       {# sends the small form below; unsaved changes are asked about first #}
       {% if service %}<button type="submit" form="toggle-form" class="btn btn-outline-primary">{% if service.is_active %}{% trans "Сделать неактивной" %}{% else %}{% trans "Сделать активной" %}{% endif %}</button>{% endif %}
@@ -46,9 +50,6 @@
       {% csrf_token %}
       <input type="hidden" name="next" value="{% url 'catalog:edit' service.pk %}">
     </form>
-    <div class="mt-4">
-      <a class="btn btn-danger" data-modal href="{% url 'catalog:delete' service.pk %}">{% icon "trash" "me-1" %}{% trans "Удалить" %}</a>
-    </div>
   {% endif %}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/duration-fields.js' %}" defer></script>{% endblock %}

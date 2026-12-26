@@ -149,7 +149,7 @@ def _table(rows: list[PriceListRow], show_duration: bool, content_width: float) 
 
 
 class _NumberedCanvas(Canvas):
-    """A canvas that knows the number of pages, so that the footer can say "Страница 2 из 3"."""
+    """A canvas that knows the number of pages, so that the footer can say "2 / 3"."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -171,7 +171,7 @@ class _NumberedCanvas(Canvas):
     def _draw_footer(self, total: int) -> None:
         self.setFont(FONT_REGULAR, 9)
         self.setFillColor(TEXT_MUTED)
-        text = _("Страница %(number)d из %(total)d") % {"number": self._pageNumber, "total": total}
+        text = f"{self._pageNumber} / {total}"
         self.drawRightString(PAGE_SIZE[0] - MARGIN_X, 12 * mm, text)
 
 

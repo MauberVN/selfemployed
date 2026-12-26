@@ -50,11 +50,9 @@
 
   // Names come from the database: only textContent is used.
   function eventContent(arg) {
-    var props = arg.event.extendedProps;
     var wrap = node("span", "cal-ev");
     if (arg.timeText) wrap.appendChild(node("span", "cal-ev-time", arg.timeText));
     wrap.appendChild(node("span", "cal-ev-name", arg.event.title));
-    wrap.appendChild(node("span", "visually-hidden", ", " + props.stateLabel));
     return { domNodes: [wrap] };
   }
 
@@ -76,7 +74,6 @@
         link.href = props.link;
         if (!event.allDay) item.appendChild(node("span", "day-time", event.start.toISOString().slice(11, 16)));
         item.appendChild(link);
-        item.appendChild(node("span", "visually-hidden", props.stateLabel));
         dayList.appendChild(item);
       });
     // never claim "no orders" when nothing loaded

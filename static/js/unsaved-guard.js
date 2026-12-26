@@ -80,7 +80,9 @@
     if (!href || href.charAt(0) === "#" || /^javascript:/i.test(href)) return;
     if (!isDirty()) return;
     event.preventDefault();
-    window.seConfirmLeave(function () { window.location.href = link.href; });
+    // a link inside a window leads the whole page (target "_top"), also after the question
+    var where = link.target === "_top" ? window.top : window;
+    window.seConfirmLeave(function () { where.location.href = link.href; });
   }, true);
 
   document.addEventListener("submit", function (event) {

@@ -55,8 +55,7 @@
     if (!head) return;
     var names = new Map();
     Array.prototype.forEach.call(body.rows, function (row) {
-      // the first text node of the pill: without the hidden note about a passed deadline
-      names.set(row.dataset.status, row.cells[head.cellIndex].firstElementChild.firstChild.textContent);
+      names.set(row.dataset.status, row.cells[head.cellIndex].textContent.trim());
     });
     var details = document.createElement("details");
     details.className = "col-filter";
@@ -76,6 +75,7 @@
       box.type = "checkbox";
       box.className = "form-check-input";
       box.value = status;
+      box.checked = true;  // nothing is filtered out at first
       label.appendChild(box);
       label.appendChild(document.createTextNode(" " + text));
       panel.appendChild(label);
@@ -85,7 +85,7 @@
       Array.prototype.forEach.call(body.rows, function (row) {
         row.hidden = on.length > 0 && on.indexOf(row.dataset.status) === -1;
       });
-      summary.classList.toggle("is-filtered", on.length > 0);
+      summary.classList.toggle("is-filtered", on.length > 0 && on.length < names.size);
     });
     details.appendChild(summary);
     details.appendChild(panel);

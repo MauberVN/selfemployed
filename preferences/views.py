@@ -15,10 +15,9 @@ from .store import get_preferences
 
 
 # The sections of the settings window, in the order of the column on the left:
-# (key, title, icon). The first four are fields of one form, the last one holds the backup forms.
+# (key, title, icon). The first two are fields of one form, the last one holds the backup forms.
 SECTIONS = [
     ("general", _("Общие"), "sliders"),
-    ("deletion", _("Удаление"), "trash"),
     ("login", _("Безопасность"), "shield-lock"),
     ("backup", _("Резервная копия"), "hdd"),
 ]
@@ -28,9 +27,6 @@ SECTION_KEYS = [key for key, _title, _icon in SECTIONS]
 FIELD_SECTIONS = {
     "language": "general",
     "theme": "general",
-    "completed_order_rule": "deletion",
-    "canceled_order_rule": "deletion",
-    "client_rule": "deletion",
     "currency_choice": "general",
     "currency_position": "general",
     "decimal_separator": "general",
@@ -132,7 +128,7 @@ def change_passphrase(request):
         form = PassphraseForm(request.user, request.POST, prefix=PHRASE_PREFIX, autofocus=False)
         if form.is_valid():
             form.save()
-            messages.success(request, _("Кодовая фраза сохранена"))
+            messages.success(request, _("Кодовая фраза изменена"))
             return redirect(f"{reverse('preferences:index')}?section=login")
         return _locked(form, render_settings(request, active="login", passphrase_form=form))
     return redirect(f"{reverse('preferences:index')}?section=login")

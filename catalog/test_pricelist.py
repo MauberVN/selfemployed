@@ -52,7 +52,7 @@ class FontTests(SimpleTestCase):
         pricelist.register_fonts()
         for font_name in (pricelist.FONT_REGULAR, pricelist.FONT_SEMIBOLD):
             font = pdfmetrics.getFont(font_name)
-            for char in "АЯаяЁё—" + NBSP + "Br,":
+            for char in "АЯаяЁё—" + NBSP + "Б,":
                 self.assertIn(ord(char), font.face.charToGlyph, f"{font_name}: {char!r}")
 
 
@@ -65,9 +65,9 @@ class RowsTests(TestCase):
             ]
         )
         self.assertEqual(rows[0].name, "Логотип")
-        self.assertEqual(rows[0].price, f"1{NBSP}250,00{NBSP}Br")
+        self.assertEqual(rows[0].price, f"1{NBSP}250,00{NBSP}Б")
         self.assertEqual(rows[0].duration, f"1{NBSP}д 2{NBSP}ч")
-        self.assertEqual(rows[1].price, f"0,00{NBSP}Br")
+        self.assertEqual(rows[1].price, f"0,00{NBSP}Б")
         self.assertEqual(rows[1].duration, "—")
 
     def test_order_is_kept(self):
@@ -98,7 +98,7 @@ class RenderTests(TestCase):
         text = pdf_text(content)
         self.assertIn("Прайс-лист", text)
         self.assertNotIn("Актуален", text)
-        for expected in ("Название", "Продолжительность", "Цена", "Логотип", "2 д 3 ч", "150,50 Br"):
+        for expected in ("Название", "Продолжительность", "Цена", "Логотип", "2 д 3 ч", "150,50 Б"):
             self.assertIn(expected, text)
 
     def test_pdf_has_title_and_language(self):
@@ -114,7 +114,7 @@ class RenderTests(TestCase):
         name = "Разработка " + "очень длинного названия " * 12
         content = pricelist.render_price_list([make_service(name, "99999999.99")], date(2026, 12, 18))
         text = pdf_text(content)
-        self.assertIn("99 999 999,99 Br", text)
+        self.assertIn("99 999 999,99 Б", text)
         self.assertEqual(page_count(content), 1)
 
     def test_duration_column_is_left_out_when_no_service_has_one(self):
@@ -133,11 +133,11 @@ class RenderTests(TestCase):
 
     def test_page_numbers_only_when_there_are_several_pages(self):
         one = pdf_text(pricelist.render_price_list([make_service("Логотип")], date(2026, 12, 18)))
-        self.assertNotIn("Страница", one)
+        self.assertNotIn("1 / 1", one)
         many = pricelist.render_price_list([make_service(f"Услуга {n}") for n in range(120)], date(2026, 12, 18))
         text = pdf_text(many)
-        self.assertIn(f"Страница 1 из {page_count(many)}", text)
-        self.assertIn(f"Страница {page_count(many)} из {page_count(many)}", text)
+        self.assertIn(f"1 / {page_count(many)}", text)
+        self.assertIn(f"{page_count(many)} / {page_count(many)}", text)
 
     def test_column_heads_repeat_on_every_page(self):
         many = pricelist.render_price_list([make_service(f"Услуга {n}") for n in range(120)], date(2026, 12, 18))

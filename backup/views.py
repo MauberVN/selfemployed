@@ -42,26 +42,10 @@ def import_backup(request):
     if form.is_valid():
         mode = form.cleaned_data["mode"]
         try:
-            counts = codec.restore_backup(form.cleaned_data["file"].read(), mode)
+            codec.restore_backup(form.cleaned_data["file"].read(), mode)
         except codec.BackupError as exc:
             form.add_error(None, str(exc))
         else:
-            text = (
-                _("Данные добавлены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, "
-                  "архивных заказов: %(archived)d.")
-                if mode == codec.MODE_MERGE
-                else _("Данные заменены. Клиентов: %(clients)d, услуг: %(services)d, заказов: %(orders)d, "
-                       "архивных заказов: %(archived)d.")
-            )
-            messages.success(
-                request,
-                text
-                % {
-                    "clients": counts["clients"],
-                    "services": counts["services"],
-                    "orders": counts["orders"],
-                    "archived": counts["archived_orders"],
-                },
-            )
+            messages.success(request, _("Данные добавлены") if mode == codec.MODE_MERGE else _("Данные заменены"))
             return redirect("backup:index")
     return _render_page(request, import_form=form, status=400)

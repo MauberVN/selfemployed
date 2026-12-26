@@ -138,7 +138,7 @@ def format_wait(seconds: int) -> str:
 
 
 def locked_message(seconds: int) -> str:
-    return _("Слишком много неудачных попыток. Повторите через %(wait)s.") % {"wait": format_wait(seconds)}
+    return _("Слишком много неудачных попыток. Повторите через %(wait)s") % {"wait": format_wait(seconds)}
 
 
 def wrong_message(base: str, wait: int) -> str:

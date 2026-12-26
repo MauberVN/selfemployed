@@ -8,7 +8,7 @@ NBSP = "\u00a0"
 
 # (sign, label). The sign is what is printed next to an amount; the choice never converts amounts.
 PRESETS = [
-    ("Br", _("Br — белорусский рубль")),
+    ("Б", _("Б — белорусский рубль")),
     ("₽", _("₽ — российский рубль")),
     ("₴", _("₴ — украинская гривна")),
     ("$", _("$ — доллар")),
@@ -21,7 +21,7 @@ NO_SIGN = "none"
 
 
 def format_amount(value, symbol: str, position: str, separator: str) -> str:
-    """1250 -> "1 250,00 Br" (or "Br 1 250.00"): non-breaking spaces, sign next to the sum."""
+    """1250 -> "1 250,00 Б" (or "Б 1 250.00"): non-breaking spaces, sign next to the sum."""
     if value is None or value == "":
         return "—"
     try:

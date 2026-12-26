@@ -23,7 +23,7 @@
   {% if page_obj.object_list or is_filtered %}
     {% trans "Архивные заказы" as table_label %}
     <div class="table-surface" tabindex="0" role="region" aria-label="{{ table_label }}">
-      <table class="table table-sm align-middle">
+      <table class="table table-sm align-middle table-archive">
         <caption class="visually-hidden">{% trans "Архивные заказы" %}</caption>
         <thead>
           <tr>
@@ -59,7 +59,7 @@
     <div class="card"><div class="card-body empty-state">
       {% icon "archive" "empty-icon" %}
       <p class="mb-1 fw-medium">{% trans "Архив пуст" %}</p>
-      <p class="text-secondary mb-0">{% trans "Завершённые и отменённые заказы попадают сюда, когда вы удаляете их с сохранением в статистике." %}</p>
+      <p class="text-secondary mb-0">{% trans "Здесь будут храниться обезличенные записи заказов для расчёта статистики" %}</p>
     </div></div>
   {% endif %}
 {% endblock %}

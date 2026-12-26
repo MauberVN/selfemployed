@@ -1,16 +1,16 @@
-{% load i18n static ui %}
+{% load i18n static %}
 {# Messages float in the bottom right corner (static/js/toasts.js closes them); the classes of the alerts stay. #}
 {% if messages %}
   <div class="toast-stack" data-toasts data-close-label="{% trans 'Закрыть' %}" data-sprite="{% static 'vendor/bootstrap-icons/bootstrap-icons.svg' %}">
     {% for message in messages %}
       {% if message.level_tag == 'error' %}
-        <div class="alert alert-danger toast-item" data-toast="error" role="alert">{% icon "exclamation-octagon-fill" "toast-icon" %}<div class="toast-text">{{ message }}</div></div>
+        <div class="alert alert-danger toast-item" data-toast="error" role="alert"><div class="toast-text">{{ message }}</div></div>
       {% elif message.level_tag == 'warning' %}
-        <div class="alert alert-warning toast-item" data-toast="warning" role="status">{% icon "exclamation-triangle-fill" "toast-icon" %}<div class="toast-text">{{ message }}</div></div>
+        <div class="alert alert-warning toast-item" data-toast="warning" role="status"><div class="toast-text">{{ message }}</div></div>
       {% elif message.level_tag == 'success' %}
-        <div class="alert alert-success toast-item" data-toast="success" role="status">{% icon "check-circle-fill" "toast-icon" %}<div class="toast-text">{{ message }}</div></div>
+        <div class="alert alert-success toast-item" data-toast="success" role="status"><div class="toast-text">{{ message }}</div></div>
       {% else %}
-        <div class="alert alert-primary toast-item" data-toast="info" role="status">{% icon "info-circle-fill" "toast-icon" %}<div class="toast-text">{{ message }}</div></div>
+        <div class="alert alert-primary toast-item" data-toast="info" role="status"><div class="toast-text">{{ message }}</div></div>
       {% endif %}
     {% endfor %}
   </div>

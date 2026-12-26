@@ -28,11 +28,11 @@
         <dt>{% trans "Клиент" %}</dt>
         <dd><a href="{% url 'clients:detail' order.client_id %}">{{ order.client|display_name }}</a>{% if order.client.name %}, {{ order.client.phone|phone }}{% endif %}</dd>
         <dt>{% trans "Описание" %}</dt>
-        <dd>{% if order.description %}{{ order.description|linebreaksbr }}{% else %}<span class="text-muted-se">{% trans "не указано" %}</span>{% endif %}</dd>
+        <dd>{% if order.description %}{{ order.description|linebreaksbr }}{% else %}<span class="text-muted-se">{% trans "отсутствует" %}</span>{% endif %}</dd>
         <dt>{% trans "Дата приёма" %}</dt>
         <dd><time datetime="{{ order.accepted_at|date:"c" }}">{{ order.accepted_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>
         <dt>{% trans "Плановая дата" %}</dt>
-        <dd>{{ order|planned_display }}{% if overdue %} <span class="text-muted-se">— {% trans "срок прошёл" %}</span>{% endif %}</dd>
+        <dd>{{ order|planned_display }}</dd>
         {% if order.completed_at %}
           <dt>{% trans "Дата завершения" %}</dt>
           <dd><time datetime="{{ order.completed_at|date:"c" }}">{{ order.completed_at|date:"SHORT_DATETIME_FORMAT" }}</time></dd>

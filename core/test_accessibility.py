@@ -169,7 +169,7 @@ class PaginationTests(LoggedIn):
         Client.objects.bulk_create([Client(phone=f"+3752900{i:05d}") for i in range(40)])
         first = self.client.get(reverse("clients:list")).content.decode()
         self.assertIn('rel="next" aria-label="Следующая страница"', first)
-        self.assertIn('<span class="page-link" aria-current="page">Страница 1 из 2</span>', first)
+        self.assertIn('<span class="page-link" aria-current="page">1 / 2</span>', first)
         self.assertNotIn('rel="prev"', first)
         second = self.client.get(reverse("clients:list"), {"page": 2}).content.decode()
         self.assertIn('rel="prev" aria-label="Предыдущая страница"', second)
@@ -178,7 +178,7 @@ class PaginationTests(LoggedIn):
 class ServiceFormTests(LoggedIn):
     def test_price_has_a_currency_suffix(self):
         html = self.client.get(reverse("catalog:create")).content.decode()
-        self.assertIn('<span class="input-group-text">Br</span>', html)
+        self.assertIn('<span class="input-group-text">Б</span>', html)
 
     def test_duration_group_is_described_and_inputs_do_not_autocomplete(self):
         html = self.client.get(reverse("catalog:create")).content.decode()
@@ -196,9 +196,9 @@ class ServiceDeleteTests(LoggedIn):
     def used(self):
         create_order(Client.objects.create(phone="+375291234567"), [OrderItemData(self.service, 1)])
 
-    def test_unused_service_has_a_danger_alert_and_cancel_first(self):
+    def test_unused_service_has_only_the_delete_button(self):
         html = self.client.get(reverse("catalog:delete", args=[self.service.pk])).content.decode()
-        self.assertIn("alert alert-danger", html)
+        self.assertNotIn("alert alert-danger", html)
         self.assertIn(">Удалить</button>", html)
         self.assertNotIn(">Отмена</a>", html)
         self.assertNotIn("Назад", html)

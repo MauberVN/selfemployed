@@ -1,10 +1,14 @@
 {% load i18n ui %}
   <section class="card mb-4" aria-labelledby="export-title">
     <div class="card-body">
-      <h3 class="h6" id="export-title">{% icon "download" "me-2" %}{% trans "Сохранить данные в файл" %}</h3>
-      <p class="text-muted-se">
-        {% blocktrans with c=counts.clients s=counts.services o=counts.orders a=counts.archived_orders %}Сейчас в базе: клиентов — {{ c }}, услуг — {{ s }}, заказов — {{ o }}, архивных заказов — {{ a }}{% endblocktrans %}
-      </p>
+      <h3 class="h6" id="export-title">{% icon "download" "me-2" %}{% trans "Экспорт данных" %}</h3>
+      {# what the file will hold: one tile per table #}
+      <dl class="count-tiles">
+        <div><dt>{% trans "Клиенты" %}</dt><dd>{{ counts.clients }}</dd></div>
+        <div><dt>{% trans "Услуги" %}</dt><dd>{{ counts.services }}</dd></div>
+        <div><dt>{% trans "Заказы" %}</dt><dd>{{ counts.orders }}</dd></div>
+        <div><dt>{% trans "В архиве" %}</dt><dd>{{ counts.archived_orders }}</dd></div>
+      </dl>
       <form method="post" action="{% url 'backup:export' %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-primary">{% trans "Скачать резервную копию" %}</button>
@@ -14,11 +18,21 @@
 
   <section class="card mb-4" aria-labelledby="import-title">
     <div class="card-body">
-      <h3 class="h6" id="import-title">{% icon "upload" "me-2" %}{% trans "Восстановить данные из файла" %}</h3>
+      <h3 class="h6" id="import-title">{% icon "upload" "me-2" %}{% trans "Импорт данных" %}</h3>
       <form method="post" action="{% url 'backup:import' %}" enctype="multipart/form-data" class="import-form" novalidate>
         {% csrf_token %}
         {% include "includes/form_errors.html" with form=import_form %}
-        {% include "includes/field.html" with field=import_form.file inline=True hide_optional=True %}
+        <div class="mb-3">
+          {# the whole area takes a dropped file; the field itself lies invisibly over the button #}
+          <div class="drop-zone{% if import_form.file.errors %} is-invalid{% endif %}" data-drop-zone>
+            <p class="drop-hint">{% trans "Перетащите файл резервной копии сюда" %}</p>
+            <label class="btn btn-primary drop-button">{% trans "Выберите файл" %}
+              <input class="drop-input" type="file" name="{{ import_form.file.html_name }}" id="{{ import_form.file.auto_id }}" accept=".sebak" aria-label="{% trans 'Файл резервной копии' %}">
+            </label>
+            <p class="drop-name" data-drop-name aria-live="polite"></p>
+          </div>
+          {% include "includes/errors.html" with errors=import_form.file.errors error_id=import_form.file.auto_id %}
+        </div>
         <fieldset class="mb-3">
           <legend class="form-label fs-6">{{ import_form.mode.label }}</legend>
           {% for value, label in import_form.mode.field.choices %}

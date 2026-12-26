@@ -2,14 +2,13 @@
 {% load i18n %}
 {% block title %}{% trans "Вход" %}{% endblock %}
 {% block auth_title %}{% trans "Вход" %}{% endblock %}
-{% block auth_lead %}{% trans "Введите пароль, чтобы открыть учёт заказов" %}{% endblock %}
 {% block auth_body %}
   <form method="post" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     {# Visually hidden (not "hidden") username: lets password managers pair the password with the account. #}
     <input type="text" name="username" value="{{ owner_username }}" autocomplete="username" class="visually-hidden" tabindex="-1" readonly aria-hidden="true">
-    {% if wait %}<div class="alert alert-warning" role="alert">{% blocktrans %}Слишком много неудачных попыток. Повторите через {{ wait }}.{% endblocktrans %}</div>{% endif %}
+    {% if wait %}<div class="alert alert-warning" role="alert">{% blocktrans %}Слишком много неудачных попыток. Повторите через {{ wait }}{% endblocktrans %}</div>{% endif %}
     {% include "includes/form_errors.html" %}
     {% include "includes/field.html" with field=form.password %}
     <p class="auth-aside"><a href="{% url 'accounts:forgot' %}">{% trans "Забыли пароль?" %}</a></p>

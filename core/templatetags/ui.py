@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy
 
 from clients.phone import apply_template, split_phone
 from core import navigation
-from orders.rules import has_no_deadline, is_overdue
+from orders.rules import has_no_deadline
 from preferences.currency import NBSP, format_amount
 from preferences.store import get_preferences
 
@@ -34,7 +34,7 @@ _STATUS_LABELS = {
 
 @register.filter
 def money(value):
-    """1250 -> "1 250,00 Br": the currency, its position and the decimal mark come from the settings."""
+    """1250 -> "1 250,00 Б": the currency, its position and the decimal mark come from the settings."""
     prefs = get_preferences()
     return format_amount(value, prefs.currency_symbol, prefs.currency_position, prefs.decimal_separator)
 
@@ -116,32 +116,10 @@ def duration_avg(value):
 
 
 @register.filter
-def is_overdue_order(order):
-    """True for an accepted order whose planned date has passed (the row is highlighted)."""
-    return is_overdue(
-        order.status, getattr(order, "accepted_at", None), getattr(order, "planned_at", None)
-    )
-
-
-@register.filter
 def status_pill(order):
-    """A coloured pill with the status of an order (the text always carries the meaning).
-
-    The pill always shows the real status and looks the same whether or not the planned date has
-    passed: "Просрочен" is not a status (the rule is in orders.rules).  An overdue order is
-    marked by the tint of its row in the tables; for screen readers the pill carries a hidden
-    note, so the meaning is not only a colour.  Works for archived orders too.
-    """
-    status = order.status
-    label = _STATUS_LABELS[status]
-    if is_overdue_order(order):
-        return format_html(
-            '<span class="status status-{}">{}<span class="visually-hidden"> — {}</span></span>',
-            status,
-            label,
-            _("срок прошёл"),
-        )
-    return format_html('<span class="status status-{}">{}</span>', status, label)
+    """A coloured pill with the status of an order (the text carries the meaning).
+    Works for archived orders too."""
+    return format_html('<span class="status status-{}">{}</span>', order.status, _STATUS_LABELS[order.status])
 
 
 @register.filter
@@ -235,7 +213,8 @@ def column_filter(context, label, name, choices, selected, css=""):
         "label": label,
         "name": name,
         "css": css,
-        "options": [(value, text, value in selected) for value, text in choices],
+        # nothing filtered = everything ticked
+        "options": [(value, text, not selected or value in selected) for value, text in choices],
         "hidden": [(k, v) for k in params if k not in (name, "page") for v in params.getlist(k)],
         "active": bool(selected),
     }

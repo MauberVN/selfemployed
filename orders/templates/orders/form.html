@@ -20,7 +20,7 @@
           {% include "includes/phone_field.html" with code=form.new_code field=form.new_phone %}
           {% if form.existing_client %}
             <div class="mb-3">
-              <button type="submit" name="use_client" value="{{ form.existing_client.pk }}" class="btn btn-outline-primary">{% blocktrans with name=form.existing_client|display_name %}Использовать клиента «{{ name }}» и сохранить заказ{% endblocktrans %}</button>
+              <button type="submit" name="use_client" value="{{ form.existing_client.pk }}" class="btn btn-outline-primary" data-use-client>{% blocktrans with name=form.existing_client|display_name %}Подставить клиента «{{ name }}»{% endblocktrans %}</button>
             </div>
           {% endif %}
           {% include "includes/field.html" with field=form.new_name %}
@@ -45,7 +45,9 @@
     <section class="mb-3">
       {% include "includes/field.html" with field=form.description %}
 
-      <details class="mb-3"{% if form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
+      {# a section that was open stays open when the form comes back with an error #}
+      <input type="hidden" name="dates_open" value="{{ form.data.dates_open }}" data-dates-open>
+      <details class="mb-3" data-dates{% if form.data.dates_open or form.accepted_at.errors or form.planned_at.errors or form.completed_at.errors or form.canceled_at.errors %} open{% endif %}>
         <summary class="fw-medium">{% trans "Даты заказа" %}</summary>
         <div class="pt-3 form-narrow">
           {% include "includes/field.html" with field=form.accepted_at %}

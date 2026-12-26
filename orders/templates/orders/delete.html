@@ -4,16 +4,13 @@
 {% block content %}
   <a class="breadcrumb-back" href="{% url 'orders:detail' order.pk %}">{% icon "arrow-left" "me-1" %}{% trans "К заказу" %}</a>
   <div data-modal-content data-modal-small data-no-cancel>
-  <h1 class="h4 mb-3 text-center">{% trans "Вы уверены?" %}</h1>
+  <h1 class="h4 mb-3 text-center">{% if closed and not fixed_mode %}{% trans "Что делать с заказом?" %}{% else %}{% trans "Вы уверены?" %}{% endif %}</h1>
 
   <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
-    <p class="text-center">
-      {% if not closed %}{% trans "Заказ будет удалён навсегда" %}
-      {% elif fixed_mode == "archive" %}{% trans "Заказ попадёт в архив." %}
-      {% elif fixed_mode == "discard" %}{% trans "Заказ будет удалён навсегда." %}
-      {% else %}{% trans "Что делать с заказом?" %}{% endif %}
-    </p>
+    {% if not closed or fixed_mode %}
+      <p class="text-center">{% if not closed %}{% trans "Заказ будет удалён навсегда" %}{% elif fixed_mode == "archive" %}{% trans "Заказ попадёт в архив" %}{% else %}{% trans "Заказ будет удалён навсегда" %}{% endif %}</p>
+    {% endif %}
 
     {% if closed and not fixed_mode %}
       <div class="form-actions d-grid gap-2">
@@ -24,7 +21,7 @@
     {% else %}
       {% if fixed_mode %}<input type="hidden" name="mode" value="{{ fixed_mode }}">{% endif %}
       <div class="form-actions d-grid gap-2">
-        <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
+        {% if fixed_mode == "archive" %}<button type="submit" class="btn btn-primary">{% trans "В архив" %}</button>{% else %}<button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>{% endif %}
       </div>
     {% endif %}
   </form>

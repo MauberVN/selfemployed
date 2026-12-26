@@ -134,12 +134,12 @@ def client_delete(request, pk):
         if result.archived_orders:
             messages.success(
                 request,
-                _("Клиент удалён. Заказов перенесено в архив: %(n)d.") % {"n": result.archived_orders},
+                _("Клиент удалён, заказов перенесено в архив: %(n)d") % {"n": result.archived_orders},
             )
         elif result.deleted_orders:
             messages.success(
                 request,
-                _("Клиент удалён вместе с заказами (%(n)d). В статистике они не сохранены.")
+                _("Клиент удалён вместе с заказами (%(n)d)")
                 % {"n": result.deleted_orders},
             )
         else:

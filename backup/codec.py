@@ -159,7 +159,7 @@ def _check_schema(schema):
             raise BackupError(
                 _(
                     "Архив создан более новой версией приложения (неизвестная миграция "
-                    "%(app)s.%(name)s). Обновите приложение и повторите."
+                    "%(app)s.%(name)s). Обновите приложение и повторите"
                 )
                 % {"app": app, "name": name}
             )
@@ -251,7 +251,7 @@ def _check_manifest(manifest):
         raise BackupError(_("В архиве не указана версия формата"))
     if version > FORMAT_VERSION:
         raise BackupError(
-            _("Архив создан более новой версией приложения (формат %(v)s). Обновите приложение.")
+            _("Архив создан более новой версией приложения (формат %(v)s). Обновите приложение")
             % {"v": version}
         )
     if version < 1:
@@ -290,9 +290,9 @@ def _database_message(exc: DatabaseError) -> str:
     if constraint:
         return _(
             "Данные в архиве нарушают правило базы данных «%(name)s». "
-            "Текущие данные не изменены."
+            "Текущие данные не изменены"
         ) % {"name": constraint}
-    return _("База данных отклонила данные из архива. Текущие данные не изменены.")
+    return _("База данных отклонила данные из архива. Текущие данные не изменены")
 
 
 def _signature(instance, items, item_fields):
@@ -391,6 +391,12 @@ def restore_backup(raw: bytes, mode: str = MODE_REPLACE) -> dict:
         # language the person uses now instead of resetting the interface to the default one.
         current = Preferences.objects.filter(pk=settings_instance.pk).values_list("language", flat=True)
         settings_instance.language = next(iter(current), settings_instance.language)
+    if settings_instance is not None:
+        # an archive of an earlier version: the old sign of the ruble and the removed deletion rules
+        if settings_instance.currency_symbol == "Br":
+            settings_instance.currency_symbol = "Б"
+        for name in ("completed_order_rule", "canceled_order_rule", "client_rule"):
+            setattr(settings_instance, name, Preferences.Rule.ASK)
     try:
         with transaction.atomic():
             if mode == MODE_MERGE:

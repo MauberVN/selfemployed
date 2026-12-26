@@ -1,4 +1,4 @@
-/* Styled drop-down lists.
+/* Styled drop-down lists. The closed list is as wide as what it shows.
    Every <select class="form-select"> is replaced by a button that opens a list drawn by the page
    (the list of a native <select> cannot be styled). The native <select> stays in the page, hidden,
    and remains the one source of truth: it is what the form sends, what the other scripts read and
@@ -76,21 +76,13 @@
         list.appendChild(item);
         items.push(item);
       });
-      // invisible copies of all options give the button the width of the longest one
-      button.querySelectorAll(".sel-size").forEach(function (node) { node.remove(); });
-      Array.prototype.forEach.call(select.options, function (option) {
-        var size = document.createElement("span");
-        size.className = "sel-size";
-        size.setAttribute("aria-hidden", "true");
-        size.textContent = option.textContent;
-        button.appendChild(size);
-      });
       sync();
     }
 
     function sync() {
       var option = select.options[select.selectedIndex];
-      text.textContent = option ? option.textContent : "";
+      // a short form for the closed list (the currency: only the sign), if the option has one
+      text.textContent = option ? option.getAttribute("data-short") || option.textContent : "";
       button.classList.toggle("sel-placeholder", !!option && option.value === "" && select.required);
       button.disabled = select.disabled;
       button.classList.toggle("is-invalid", select.classList.contains("is-invalid"));
@@ -117,7 +109,9 @@
       var height = Math.min(list.scrollHeight, 288);
       var up = below < height + 8 && rect.top > below;
       list.style.minWidth = rect.width + "px";
-      list.style.left = rect.left + "px";
+      // a list wider than its button stays inside the window
+      var width = Math.max(rect.width, list.offsetWidth);
+      list.style.left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8)) + "px";
       list.style.maxHeight = Math.max(120, Math.min(288, (up ? rect.top : below) - 12)) + "px";
       if (up) { list.style.top = "auto"; list.style.bottom = (window.innerHeight - rect.top + 4) + "px"; }
       else { list.style.bottom = "auto"; list.style.top = (rect.bottom + 4) + "px"; }

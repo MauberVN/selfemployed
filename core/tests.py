@@ -12,15 +12,15 @@ NBSP = "\u00a0"
 
 class MoneyFilterTests(TestCase):
     def test_thousands_and_decimal_comma(self):
-        self.assertEqual(money(Decimal("1250")), f"1{NBSP}250,00{NBSP}Br")
+        self.assertEqual(money(Decimal("1250")), f"1{NBSP}250,00{NBSP}Б")
 
     def test_small_and_large_amounts(self):
-        self.assertEqual(money(Decimal("0")), f"0,00{NBSP}Br")
-        self.assertEqual(money(Decimal("12.5")), f"12,50{NBSP}Br")
-        self.assertEqual(money(Decimal("1234567.891")), f"1{NBSP}234{NBSP}567,89{NBSP}Br")
+        self.assertEqual(money(Decimal("0")), f"0,00{NBSP}Б")
+        self.assertEqual(money(Decimal("12.5")), f"12,50{NBSP}Б")
+        self.assertEqual(money(Decimal("1234567.891")), f"1{NBSP}234{NBSP}567,89{NBSP}Б")
 
     def test_negative_and_missing(self):
-        self.assertEqual(money(Decimal("-5")), f"−5,00{NBSP}Br")
+        self.assertEqual(money(Decimal("-5")), f"−5,00{NBSP}Б")
         self.assertEqual(money(None), "—")
         self.assertEqual(money("abc"), "—")
 
@@ -58,15 +58,11 @@ class StatusPillTests(SimpleTestCase):
         self.assertIn("status-completed", status_pill(self.make("completed", timedelta(days=-1))))
         self.assertIn("status-canceled", status_pill(self.make("canceled", timedelta(days=-1))))
 
-    def test_overdue_only_for_accepted_orders(self):
+    def test_a_passed_planned_date_is_not_a_status(self):
         late = status_pill(self.make("accepted", timedelta(days=-1)))
-        self.assertNotIn("status-overdue", late)  # the pill keeps the look of the status
         self.assertIn("status-accepted", late)
-        # the status itself is not replaced: the word stays "Принят", the colour and the note show the delay
-        self.assertIn("Принят", late)
         self.assertNotIn("Просрочен", late)
-        self.assertIn("срок прошёл", late)
-
+        self.assertNotIn("срок прошёл", late)
 
 class IconTests(SimpleTestCase):
     def test_icon_uses_local_sprite(self):
@@ -87,4 +83,4 @@ class DisplayNameTests(SimpleTestCase):
 
 class CurrencyTagTests(TestCase):
     def test_currency_sign(self):
-        self.assertEqual(currency(), "Br")
+        self.assertEqual(currency(), "Б")

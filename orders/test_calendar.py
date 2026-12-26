@@ -158,22 +158,14 @@ class EventsEndpointTests(CalendarTestCase):
         self.order(end)
         self.assertEqual([event["id"] for event in self.events(start, end)], [first.pk])
 
-    def test_the_state_class_and_label_of_each_event(self):
-        overdue = self.order(self.now - timedelta(days=1))
-        soon = self.order(self.now + timedelta(hours=5))
-        later = self.order(self.now + timedelta(days=4))
-        by_id = {event["id"]: event for event in self.events()}
-        expected = {
-            overdue.pk: ("overdue", "cal-overdue", "Просрочен"),
-            soon.pk: ("soon", "cal-soon", "Скоро"),
-            later.pk: ("ontime", "cal-ontime", "В срок"),
-        }
-        for pk, (state, css, label) in expected.items():
-            with self.subTest(state=state):
-                event = by_id[pk]
-                self.assertEqual(event["classNames"], [css])
-                self.assertEqual(event["extendedProps"]["state"], state)
-                self.assertEqual(event["extendedProps"]["stateLabel"], label)
+    def test_events_carry_no_state_and_no_cancelled_orders(self):
+        kept = self.order(self.now + timedelta(days=2))
+        canceled = self.order(self.now + timedelta(days=1))
+        Order.objects.filter(pk=canceled.pk).update(status="canceled", canceled_at=timezone.now())
+        events = self.events()
+        self.assertEqual([event["id"] for event in events], [kept.pk])
+        self.assertNotIn("classNames", events[0])
+        self.assertNotIn("state", events[0]["extendedProps"])
 
     def test_an_event_names_the_client_and_links_to_the_order(self):
         order = self.order(self.now + timedelta(days=2))
@@ -183,7 +175,6 @@ class EventsEndpointTests(CalendarTestCase):
         self.assertEqual(event["extendedProps"]["order"], f"№{order.pk}")
         tooltip = event["extendedProps"]["tooltip"]
         self.assertIn(f"Заказ №{order.pk}, Иван.", tooltip)
-        self.assertIn("В срок.", tooltip)
         self.assertIn("Срок: ", tooltip)
 
     def test_a_client_without_a_name_is_shown_by_phone(self):
@@ -206,7 +197,6 @@ class EventsEndpointTests(CalendarTestCase):
         event = self.events()[0]
         self.assertTrue(event["allDay"])
         self.assertEqual(event["start"], timezone.localtime(accepted).date().isoformat())
-        self.assertEqual(event["extendedProps"]["state"], "overdue")
         self.assertIn("Срока нет, день приёма:", event["extendedProps"]["tooltip"])
 
     def test_the_number_of_queries_does_not_grow_with_the_number_of_orders(self):
@@ -289,7 +279,7 @@ class CalendarPageTests(CalendarTestCase):
         self.assertTrue(config["spriteUrl"].endswith("bootstrap-icons.svg"))
         self.assertEqual(config["timeZone"], "Europe/Minsk")
         self.assertEqual(config["labels"]["today"], "Сегодня")
-        self.assertEqual(config["states"]["overdue"], "Просрочен")
+        self.assertEqual(config["labels"]["noEvents"], "На этот день нет заказов")
 
     def test_scripts_are_local(self):
         html = self.get().content.decode()
@@ -347,14 +337,6 @@ class CalendarFilesTests(SimpleTestCase):
         js = open("static/js/orders-calendar.js", encoding="utf-8").read()
         self.assertIn("loadFailed = true", js)
         self.assertIn("!loadFailed", js)
-
-    def test_every_state_has_a_colour_pair_in_the_stylesheets(self):
-        css = open("static/css/app.css", encoding="utf-8").read()
-        theme = open("static/css/theme.css", encoding="utf-8").read()
-        for state in ("overdue", "soon", "ontime"):
-            self.assertIn(f".fc-event.cal-{state}", css)
-        for token in ("--se-overdue-bg", "--se-overdue-fg", "--se-soon-bg", "--se-soon-fg"):
-            self.assertIn(token, theme)
 
     def test_the_calendar_styles_keep_focus_and_target_size(self):
         css = open("static/css/app.css", encoding="utf-8").read()

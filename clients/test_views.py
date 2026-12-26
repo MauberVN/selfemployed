@@ -103,7 +103,7 @@ class ClientListTests(LoggedInTestCase):
         Client.objects.bulk_create([Client(phone=f"+3752900{i:05d}") for i in range(40)])
         response = self.client.get(reverse("clients:list"))
         self.assertEqual(len(response.context["page_obj"]), 25)
-        self.assertContains(response, "Страница 1 из 2")
+        self.assertContains(response, "1 / 2")
 
 
 class ClientDetailTests(LoggedInTestCase):
@@ -114,14 +114,6 @@ class ClientDetailTests(LoggedInTestCase):
         response = self.client.get(reverse("clients:detail", args=[client.pk]))
         self.assertContains(response, "300,00")
         self.assertContains(response, "status-accepted")
-
-    def test_accepted_order_with_a_passed_planned_date_is_overdue(self):
-        client = Client.objects.create(phone="+375291234567", name="Иван")
-        service = Service.objects.create(name="Логотип", price=Decimal("150"), estimated_duration=timedelta(hours=1))
-        create_order(client, [OrderItemData(service, 1)], accepted_at=timezone.now() - timedelta(days=2))
-        response = self.client.get(reverse("clients:detail", args=[client.pk]))
-        self.assertContains(response, "row-overdue")
-        self.assertNotContains(response, "status-overdue")
 
     def test_client_without_orders(self):
         client = Client.objects.create(phone="+375291234567")
@@ -175,7 +167,7 @@ class ClientDeleteTests(LoggedInTestCase):
         create_order(self.client_obj, [OrderItemData(self.service, 1)])
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
-        self.assertContains(response, "1 незавершённый заказ, он будет удалён")
+        self.assertContains(response, "1 незавершённый заказ — он будет удалён")
         self.assertNotContains(response, 'value="archive"')
         self.client.post(url, {"mode": "archive"})  # nothing to archive, even when forged
         self.assertFalse(Client.objects.exists())
@@ -187,7 +179,7 @@ class ClientDeleteTests(LoggedInTestCase):
         self.closed_order("completed")
         url = reverse("clients:delete", args=[self.client_obj.pk])
         response = self.client.get(url)
-        self.assertContains(response, "2 незавершённых заказа, они будут удалены")
+        self.assertContains(response, "2 незавершённых заказа — они будут удалены")
         self.assertContains(response, "Что делать с остальными?")
         self.client.post(url, {"mode": "archive"})
         self.assertFalse(Order.objects.exists())
@@ -217,9 +209,9 @@ class ClientDeletePluralTests(LoggedInTestCase):
     def test_the_noun_agrees_with_the_number(self):
         from django.utils.translation import ngettext, override
 
-        one = "У клиента есть %(n)s незавершённый заказ, он будет удалён."
-        many = "У клиента есть %(n)s незавершённых заказов, они будут удалены."
+        one = "У клиента есть %(n)s незавершённый заказ — он будет удалён"
+        many = "У клиента есть %(n)s незавершённых заказов — они будут удалены"
         with override("ru"):
-            for n, ending in ((1, "заказ,"), (2, "заказа,"), (5, "заказов,"), (11, "заказов,"), (21, "заказ,"), (22, "заказа,")):
+            for n, ending in ((1, "заказ —"), (2, "заказа —"), (5, "заказов —"), (11, "заказов —"), (21, "заказ —"), (22, "заказа —")):
                 with self.subTest(n=n):
                     self.assertIn(ending, ngettext(one, many, n) % {"n": n})

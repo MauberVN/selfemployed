@@ -152,14 +152,6 @@ class OrderPlannedTests(LoggedIn):
         self.assertIn("23:59", html)
         self.assertNotIn("без срока", html)
 
-    def test_the_status_of_an_overdue_order_looks_like_any_other(self):
-        create_order(self.ivan, [OrderItemData(self.service, 1)], accepted_at=timezone.now() - timedelta(days=4))
-        html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertIn("row-overdue", html)
-        self.assertIn('class="status status-accepted">Принят', html)
-        self.assertNotIn("status-overdue", html)
-
-
 class EmptyOrderLineTests(LoggedIn):
     def post_empty_line(self, url):
         return self.client.post(
@@ -242,6 +234,6 @@ class StylesTests(TestCase):
         for selector in (
             ".toast-stack", ".toast-item", ".sel-list", ".sel-option", ".sel-button", ".leave-dialog",
             ".reveal-button", ".rules", ".strength", ".rules-hint", ".auth-card", ".field-row",
-            ".settings-window", "body.is-embedded .settings-content", ".nav-tools .nav-link",
+            ".settings-window", "body.is-embedded .settings-content", ".nav-tools form",
         ):
             self.assertIn(selector, css, selector)

@@ -155,11 +155,18 @@ separate settings; the language changes neither.
 
 ## Deadlines
 
-`orders/rules.py` holds the one rule for "overdue" and "finished in time" (Python and SQL versions are
+`orders/rules.py` holds the one rule for a passed deadline and "finished in time" (Python and SQL versions are
 tested to agree). An accepted order is overdue when its planned date has passed. If the services of an
 order have no duration, the planned date equals the accepted date: there is no real deadline, so the
 dates are compared as calendar days in `Europe/Minsk` and the order becomes overdue from the next day.
 The same rule is used for "finished in time" in the statistics (the SQL view repeats it; a test checks that both agree).
+
+The interface has no "overdue" status.
+
+## Order numbers
+
+A new order (and a new archive record) takes the smallest free number (migration `orders/0008`), so
+numbers do not grow without end. The number of a deleted order is used again.
 
 ## Order form
 
@@ -172,9 +179,8 @@ new client fields always visible).
 `/orders/calendar/` shows the deadlines (`planned_at`) of accepted orders in three views: month, week and
 list (a narrow screen opens the list). FullCalendar is stored locally in `static/vendor/fullcalendar/`; the
 page works without the internet. Events come from the JSON endpoint `/orders/calendar/events/?start=&end=`
-(it reads the partial index `orders_active_planned_idx`). Each event has a state, always shown by an icon
-and a word as well as by colour: **overdue** (amber, triangle), **soon** (solid blue, clock: the deadline is
-within 24 hours, `orders.rules.SOON_WINDOW`) and **on time** (pale blue). An order without a deadline is an
+(it reads the partial index `orders_active_planned_idx`). Completed and canceled
+orders are not shown, and events have no states. An order without a deadline is an
 all-day event on its day. Times are wall-clock times of `TIME_ZONE`, whatever the browser's time zone is.
 Click an event to open the order.
 
@@ -200,7 +206,7 @@ The figures are calculated by PostgreSQL (migration `stats/migrations/0001_stati
 
 | Object | Purpose |
 |---|---|
-| views `v_completed_orders`, `v_completed_items`, `v_canceled_orders`, `v_order_intake` | working tables + archive glued with `UNION ALL` |
+| views `v_completed_orders`, `v_completed_items`, `v_canceled_orders`, `v_order_intake` | built from the archive only (migration `stats/0002`) |
 | functions `stats_summary`, `stats_monthly`, `stats_top_services` (`LANGUAGE sql`) | totals of a period, income by month, services of a period |
 
 Periods are half-open `[from, to)` in the local time zone; months are cut in `Europe/Minsk`.

@@ -28,13 +28,6 @@
           {% include "includes/field.html" with field=form.decimal_separator inline=True %}
         </section>
 
-        <section class="settings-panel{% if active == 'deletion' %} is-active{% endif %}" role="tabpanel" id="panel-deletion" aria-labelledby="tab-deletion" data-section="deletion">
-          {% include "includes/field.html" with field=form.completed_order_rule inline=True %}
-          {% include "includes/field.html" with field=form.canceled_order_rule inline=True %}
-          {% include "includes/field.html" with field=form.client_rule inline=True %}
-          <p class="form-text">{% blocktrans %}Заказы «Принят» всегда удаляются без сохранения{% endblocktrans %}</p>
-        </section>
-
         <section class="settings-panel{% if active == 'login' %} is-active{% endif %}" role="tabpanel" id="panel-login" aria-labelledby="tab-login" data-section="login">
         </section>
       </form>
@@ -49,7 +42,7 @@
           {% include "includes/field.html" with field=password_form.password1 inline=True %}
           {% include "accounts/_rules.html" with kind="password" input_id=password_form.password1.id_for_label repeat_id=password_form.password2.id_for_label %}
           {% include "includes/field.html" with field=password_form.password2 inline=True %}
-          <div class="form-actions mt-2"><button type="submit" class="btn btn-primary">{% trans "Сменить пароль" %}</button></div>
+          <div class="form-actions mt-2"><button type="submit" class="btn btn-primary">{% trans "Сохранить" %}</button></div>
         </form>
 
         <form method="post" action="{% url 'preferences:passphrase' %}" class="settings-card" data-guard novalidate>

@@ -91,9 +91,11 @@ class PageTests(BackupPageTestCase):
 
     def test_page_shows_both_forms_and_the_current_counts(self):
         response = self.client.get(reverse("backup:index"))
-        self.assertContains(response, "Сохранить данные в файл")
-        self.assertContains(response, "Восстановить данные из файла")
-        self.assertContains(response, "клиентов — 1, услуг — 1, заказов — 1, архивных заказов — 0")
+        self.assertContains(response, "Экспорт данных")
+        self.assertContains(response, "Импорт данных")
+        self.assertContains(response, 'class="count-tiles"')
+        self.assertContains(response, "<dt>Клиенты</dt><dd>1</dd>")
+        self.assertContains(response, "data-drop-zone")
         self.assertContains(response, 'enctype="multipart/form-data"')
         self.assertContains(response, 'type="file"')
 
@@ -135,7 +137,7 @@ class ImportTests(BackupPageTestCase):
         self.assertEqual(Client.objects.count(), 1)
         self.assertFalse(Client.objects.filter(name="Лишний").exists())
         page = self.client.get(reverse("backup:index"))
-        self.assertContains(page, "Данные заменены. Клиентов: 1, услуг: 1, заказов: 1, архивных заказов: 0.")
+        self.assertContains(page, "Данные заменены")
 
     def test_login_survives_an_import(self):
         raw = codec.build_backup()
@@ -150,7 +152,7 @@ class ImportTests(BackupPageTestCase):
         self.assertRedirects(response, reverse("backup:index"), fetch_redirect_response=False)
         self.assertTrue(Client.objects.filter(name="Лишний").exists())
         page = self.client.get(reverse("backup:index"))
-        self.assertContains(page, "Данные добавлены. Клиентов: 0, услуг: 0, заказов: 0, архивных заказов: 0.")
+        self.assertContains(page, "Данные добавлены")
 
     def test_file_is_required(self):
         response = self.client.post(reverse("backup:import"), {"import-mode": "replace"})

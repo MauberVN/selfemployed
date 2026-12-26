@@ -43,20 +43,24 @@
     frame.title = link.dataset.title;
     frame.style.height = "";
     frame.contentWindow.location.replace(link.href);
+    // the window is shown when its page is ready and measured: nothing moves in front of the eyes
+    dialog.classList.add("is-loading");
     dialog.showModal();
   });
 
   frame.addEventListener("load", function () {
     var doc = frame.contentDocument;
     var main = doc && doc.querySelector("main");
-    if (!main) return;
+    // the session has ended: the login page takes over the whole page, no window is shown
+    if (!main || doc.body.classList.contains("auth-page")) return;
     var isOrder = dialog.dataset.kind === "order";
     if (isOrder) sizeOrder(doc, main);
     else if (window.ResizeObserver) new frame.contentWindow.ResizeObserver(fit).observe(main);
     if (!isOrder) new frame.contentWindow.MutationObserver(fit).observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     // something was saved without closing the window: the page behind is out of date
-    if (doc.querySelector(".alert-success")) stale = true;
+    if (doc.documentElement.hasAttribute("data-saved")) stale = true;
     if (!isOrder) fit();
+    dialog.classList.remove("is-loading");
     var first = main.querySelector("input:not([type=hidden]), select, textarea");
     if (first) first.focus();
     doc.addEventListener("keydown", function (event) {

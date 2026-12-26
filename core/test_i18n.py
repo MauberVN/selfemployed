@@ -71,7 +71,8 @@ class CatalogTests(SimpleTestCase):
         russian = [
             e.msgid[:60]
             for e in self.entries
-            if CYRILLIC.search(e.msgstr) and e.msgid != "Язык / Language"
+            # "Б" is the sign of the Belarusian ruble in every language
+            if CYRILLIC.search(e.msgstr.replace("Б —", "")) and e.msgid != "Язык / Language"
         ]
         self.assertEqual(russian, [])
 
@@ -129,6 +130,7 @@ class NoUnwrappedRussianTests(SimpleTestCase):
                     isinstance(node, ast.Constant)
                     and isinstance(node.value, str)
                     and CYRILLIC.search(node.value)
+                    and node.value != "Б"  # the sign of the ruble
                     and id(node) not in allowed
                 ):
                     found.append(f"{rel}:{node.lineno}: {node.value[:50]!r}")
@@ -198,6 +200,7 @@ class EnglishInterfaceBase(TestCase):
         html = response.content.decode("utf-8")
         # the language switch names both languages on purpose
         html = html.replace("Русский", "").replace("Язык", "")
+        html = re.sub(r"(?<![А-Яа-яЁё])Б(?![А-Яа-яЁё])", "", html)  # the sign of the ruble
         left = sorted(set(re.findall(r"[^<>\n]{0,30}[А-Яа-яЁё][^<>\n]{0,30}", html)))
         self.assertEqual(left, [], f"Russian text on the page {label}")
 
@@ -296,7 +299,7 @@ class EnglishPagesTests(EnglishInterfaceBase):
             reverse("orders:delete", args=[self.completed.pk]), {"mode": "archive"}, follow=True
         )
         self.assertEnglish(response)
-        self.assertContains(response, "has been deleted")
+        self.assertContains(response, "saved to the archive")
 
     def test_login_and_recovery_pages_are_english(self):
         anonymous = self.client_class()
@@ -371,9 +374,9 @@ class LanguageSettingTests(EnglishInterfaceBase):
 
     def test_the_language_does_not_change_the_currency_or_the_decimal_mark(self):
         prefs = get_preferences()
-        self.assertEqual((prefs.currency_symbol, prefs.decimal_separator), ("Br", "comma"))
+        self.assertEqual((prefs.currency_symbol, prefs.decimal_separator), ("Б", "comma"))
         html = self.client.get(reverse("catalog:list")).content.decode()
-        self.assertRegex(html, r"25,00\s*Br")  # English text, the amounts still follow the settings
+        self.assertRegex(html, r"25,00\s*Б")  # English text, the amounts still follow the settings
 
 
 class FirstLaunchLanguageTests(TestCase):
@@ -420,7 +423,7 @@ class FirstLaunchLanguageTests(TestCase):
         self.client.post(reverse("accounts:setup_language"), {"language": "en"})
         for name in ("accounts:setup", "accounts:setup_passphrase"):
             html = self.client.get(reverse(name), follow=True).content.decode()
-            html = html.replace("Русский", "").replace("Язык", "")
+            html = re.sub(r"(?<![А-Яа-яЁё])Б(?![А-Яа-яЁё])", "", html.replace("Русский", "").replace("Язык", ""))
             self.assertIsNone(CYRILLIC.search(html), name)
 
 

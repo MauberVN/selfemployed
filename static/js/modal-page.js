@@ -32,7 +32,9 @@
 
   function open(href) {
     fetch(href, { credentials: "same-origin" }).then(function (response) {
-      if (!response.ok || response.redirected) throw new Error("no page");
+      // sent elsewhere: the session has ended; reloading leads to the login page and back here
+      if (response.redirected) { window.location.reload(); return new Promise(function () {}); }
+      if (!response.ok) throw new Error("no page");
       return response.text();
     }).then(function (html) {
       var content = new DOMParser().parseFromString(html, "text/html").querySelector("[data-modal-content]");

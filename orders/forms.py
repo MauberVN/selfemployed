@@ -4,6 +4,7 @@ from django import forms
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.forms import BaseFormSet, formset_factory
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from catalog.models import Service
@@ -114,7 +115,30 @@ class OrderForm(forms.Form):
                         self.add_error("new_phone", _("Клиент с таким номером уже есть"))
                     else:
                         cleaned["new_phone"] = phone
+        self._check_dates(cleaned)
         return cleaned
+
+    def _check_dates(self, cleaned):
+        """No date of an order may be earlier than its acceptance: the fields concerned turn red."""
+        stored = lambda name: getattr(self.order, name, None)
+        accepted = cleaned.get("accepted_at") or stored("accepted_at") or timezone.now()
+        accepted = accepted.replace(second=0, microsecond=0)
+        wrong = []
+        for name in ("planned_at", "completed_at", "canceled_at"):
+            value = cleaned.get(name)
+            # an untouched planned date follows the services: it is not checked
+            if value is None and name != "planned_at":
+                value = stored(name) if name in self.fields else None
+            if value is not None and value.replace(second=0, microsecond=0) < accepted:
+                wrong.append(name)
+        if wrong:
+            self.mark_dates(["accepted_at", *wrong])
+
+    def mark_dates(self, names=("accepted_at", "planned_at", "completed_at", "canceled_at")):
+        """Turn date fields red; the text is only for screen readers (see includes/errors.html)."""
+        for name in names:
+            if name in self.fields and name not in self.errors:
+                self.add_error(name, _("Дата раньше даты приёма"))
 
     def new_client(self):
         """An unsaved Client built from the 'new client' fields, or None if a client was chosen."""
@@ -131,6 +155,8 @@ class ServiceSelect(forms.Select):
         instance = getattr(value, "instance", None)
         if instance is not None:
             option["attrs"]["data-price"] = str(instance.price)
+            # seconds: the page shows the planned date before the order is saved
+            option["attrs"]["data-duration"] = int(instance.estimated_duration.total_seconds())
         return option
 
 

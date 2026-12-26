@@ -69,13 +69,41 @@
   });
 })();
 
-/* The restore button stays unavailable until a file is chosen. */
+/* The backup file: chosen with the button or dropped on the area; the restore button stays
+   unavailable until there is one. */
 (function () {
   var form = document.querySelector(".import-form");
   if (!form) return;
   var file = form.querySelector('input[type="file"]');
+  var zone = form.querySelector("[data-drop-zone]");
+  var name = form.querySelector("[data-drop-name]");
   var button = form.querySelector('button[type="submit"]');
-  function sync() { button.disabled = !file.files.length; }
+  function sync() {
+    var chosen = file.files.length ? file.files[0].name : "";
+    button.disabled = !chosen;
+    name.textContent = chosen;
+    name.title = chosen;
+    if (chosen) zone.classList.remove("is-invalid");
+  }
   file.addEventListener("change", sync);
+  // a file dropped beside the area must not replace the window with its content
+  ["dragover", "drop"].forEach(function (type) {
+    window.addEventListener(type, function (event) { event.preventDefault(); });
+  });
+  ["dragenter", "dragover"].forEach(function (type) {
+    zone.addEventListener(type, function (event) { event.preventDefault(); zone.classList.add("is-over"); });
+  });
+  zone.addEventListener("dragleave", function (event) {
+    if (!zone.contains(event.relatedTarget)) zone.classList.remove("is-over");
+  });
+  zone.addEventListener("drop", function (event) {
+    event.preventDefault();
+    zone.classList.remove("is-over");
+    if (!event.dataTransfer.files.length) return;
+    var transfer = new DataTransfer();
+    transfer.items.add(event.dataTransfer.files[0]);
+    file.files = transfer.files;
+    sync();
+  });
   sync();
 })();
