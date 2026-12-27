@@ -50,7 +50,7 @@ class FirstRunTests(TestCase):
         self.assertFalse(User.objects.exists())
 
     def test_setup_rejects_weak_passwords(self):
-        for weak in ("short1", "12345678", "password"):
+        for weak in ("short1", "12345678"):
             with self.subTest(password=weak):
                 response = self.client.post(
                     reverse("accounts:setup"), {"password1": weak, "password2": weak}

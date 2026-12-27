@@ -2,10 +2,9 @@
 {# What a new password (kind = password) or code phrase (kind = phrase) still lacks, as one line that changes while the person types; a password also has a strength bar (static/js/password-rules.js). #}
 {# Parameters: kind, input_id (the field), repeat_id (the field that repeats it, optional). #}
 <div class="rules" data-rules="{{ kind }}" data-for="{{ input_id }}"{% if repeat_id %} data-repeat="{{ repeat_id }}"{% endif %}
-     data-url="{% url 'accounts:password_rules' %}"
      data-chars="{% trans 'Ещё {n} символ|Ещё {n} символа|Ещё {n} символов' %}"
      data-words="{% trans 'Ещё {n} разное слово|Ещё {n} разных слова|Ещё {n} разных слов' %}"
-     data-digits="{% trans 'Добавьте буквы или знаки' %}" data-common="{% trans 'Это распространённый пароль' %}"
+     data-digits="{% trans 'Добавьте буквы или знаки' %}"
      data-strong="{% trans 'Это надёжный пароль' %}" data-good="{% trans 'Это хороший пароль' %}"
      data-ok-password="{% trans 'Пароль подходит' %}" data-ok-phrase="{% trans 'Фраза подходит' %}">
   {% if kind == "password" %}

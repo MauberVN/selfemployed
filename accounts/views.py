@@ -2,8 +2,7 @@ import time
 
 from django.contrib import messages
 from django.conf import settings
-from django.contrib.auth import get_user_model, login, logout, password_validation
-from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model, login, logout
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -151,25 +150,6 @@ def forced_passphrase(request):
         return redirect(_safe_next(request))
     context = {"form": form, "next": request.POST.get("next") or request.GET.get("next", "")}
     return render_form(request, "accounts/passphrase_forced.html", context, form)
-
-
-@require_POST
-def password_rules(request):
-    """Which of the checks that are only possible on the server a typed password passes.
-
-    The list of requirements on the pages that ask for a new password turns green or red while
-    the person types.  The length and the digits are checked by the page itself; the list of
-    commonly used passwords lives here.  Nothing is stored and nothing is learned from the answer
-    that is not already in the public list.
-    """
-    password = request.POST.get("password", "")
-    try:
-        password_validation.CommonPasswordValidator().validate(password)
-    except ValidationError:
-        common = True
-    else:
-        common = False
-    return JsonResponse({"common": common})
 
 
 @require_POST

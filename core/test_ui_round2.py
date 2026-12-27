@@ -61,19 +61,6 @@ class ToastTests(LoggedIn):
 
 
 class PasswordRulesTests(TestCase):
-    def test_the_check_of_common_passwords(self):
-        User.objects.create_user("owner", password=PASSWORD)
-        url = reverse("accounts:password_rules")
-        self.assertEqual(self.client.post(url, {"password": "password"}).json(), {"common": True})
-        self.assertEqual(self.client.post(url, {"password": "copper-lake-4417"}).json(), {"common": False})
-        self.assertEqual(self.client.get(url).status_code, 405)
-
-    def test_it_is_available_without_login_and_before_the_first_setup(self):
-        url = reverse("accounts:password_rules")
-        self.assertEqual(self.client.post(url, {"password": "x"}).status_code, 200)  # no owner yet
-        User.objects.create_user("owner", password=PASSWORD)
-        self.assertEqual(PlainClient().post(url, {"password": "x"}).status_code, 200)  # logged out
-
     def test_the_pages_that_ask_for_a_password_show_the_list(self):
         html = self.client.get(reverse("accounts:setup")).content.decode()
         self.assertIn('data-rules="password"', html)
@@ -106,7 +93,6 @@ class PasswordRulesTests(TestCase):
         html = self.client.get(reverse("accounts:passphrase")).content.decode()
         self.assertIn('data-rules="phrase"', html)
         self.assertNotIn("Кто знает фразу", html)
-        self.assertEqual(self.client.post(reverse("accounts:password_rules"), {"password": "x"}).status_code, 200)
 
     def test_without_the_forcing_the_page_leads_to_the_application(self):
         owner = User.objects.create_user("owner", password=PASSWORD)

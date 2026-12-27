@@ -12,5 +12,4 @@ urlpatterns = [
     path("forgot/", views.forgot_password, name="forgot"),
     path("logout/", views.logout_view, name="logout"),
     path("passphrase/", views.forced_passphrase, name="passphrase"),
-    path("password-rules/", views.password_rules, name="password_rules"),
 ]

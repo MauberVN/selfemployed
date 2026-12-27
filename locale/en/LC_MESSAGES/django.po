@@ -123,11 +123,6 @@ msgstr "{n} more different word|{n} more different words|{n} more different word
 msgid "Добавьте буквы или знаки"
 msgstr "Add letters or symbols"
 
-#: accounts/templates/accounts/_rules.html:8
-#
-msgid "Это распространённый пароль"
-msgstr "This is a commonly used password"
-
 #: accounts/templates/accounts/_rules.html:9
 msgid "Это надёжный пароль"
 msgstr "This is a strong password"

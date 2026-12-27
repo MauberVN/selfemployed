@@ -1,5 +1,5 @@
 /* Under a new password: a strength bar and one line saying what is still missing; under a new
-   code phrase: the line. The list of commonly used passwords lives on the server (data-url). The
+   code phrase: the line. The
    server checks everything again when the form is sent. Two different values of a field and its
    repetition turn both red on "save", without sending the form. */
 (function () {
@@ -21,8 +21,6 @@
     var hint = box.querySelector(".rules-hint");
     var bar = box.querySelector(".strength");
     var initial = hint.textContent;
-    var common = {};
-    var timer = null;
 
     // the three plural forms come from the server, separated by "|"
     function plural(forms, n) {
@@ -34,17 +32,13 @@
     function show() {
       var value = input.value;
       var missing = "";
-      var isCommon = false;
       var level = "";
       if (data.rules === "password") {
-        isCommon = common[value] === true;
         if (value.length < 8) missing = plural(data.chars, 8 - value.length);
         else if (/^\d*$/.test(value)) missing = data.digits;
-        // the bar does not depend on the list of common passwords, so it does not jump while typing
+        // a short or digits-only password cannot be strong
         var points = score(value);
         if (value.length < 8 || /^\d*$/.test(value)) points = Math.min(points, 40);
-        // a commonly used password is as weak as a password can be, whatever it is made of
-        if (isCommon) points = 5;
         bar.firstElementChild.style.width = points + "%";
         bar.setAttribute("aria-valuenow", String(points));
         level = box.dataset.level = points < 45 ? "weak" : points < 75 ? "medium" : "strong";
@@ -55,33 +49,15 @@
         if (distinct < 3) missing = plural(data.words, 3 - distinct);
         else if (normal.length < 16) missing = plural(data.chars, 16 - normal.length);
       }
-      box.classList.toggle("is-ok", level === "strong" && !missing && !isCommon);
+      box.classList.toggle("is-ok", level === "strong" && !missing);
       hint.textContent = value === "" ? initial
         : missing ? missing
-        : isCommon ? data.common
         : data.rules !== "password" ? data.okPhrase
         : level === "strong" ? data.strong : level === "medium" ? data.good : data.okPassword;
     }
 
-    function ask() {
-      clearTimeout(timer);
-      var value = input.value;
-      if (data.rules !== "password" || !value || value in common) return;
-      timer = setTimeout(function () {
-        var token = document.querySelector("[name=csrfmiddlewaretoken]");
-        fetch(data.url, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "X-CSRFToken": token ? token.value : "", "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ password: value }).toString(),
-        }).then(function (response) { return response.json(); }).then(function (answer) {
-          common[value] = answer.common === true;
-          show();
-        }).catch(function () { /* the server will check it anyway */ });
-      }, 300);
-    }
 
-    input.addEventListener("input", function () { show(); ask(); });
+    input.addEventListener("input", function () { show(); });
 
     if (repeat && input.form) {
       var mark = function (on) {
