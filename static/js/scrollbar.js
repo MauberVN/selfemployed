@@ -41,11 +41,17 @@
       }
       if (s.range <= 1) return;
       if (page) { clip.style.position = "fixed"; clip.style.zIndex = "1040"; }
-      clip.style.left = (page ? 0 : el.offsetLeft) + "px";
-      clip.style.top = (page ? s.cut : el.offsetTop + s.cut) + "px";
-      clip.style.width = (page ? el.clientWidth : el.offsetWidth) + "px";
-      clip.style.height = s.view + "px";
-      if (!page) clip.style.borderRadius = getComputedStyle(el).borderRadius;
+      // inside the border of the area, right beside it
+      clip.style.left = (page ? 0 : el.offsetLeft + el.clientLeft) + "px";
+      clip.style.top = (page ? s.cut : el.offsetTop + el.clientTop + s.cut) + "px";
+      clip.style.width = el.clientWidth + "px";
+      clip.style.height = (page ? s.view : s.view - 2 * el.clientTop) + "px";
+      if (!page) {
+        // the corners of the inner side of the border; under a header the top is straight
+        var inner = Math.max(0, parseFloat(getComputedStyle(el).borderBottomRightRadius) - el.clientTop) + "px";
+        var upper = s.cut ? "0" : inner;
+        clip.style.borderRadius = upper + " " + upper + " " + inner + " " + inner;
+      }
       bar.style.top = -OVER + "px";
       bar.style.height = s.track + "px";
       thumb.style.height = s.height + "px";
