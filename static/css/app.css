@@ -705,11 +705,11 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 .data-card .table td, .data-card .table thead th { padding-left: 0.25rem; }
 @media (min-width: 992px) {
   .table-archive { table-layout: fixed; }
-  .table-archive th:nth-child(1) { width: 6%; }
-  .table-archive th:nth-child(2) { width: 13%; }
-  .table-archive th:nth-child(3), .table-archive th:nth-child(4) { width: 17%; }
-  .table-archive th:nth-child(6) { width: 14%; }
-  .table-archive th:nth-child(7) { width: 4rem; }
+  .table-archive th:nth-child(1) { width: 5%; }
+  .table-archive th:nth-child(2) { width: 10%; }
+  .table-archive th:nth-child(3), .table-archive th:nth-child(4) { width: 13%; }
+  .table-archive th:nth-child(6) { width: 12%; }
+  .table-archive th:nth-child(7) { width: 3rem; }
 }
 
 /* the state of a service is a quiet button */
@@ -801,3 +801,22 @@ textarea.form-control { resize: none; }
 }
 body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-content: flex-end; }
 .table > tbody > tr.row-overdue > * { background-color: var(--se-overdue-bg); box-shadow: none; }
+
+.table-surface .table > tbody:last-child > tr:last-child > * { border-bottom-width: 0; }
+.table-surface .table > tbody:last-child > tr:last-child > :first-child { border-bottom-left-radius: var(--se-radius-card); }
+.table-surface .table > tbody:last-child > tr:last-child > :last-child { border-bottom-right-radius: var(--se-radius-card); }
+
+/* ---------- Обновление и переходы без мигания ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.12s; }
+
+/* ---------- Выбор даты затемняет и окно вокруг формы ---------- */
+.create-dialog.is-dimmed::backdrop { background: linear-gradient(var(--se-backdrop), var(--se-backdrop)), var(--se-backdrop); }
+.create-dialog.is-dimmed .settings-dialog-head { position: relative; }
+.create-dialog.is-dimmed .settings-dialog-head::after { content: ""; position: absolute; inset: 0; background: var(--se-backdrop); }
+
+/* ---------- Архив: узкие столбцы, сумма у кнопки удаления ---------- */
+.table.table-archive thead th.col-total .sort-link { flex-direction: row-reverse; }
+.table.table-archive tr > .col-total { padding-right: 0.25rem !important; }
+.table .col-actions a.row-delete { color: var(--se-text-muted); background: none; border: 0; }
+.table .col-actions a.row-delete:hover, .table .col-actions a.row-delete:focus-visible { color: var(--se-text); }

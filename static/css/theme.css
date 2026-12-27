@@ -238,7 +238,7 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
   --se-on-fill: #16152A;
   --se-scroll: #4B4A72;
   --se-accepted-bg: #2D2A5E;  --se-accepted-fg: #D3CBFF;
-  --se-overdue-bg:  #5A3A0A;  --se-overdue-fg:  #FDE68A;
+  --se-overdue-bg:  #55213F;  --se-overdue-fg:  #FFB1CE;
   --se-soon-bg:     #9B87FF;  --se-soon-fg:     #15142A;
   --bs-primary: #9B87FF;
   --bs-primary-rgb: 155, 135, 255;
