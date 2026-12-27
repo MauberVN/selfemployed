@@ -864,7 +864,7 @@ html { scroll-padding-top: 4.5rem; }
 /* ---------- Заказы: "Клиент" ближе к "№" ---------- */
 /* "Клиент" and "Сумма" share what is left equally; the three middle columns move as one block. */
 @media (min-width: 768px) {
-  .table-orders .col-id { width: 4.5rem; }
+  .table-orders .col-id { width: 3.25rem; }
   .table-orders thead th:nth-child(2), .table-orders thead th:nth-child(6) { width: auto; }
 }
 
