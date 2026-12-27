@@ -31,6 +31,11 @@
     function sync() {
       var s = sizes();
       bar.classList.toggle("on", s.range > 1);
+      // without a scrollbar there is nothing to scroll, not even by a rounding pixel
+      if (!page) {
+        el.style.overflowY = s.range > 1 ? "" : "hidden";
+        if (s.range <= 1) el.scrollTop = 0;
+      }
       if (s.range <= 1) return;
       if (page) clip.style.position = "fixed";
       clip.style.left = (page ? 0 : el.offsetLeft) + "px";
@@ -61,6 +66,7 @@
     bar.addEventListener("lostpointercapture", function () { bar.classList.remove("drag"); });
     (page ? window : el).addEventListener("scroll", sync, { passive: true });
     if (page) window.addEventListener("resize", sync);
+    el.addEventListener("input", sync);
     var observer = new ResizeObserver(sync);
     observer.observe(el);
     Array.prototype.forEach.call((page ? document.body : el).children, function (child) { observer.observe(child); });
