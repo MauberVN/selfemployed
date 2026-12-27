@@ -69,7 +69,7 @@
       .sort(function (a, b) { return a.start - b.start; })
       .forEach(function (event) {
         var props = event.extendedProps;
-        var item = node("li", "day-item");
+        var item = node("li", event.classNames.indexOf("is-overdue") >= 0 ? "day-item is-overdue" : "day-item");
         var link = node("a", "row-title", props.order + " " + event.title);
         link.href = props.link;
         if (!event.allDay) item.appendChild(node("span", "day-time", event.start.toISOString().slice(11, 16)));
@@ -116,6 +116,8 @@
     moreLinkText: function (count) { return labels.more.replace("%d", String(count)); },
     moreLinkClick: function (info) { select(key(info.date)); return "none"; },
     eventDisplay: "block",
+    // a deadline at 23:59 must not spill into the next day
+    defaultTimedEventDuration: "00:00:30",
     eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
     events: {
       url: config.eventsUrl,

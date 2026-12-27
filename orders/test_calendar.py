@@ -158,14 +158,16 @@ class EventsEndpointTests(CalendarTestCase):
         self.order(end)
         self.assertEqual([event["id"] for event in self.events(start, end)], [first.pk])
 
-    def test_events_carry_no_state_and_no_cancelled_orders(self):
-        kept = self.order(self.now + timedelta(days=2))
+    def test_only_overdue_events_are_marked(self):
+        late = self.order(self.now - timedelta(days=1))
+        ahead = self.order(self.now + timedelta(days=2))
         canceled = self.order(self.now + timedelta(days=1))
         Order.objects.filter(pk=canceled.pk).update(status="canceled", canceled_at=timezone.now())
-        events = self.events()
-        self.assertEqual([event["id"] for event in events], [kept.pk])
-        self.assertNotIn("classNames", events[0])
-        self.assertNotIn("state", events[0]["extendedProps"])
+        events = {event["id"]: event for event in self.events(start=self.now - timedelta(days=3))}
+        self.assertEqual(set(events), {late.pk, ahead.pk})
+        self.assertEqual(events[late.pk]["classNames"], ["is-overdue"])
+        self.assertIn("срок прошёл", events[late.pk]["extendedProps"]["tooltip"])
+        self.assertEqual(events[ahead.pk]["classNames"], [])
 
     def test_an_event_names_the_client_and_links_to_the_order(self):
         order = self.order(self.now + timedelta(days=2))

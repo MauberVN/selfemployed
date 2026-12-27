@@ -70,7 +70,12 @@ def deadline_event(order) -> dict:
         when = _("Срока нет, день приёма: %(date)s") % {"date": date_format(local, "SHORT_DATE_FORMAT")}
     else:
         when = _("Срок: %(date)s") % {"date": date_format(local, "SHORT_DATETIME_FORMAT")}
+    overdue = rules.is_overdue(order.status, order.accepted_at, order.planned_at)
+    tooltip = _("Заказ №%(pk)s, %(client)s. %(when)s") % {"pk": order.pk, "client": name, "when": when}
+    if overdue:
+        tooltip = f"{tooltip}, {_('срок прошёл')}"
     return {
+        "classNames": ["is-overdue"] if overdue else [],
         "id": order.pk,
         "title": name,
         # A date without a time for orders without a deadline: the event sits in the "all day" row.
@@ -80,6 +85,6 @@ def deadline_event(order) -> dict:
         "url": reverse("orders:detail", args=[order.pk]),
         "extendedProps": {
             "order": f"№{order.pk}",
-            "tooltip": _("Заказ №%(pk)s, %(client)s. %(when)s") % {"pk": order.pk, "client": name, "when": when},
+            "tooltip": tooltip,
         },
     }
