@@ -179,8 +179,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   display: inline-block;
   border: 1px solid transparent;
   padding: 0.2em 0.6em;
-  border-radius: 3px;
-  border-left: 3px solid currentColor;
+  border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
@@ -264,7 +263,7 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
 [data-bs-theme="dark"] .status-canceled { background: #33325A; color: #CBD5E1; }
 [data-bs-theme="dark"] .form-check-input:checked { background-color: #9B87FF; border-color: #9B87FF; --bs-form-check-bg-image: none; box-shadow: inset 0 0 0 3px #1E1D38; }
 
-/* ---------- Стиль Habitica ---------- */
+/* ---------- Формы и кнопки ---------- */
 :root { --se-radius: 5px; --se-radius-card: 8px; --se-ease: cubic-bezier(.4, 0, .2, 1); }
 h1 { font-family: "Unbounded", "Onest", sans-serif; }
 h1.h3 { font-size: 1.375rem; }
