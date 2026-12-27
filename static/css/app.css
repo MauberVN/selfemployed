@@ -824,3 +824,4 @@ body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-conten
 /* ---------- Шапка всегда на виду ---------- */
 .app-navbar { position: sticky; top: 0; z-index: 1030; }
 html { scroll-padding-top: 4.5rem; }
+.count-tiles > div { text-align: center; }
