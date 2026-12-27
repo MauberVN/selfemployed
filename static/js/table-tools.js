@@ -82,6 +82,9 @@
     });
     panel.addEventListener("change", function () {
       var on = Array.prototype.map.call(panel.querySelectorAll("input:checked"), function (box) { return box.value; });
+      if (!on.length) {
+        panel.querySelectorAll("input").forEach(function (box) { box.checked = true; });
+      }
       Array.prototype.forEach.call(body.rows, function (row) {
         row.hidden = on.length > 0 && on.indexOf(row.dataset.status) === -1;
       });

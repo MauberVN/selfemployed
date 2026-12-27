@@ -6,7 +6,6 @@
 /* ---------- Контейнеры ---------- */
 /* One width for every page. The place of the scrollbar is always reserved, so the content does
    not move when a scrollbar appears or disappears. */
-html { scrollbar-gutter: stable; }
 .container-app { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 0.75rem; }
 .form-narrow { max-width: 640px; }
 .auth-wrap { max-width: 460px; margin: 6vh auto 0; }
@@ -787,8 +786,7 @@ textarea.form-control { resize: none; }
 .cal-surface .fc .fc-event.is-overdue { --fc-event-bg-color: var(--se-overdue-bg); --fc-event-border-color: var(--se-overdue-fg); --fc-event-text-color: var(--se-overdue-fg); background-color: var(--se-overdue-bg); border-color: var(--se-overdue-fg); color: var(--se-overdue-fg); }
 .day-list { margin-inline: -0.5rem; padding-inline: 0.5rem; }
 .day-item { position: relative; isolation: isolate; }
-.day-item.is-overdue::before { content: ""; position: absolute; inset: 0.25rem -0.5rem; z-index: -1; border-radius: var(--se-radius); background: color-mix(in srgb, var(--se-overdue-fg) 7%, transparent); }
-[data-bs-theme="dark"] .day-item.is-overdue::before { background: color-mix(in srgb, var(--se-overdue-fg) 18%, transparent); }
+.day-item.is-overdue::before { content: ""; position: absolute; inset: 0.25rem -0.5rem; z-index: -1; border-radius: var(--se-radius); background: var(--se-overdue-bg); }
 .input-group-text { background-color: var(--se-bg); }
 
 .table th.col-mid, .table td.col-mid { text-align: center; }
@@ -798,7 +796,8 @@ textarea.form-control { resize: none; }
 
 /* заказы клиента: № и «Сумма» равны, три средних столбца равны между собой */
 @media (min-width: 768px) {
-  .table-client-orders th:first-child, .table-client-orders th:last-child { width: 11%; }
-  .table-client-orders th.col-mid { width: 26%; }
+  .table-client-orders th:first-child, .table-client-orders th:last-child { width: 24.5%; }
+  .table-client-orders th.col-mid { width: 17%; }
 }
 body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-content: flex-end; }
+.table > tbody > tr.row-overdue > * { background-color: var(--se-overdue-bg); box-shadow: none; }

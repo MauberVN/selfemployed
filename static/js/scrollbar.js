@@ -6,8 +6,8 @@
   var OVER = 3;  // how far the track runs past each edge
 
   function attach(el) {
-    if (el.seBar && el.seBar.isConnected) return;
-    var page = el === document.scrollingElement;  // the form inside a window scrolls as a page
+    if (el.seBar && el.seBar.isConnected) { el.seSync(); return; }
+    var page = el === document.scrollingElement;  // the page itself (also the form inside a window)
     var host = page ? document.body : el.parentElement;
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
     var bar = document.createElement("div");
@@ -37,7 +37,7 @@
         if (s.range <= 1) el.scrollTop = 0;
       }
       if (s.range <= 1) return;
-      if (page) clip.style.position = "fixed";
+      if (page) { clip.style.position = "fixed"; clip.style.zIndex = "1040"; }
       clip.style.left = (page ? 0 : el.offsetLeft) + "px";
       clip.style.top = (page ? 0 : el.offsetTop) + "px";
       clip.style.width = (page ? el.clientWidth : el.offsetWidth) + "px";
@@ -67,7 +67,9 @@
     (page ? window : el).addEventListener("scroll", sync, { passive: true });
     if (page) window.addEventListener("resize", sync);
     el.addEventListener("input", sync);
+    el.seSync = sync;
     var observer = new ResizeObserver(sync);
+    if (page) observer.observe(document.body);
     observer.observe(el);
     Array.prototype.forEach.call((page ? document.body : el).children, function (child) { observer.observe(child); });
     sync();
@@ -75,7 +77,8 @@
 
   function scan() {
     document.querySelectorAll(AREAS).forEach(attach);
-    if (document.body.classList.contains("is-form")) attach(document.scrollingElement);
+    var kind = document.body.classList;  // the settings window scrolls inside, not as a page
+    if (!kind.contains("is-embedded") || kind.contains("is-form")) attach(document.scrollingElement);
   }
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
