@@ -46,7 +46,7 @@
               <td class="text-center text-nowrap d-none d-sm-table-cell">{% with closed=record.completed_at|default:record.canceled_at %}<time datetime="{{ closed|date:"c" }}">{{ closed|date:"SHORT_DATETIME_FORMAT" }}</time>{% endwith %}</td>
               <td class="cell-wrap">{% for item in record.items.all %}{{ item.service_name }} × {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
               <td class="num col-total">{{ record.total|money }}</td>
-              <td class="col-actions"><a class="btn btn-sm row-delete" data-modal href="{% url 'orders:archive_delete' record.pk %}" aria-label="{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}{% endblocktrans %}">{% icon "x-lg" %}</a></td>
+              <td class="col-actions"><a class="btn btn-sm btn-outline-primary" data-modal href="{% url 'orders:archive_delete' record.pk %}" aria-label="{% blocktrans with n=record.pk %}Удалить запись архива №{{ n }}{% endblocktrans %}">{% icon "trash" %}</a></td>
             </tr>
           {% empty %}
             <tr><td colspan="7" class="empty-row">{% trans "Записей не нашли" %}. {% trans "Измените запрос или сбросьте фильтр" %}</td></tr>
