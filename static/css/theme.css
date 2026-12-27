@@ -1,92 +1,99 @@
 /*
   Тема проекта поверх локального Bootstrap 5.3.
   Подключать ПОСЛЕ bootstrap.min.css. Спецификация: docs/design.md.
-  Шрифты: static/fonts/fira-sans-{latin,cyrillic}-{400,500,600}-normal.woff2
+  Шрифты: static/fonts/onest-{latin,cyrillic}-{400,500,600}-normal.woff2
 */
 
 /* ---------- Шрифты (локально) ---------- */
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("../fonts/fira-sans-cyrillic-400-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/onest-cyrillic-400-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("../fonts/fira-sans-latin-400-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/onest-latin-400-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("../fonts/fira-sans-cyrillic-500-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/onest-cyrillic-500-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("../fonts/fira-sans-latin-500-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("../fonts/onest-latin-500-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../fonts/fira-sans-cyrillic-600-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/onest-cyrillic-600-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../fonts/fira-sans-latin-600-normal.woff2") format("woff2");
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/onest-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/unbounded-cyrillic-600-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/unbounded-latin-600-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 
 /* ---------- Токены ---------- */
 :root {
-  --se-primary: #1E40AF;
-  --se-primary-hover: #1A3799;
-  --se-primary-active: #172F85;
-  --se-secondary: #3B82F6;
+  --se-primary: #5B3FD6;
+  --se-primary-hover: #5137C4;
+  --se-primary-active: #452DAB;
+  --se-secondary: #9B87FF;
   --se-accent: #D97706;
-  --se-danger: #DC2626;
-  --se-danger-hover: #C21F1F;
-  --se-bg: #F8FAFC;
+  --se-danger: #D42A2A;
+  --se-danger-hover: #BC2222;
+  --se-bg: #EEF0F8;
   --se-surface: #FFFFFF;
-  --se-text: #0F172A;
-  --se-text-muted: #475569;
-  --se-border: #BBD0F4;
-  --se-field-border: #64748B;
+  --se-text: #23223A;
+  --se-text-muted: #5F5E7A;
+  --se-border: #B9BDD8;
+  --se-field-border: #7D7F9F;
   /* hover: buttons and fields "light up" (brighter colour and a soft glow) */
-  --se-primary-lit: #2F5BE0;
+  --se-primary-lit: #6E54E0;
   --se-danger-lit: #991B1B;
-  --se-glow: rgba(59, 130, 246, 0.5);
+  --se-glow: rgba(155, 135, 255, 0.5);
   --se-glow-danger: rgba(220, 38, 38, 0.45);
-  --se-glow-soft: rgba(30, 64, 175, 0.18);
+  --se-glow-soft: rgba(91, 63, 214, 0.18);
   --se-success-text: #166534;
-  --se-tint: rgba(15, 23, 42, 0.08);
-  --se-backdrop: rgba(15, 23, 42, 0.5);
+  --se-tint: rgba(35, 34, 58, 0.08);
+  --se-backdrop: rgba(35, 34, 58, 0.5);
   --se-overdue-row: #FFFBEB;
   --se-invalid-bg: #FEF2F2;
   --se-danger-press: #A91B1B;
-  --se-period-row: #EFF4FF;
+  --se-period-row: #E9E4FF;
   --se-accent-hover: #B45309;
-  --se-disabled-bg: #E2E8F0;
+  --se-disabled-bg: #E2E3EF;
   /* filled elements (selected chip, day, tab) and their hover */
-  --se-fill: #1E40AF;
-  --se-fill-hover: #2F5BE0;
+  --se-fill: #5B3FD6;
+  --se-fill-hover: #6E54E0;
   --se-on-fill: #FFFFFF;
-  --se-scroll: #B6C2D4;
+  --se-scroll: #B4B3C9;
 }
 
 /* ---------- Переопределение переменных Bootstrap ---------- */
 :root, [data-bs-theme="light"] {
-  --bs-primary: #1E40AF;
-  --bs-primary-rgb: 30, 64, 175;
-  --bs-danger: #DC2626;
+  --bs-primary: #5B3FD6;
+  --bs-primary-rgb: 91, 63, 214;
+  --bs-danger: #D42A2A;
   --bs-danger-rgb: 220, 38, 38;
 
-  --bs-body-bg: #F8FAFC;
-  --bs-body-bg-rgb: 248, 250, 252;
-  --bs-body-color: #0F172A;
-  --bs-body-color-rgb: 15, 23, 42;
-  --bs-secondary-color: #475569;
-  --bs-secondary-color-rgb: 71, 85, 105;
-  --bs-secondary-rgb: 71, 85, 105;
-  --bs-border-color: #BBD0F4;
+  --bs-body-bg: #EEF0F8;
+  --bs-body-bg-rgb: 238, 240, 248;
+  --bs-body-color: #23223A;
+  --bs-body-color-rgb: 35, 34, 58;
+  --bs-secondary-color: #5F5E7A;
+  --bs-secondary-color-rgb: 95, 94, 122;
+  --bs-secondary-rgb: 95, 94, 122;
+  --bs-border-color: #B9BDD8;
 
-  --bs-link-color: #1E40AF;
-  --bs-link-color-rgb: 30, 64, 175;
-  --bs-link-hover-color: #172F85;
+  --bs-link-color: #5B3FD6;
+  --bs-link-color-rgb: 91, 63, 214;
+  --bs-link-hover-color: #452DAB;
   --bs-link-hover-color-rgb: 23, 47, 133;
 
-  --bs-focus-ring-color: rgba(30, 64, 175, 0.35);
-  --bs-border-radius: 0.5rem;
-  --bs-body-font-family: "Fira Sans", system-ui, "Segoe UI", sans-serif;
+  --bs-focus-ring-color: rgba(91, 63, 214, 0.35);
+  --bs-border-radius: 5px;
+  --bs-body-font-family: "Onest", system-ui, "Segoe UI", sans-serif;
   --bs-body-font-size: 1rem;
   --bs-body-line-height: 1.5;
 }
@@ -94,30 +101,30 @@
 /* Кнопки Bootstrap 5.3 берут цвет из своих локальных переменных,
    поэтому одной --bs-primary недостаточно. */
 .btn-primary {
-  --bs-btn-bg: #1E40AF;
-  --bs-btn-border-color: #1E40AF;
-  --bs-btn-hover-bg: #2F5BE0;
-  --bs-btn-hover-border-color: #2F5BE0;
-  --bs-btn-active-bg: #172F85;
-  --bs-btn-active-border-color: #172F85;
-  --bs-btn-disabled-bg: #1E40AF;
-  --bs-btn-disabled-border-color: #1E40AF;
-  --bs-btn-focus-shadow-rgb: 30, 64, 175;
+  --bs-btn-bg: #5B3FD6;
+  --bs-btn-border-color: #5B3FD6;
+  --bs-btn-hover-bg: #6E54E0;
+  --bs-btn-hover-border-color: #6E54E0;
+  --bs-btn-active-bg: #452DAB;
+  --bs-btn-active-border-color: #452DAB;
+  --bs-btn-disabled-bg: #5B3FD6;
+  --bs-btn-disabled-border-color: #5B3FD6;
+  --bs-btn-focus-shadow-rgb: 91, 63, 214;
 }
 .btn-outline-primary {
-  --bs-btn-color: #1E40AF;
-  --bs-btn-border-color: #1E40AF;
-  --bs-btn-hover-bg: #2F5BE0;
-  --bs-btn-hover-border-color: #2F5BE0;
-  --bs-btn-active-bg: #172F85;
-  --bs-btn-active-border-color: #172F85;
-  --bs-btn-disabled-color: #1E40AF;
-  --bs-btn-disabled-border-color: #1E40AF;
-  --bs-btn-focus-shadow-rgb: 30, 64, 175;
+  --bs-btn-color: #5B3FD6;
+  --bs-btn-border-color: #5B3FD6;
+  --bs-btn-hover-bg: #6E54E0;
+  --bs-btn-hover-border-color: #6E54E0;
+  --bs-btn-active-bg: #452DAB;
+  --bs-btn-active-border-color: #452DAB;
+  --bs-btn-disabled-color: #5B3FD6;
+  --bs-btn-disabled-border-color: #5B3FD6;
+  --bs-btn-focus-shadow-rgb: 91, 63, 214;
 }
 .btn-danger {
-  --bs-btn-bg: #DC2626;
-  --bs-btn-border-color: #DC2626;
+  --bs-btn-bg: #D42A2A;
+  --bs-btn-border-color: #D42A2A;
   --bs-btn-hover-bg: #991B1B;
   --bs-btn-hover-border-color: #991B1B;
   --bs-btn-active-bg: #A91B1B;
@@ -138,16 +145,16 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
 .card {
   --bs-card-bg: var(--se-surface);
   --bs-card-border-color: var(--se-border);
-  --bs-card-border-radius: 0.5rem;
+  --bs-card-border-radius: 8px;
   box-shadow: none;
 }
 .table { --bs-table-bg: transparent; }
-.modal-content { box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); border-radius: 0.75rem; }
+.modal-content { box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); border-radius: 8px; }
 
 /* ---------- Поля форм: рамка контрастна (≥ 3:1) ---------- */
 .form-control, .form-select { border-color: var(--se-field-border); }
 .form-control:focus, .form-select:focus {
-  border-color: #1E40AF;
+  border-color: #5B3FD6;
 }
 /* hover: only the frame of the field changes colour */
 .form-control:hover:not(:disabled):not(:focus):not([readonly]):not(.is-invalid),
@@ -156,8 +163,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   border-color: var(--se-primary);
 }
 .form-control:disabled, .form-select:disabled { background-color: var(--se-disabled-bg); }
-.form-check-input { border-color: #64748B; }
-.form-check-input:checked { background-color: #1E40AF; border-color: #1E40AF; }
+.form-check-input { border-color: #7D7F9F; }
+.form-check-input:checked { background-color: #5B3FD6; border-color: #5B3FD6; }
 
 /* ---------- Навигация ---------- */
 .navbar .nav-link { color: var(--se-text-muted); font-weight: 500; }
@@ -172,20 +179,21 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   display: inline-block;
   border: 1px solid transparent;
   padding: 0.2em 0.6em;
-  border-radius: 999px;
+  border-radius: 3px;
+  border-left: 3px solid currentColor;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
 }
 /* Пары «фон / текст» заданы токенами: те же значения использует календарь (app.css). */
 :root {
-  --se-accepted-bg: #DBEAFE;  --se-accepted-fg: #1E3A8A;
+  --se-accepted-bg: #E9E4FF;  --se-accepted-fg: #3B2A94;
   --se-overdue-bg:  #FEF3C7;  --se-overdue-fg:  #92400E;
-  --se-soon-bg:     #1E40AF;  --se-soon-fg:     #FFFFFF;
+  --se-soon-bg:     #5B3FD6;  --se-soon-fg:     #FFFFFF;
 }
 .status-accepted  { background: var(--se-accepted-bg); color: var(--se-accepted-fg); }
 .status-completed { background: #DCFCE7; color: #166534; }
-.status-canceled  { background: #E2E8F0; color: #334155; }
+.status-canceled  { background: #E2E3EF; color: #334155; }
 /* Срок близко (ближайшие 24 часа): только в календаре и его легенде. */
 .status-soon      { background: var(--se-soon-bg); color: var(--se-soon-fg); }
 
@@ -208,52 +216,75 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
    а на залитых им элементах текст берёт --se-surface (тёмный). Кнопки остаются синими с белым. */
 [data-bs-theme="dark"] {
   color-scheme: dark;
-  --se-primary: #93B4FF;
-  --se-primary-hover: #AFC8FF;
-  --se-primary-active: #C7D8FF;
-  --se-primary-lit: #B4CAFF;
+  --se-primary: #9B87FF;
+  --se-primary-hover: #AF9FFF;
+  --se-primary-active: #C6BAFF;
+  --se-primary-lit: #B4A5FF;
   --se-danger: #E58C8C;
-  --se-bg: #0B1220;
-  --se-surface: #131C2E;
-  --se-text: #E5EAF3;
-  --se-text-muted: #A7B4CA;
-  --se-border: #2C3B5C;
-  --se-field-border: #6B7C9E;
+  --se-bg: #15142A;
+  --se-surface: #1E1D38;
+  --se-text: #ECEBFF;
+  --se-text-muted: #9A99BD;
+  --se-border: #4B4A82;
+  --se-field-border: #7271A8;
   --se-success-text: #86EFAC;
   --se-tint: rgba(226, 232, 240, 0.1);
   --se-backdrop: rgba(0, 0, 0, 0.65);
   --se-overdue-row: #2E2611;
   --se-invalid-bg: #3A1B1F;
-  --se-period-row: #1B2946;
-  --se-disabled-bg: #222D42;
-  --se-fill: #2E4A85;
-  --se-fill-hover: #385694;
-  --se-on-fill: #F1F5FF;
-  --se-scroll: #39486A;
-  --se-accepted-bg: #1D2D4F;  --se-accepted-fg: #B7C9EE;
+  --se-period-row: #2D2A5E;
+  --se-disabled-bg: #29284A;
+  --se-fill: #9B87FF;
+  --se-fill-hover: #AF9FFF;
+  --se-on-fill: #16152A;
+  --se-scroll: #4B4A72;
+  --se-accepted-bg: #2D2A5E;  --se-accepted-fg: #D3CBFF;
   --se-overdue-bg:  #5A3A0A;  --se-overdue-fg:  #FDE68A;
-  --se-soon-bg:     #93B4FF;  --se-soon-fg:     #0B1220;
-  --bs-primary: #93B4FF;
-  --bs-primary-rgb: 147, 180, 255;
-  --bs-body-bg: #0B1220;
-  --bs-body-bg-rgb: 11, 18, 32;
-  --bs-body-color: #E5EAF3;
-  --bs-body-color-rgb: 229, 234, 243;
-  --bs-secondary-color: #A7B4CA;
-  --bs-border-color: #2C3B5C;
-  --bs-link-color: #93B4FF;
-  --bs-link-color-rgb: 147, 180, 255;
-  --bs-link-hover-color: #C7D8FF;
-  --bs-link-hover-color-rgb: 199, 216, 255;
+  --se-soon-bg:     #9B87FF;  --se-soon-fg:     #15142A;
+  --bs-primary: #9B87FF;
+  --bs-primary-rgb: 155, 135, 255;
+  --bs-body-bg: #15142A;
+  --bs-body-bg-rgb: 21, 20, 42;
+  --bs-body-color: #ECEBFF;
+  --bs-body-color-rgb: 236, 235, 255;
+  --bs-secondary-color: #9A99BD;
+  --bs-border-color: #4B4A82;
+  --bs-link-color: #9B87FF;
+  --bs-link-color-rgb: 155, 135, 255;
+  --bs-link-hover-color: #C6BAFF;
+  --bs-link-hover-color-rgb: 198, 186, 255;
 }
 /* muted blues and reds: filled buttons, their hover and the messages do not glare in the dark */
-[data-bs-theme="dark"] .btn-primary { --bs-btn-bg: #2E4A85; --bs-btn-border-color: #2E4A85; --bs-btn-hover-bg: #385694; --bs-btn-hover-border-color: #385694; --bs-btn-active-bg: #263E72; --bs-btn-active-border-color: #263E72; --bs-btn-disabled-bg: #2E4A85; --bs-btn-disabled-border-color: #2E4A85; }
-[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #9DB6EC; --bs-btn-border-color: #4C66A0; --bs-btn-hover-bg: #2E4A85; --bs-btn-hover-border-color: #4C66A0; --bs-btn-hover-color: #F1F5FF; --bs-btn-active-bg: #263E72; --bs-btn-disabled-color: #9DB6EC; --bs-btn-disabled-border-color: #4C66A0; }
 [data-bs-theme="dark"] .btn-danger { --bs-btn-bg: #7E353D; --bs-btn-border-color: #7E353D; --bs-btn-hover-bg: #8F3F48; --bs-btn-hover-border-color: #8F3F48; --bs-btn-active-bg: #6D2D34; --bs-btn-active-border-color: #6D2D34; --bs-btn-disabled-bg: #7E353D; --bs-btn-disabled-border-color: #7E353D; }
-[data-bs-theme="dark"] .alert-primary { --bs-alert-bg: #1A2744; --bs-alert-color: #B7C9EE; --bs-alert-border-color: #2F426B; }
+[data-bs-theme="dark"] .alert-primary { --bs-alert-bg: #29255A; --bs-alert-color: #D3CBFF; --bs-alert-border-color: #4B4A82; }
 [data-bs-theme="dark"] .alert-danger { --bs-alert-bg: #2C1D25; --bs-alert-color: #E3B4B8; --bs-alert-border-color: #573640; }
 [data-bs-theme="dark"] .alert-success { --bs-alert-bg: #16291F; --bs-alert-color: #B5DCC3; --bs-alert-border-color: #2E4F3C; }
 [data-bs-theme="dark"] .alert-warning { --bs-alert-bg: #2C2616; --bs-alert-color: #E4D3A0; --bs-alert-border-color: #51441F; }
 [data-bs-theme="dark"] .status-completed { background: #14432A; color: #BBF7D0; }
-[data-bs-theme="dark"] .status-canceled { background: #2A3550; color: #CBD5E1; }
-[data-bs-theme="dark"] .form-check-input:checked { background-color: #2E4A85; border-color: #6B84BC; }
+[data-bs-theme="dark"] .status-canceled { background: #33325A; color: #CBD5E1; }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: #9B87FF; border-color: #9B87FF; --bs-form-check-bg-image: none; box-shadow: inset 0 0 0 3px #1E1D38; }
+
+/* ---------- Стиль Habitica ---------- */
+:root { --se-radius: 5px; --se-radius-card: 8px; --se-ease: cubic-bezier(.4, 0, .2, 1); }
+h1 { font-family: "Unbounded", "Onest", sans-serif; }
+h1.h3 { font-size: 1.375rem; }
+.btn { font-weight: 600; border-radius: var(--se-radius); transition: background-color .16s var(--se-ease), border-color .16s var(--se-ease), color .16s var(--se-ease), transform .16s var(--se-ease); }
+.btn:not(:disabled):not(.btn-link):active { transform: scale(.94); }
+/* вторичные кнопки: светлая заливка и тонкая рамка */
+.btn-outline-primary {
+  --bs-btn-color: var(--se-text); --bs-btn-bg: var(--se-surface); --bs-btn-border-color: var(--se-border);
+  --bs-btn-hover-color: var(--se-text); --bs-btn-active-color: var(--se-text);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--se-primary) 12%, var(--se-surface));
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--se-primary) 45%, var(--se-border));
+  --bs-btn-active-bg: color-mix(in srgb, var(--se-primary) 20%, var(--se-surface));
+  --bs-btn-active-border-color: var(--se-primary);
+  --bs-btn-disabled-color: var(--se-text); --bs-btn-disabled-border-color: var(--se-border);
+}
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #16152A; --bs-btn-bg: #9B87FF; --bs-btn-border-color: #9B87FF;
+  --bs-btn-hover-color: #16152A; --bs-btn-hover-bg: #AF9FFF; --bs-btn-hover-border-color: #AF9FFF;
+  --bs-btn-active-color: #16152A; --bs-btn-active-bg: #8A75F0; --bs-btn-active-border-color: #8A75F0;
+  --bs-btn-disabled-color: #16152A; --bs-btn-disabled-bg: #9B87FF; --bs-btn-disabled-border-color: #9B87FF;
+}
+.form-control, .form-select, .form-check-input:not(:checked) { background-color: var(--se-surface); }
+.form-control:disabled, .form-select:disabled { background-color: var(--se-disabled-bg); }

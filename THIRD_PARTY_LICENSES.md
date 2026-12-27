@@ -12,6 +12,8 @@ own licenses; none of them is modified, except the PDF fonts described below.
 | FullCalendar (standard bundle and the Russian locale) | 6.1.15 | MIT | `static/vendor/fullcalendar/LICENSE.md` |
 | Bootstrap Icons (SVG sprite) | 1.13.2 | MIT | copyright of The Bootstrap Authors; full text: <https://github.com/twbs/icons/blob/main/LICENSE> |
 | Fira Sans (woff2 files from `@fontsource/fira-sans`) | 5.3.1 | SIL Open Font License 1.1 | `static/fonts/OFL.txt` |
+| Onest (woff2 files from `@fontsource/onest`), the interface font | 6.0.0 | SIL Open Font License 1.1 | `static/fonts/OFL-onest.txt` |
+| Unbounded (woff2 files from `@fontsource/unbounded`), page headings | 6.0.0 | SIL Open Font License 1.1 | `static/fonts/OFL-unbounded.txt` |
 | Fira Sans for the PDF price list (`static/fonts/pdf/FiraSansTnum-*.ttf`): the TTF files from <https://github.com/google/fonts/tree/main/ofl/firasans> (version 4.2) with one change: the characters 0-9 point to the font's own tabular digit glyphs and the digital signature is dropped (`scripts/make_pdf_fonts.py`) | 4.2 | SIL Open Font License 1.1 | `static/fonts/pdf/OFL.txt` |
 
 ## Python packages (installed from `requirements.txt`, not copied into the repository)
