@@ -88,6 +88,16 @@
     dialog.close();
   };
 
+  // the "saved" message waits on the server for the next page: it is fetched and shown at once
+  function showMessages() {
+    fetch(window.location.href, { credentials: "same-origin" }).then(function (response) {
+      return response.text();
+    }).then(function (html) {
+      var box = new DOMParser().parseFromString(html, "text/html").querySelector("[data-toasts]");
+      if (box && window.seShowToasts) window.seShowToasts(box);
+    });
+  }
+
   dialog.querySelector("[data-create-close]").addEventListener("click", close);
   dialog.addEventListener("cancel", function (event) { event.preventDefault(); close(); });
   dialog.addEventListener("click", function (event) { if (event.target === dialog) close(); });
@@ -96,7 +106,9 @@
     stale = false;
     // the calendar takes the new order by itself: nothing on the page is drawn anew
     var calendar = window.seCalendar;
-    if (dialog.dataset.kind === "order" && calendar && calendar.el.isConnected) calendar.refetchEvents();
-    else window.seRefresh();
+    if (dialog.dataset.kind === "order" && calendar && calendar.el.isConnected) {
+      calendar.refetchEvents();
+      showMessages();
+    } else window.seRefresh();
   });
 })();
