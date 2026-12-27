@@ -846,3 +846,17 @@ html { scroll-padding-top: 4.5rem; }
   .table.table-archive thead th:nth-child(3), .table.table-archive thead th:nth-child(4) { width: 9rem; }
   .table.table-archive thead th:nth-child(6) { width: 7rem; }
 }
+
+/* ---------- Фильтр правого столбца: окно строго под стрелкой ---------- */
+/* At the edge of the page a centred panel would leave the window. The column steps inwards only as
+   far as needed: in a wide window (about 1380px and more) it stays at the edge of the table. */
+@media (min-width: 576px) {
+  .table-services { --se-filter-room: max(0.125rem, calc(3.3125rem - max(0px, (100vw - 80rem) / 2))); }
+  .table.table-services thead tr > th.col-end { padding-right: var(--se-filter-room); }
+  .table.table-services tbody tr > td.col-end { padding-right: calc(var(--se-filter-room) + 0.75rem) !important; }
+  .table-services .col-end .col-filter-panel { min-width: 7.5rem; }
+}
+/* the moved heading needs a slightly wider column in a narrow window */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .table-services thead th.col-end { width: 9.5rem; }
+}
