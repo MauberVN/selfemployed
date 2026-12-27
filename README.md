@@ -83,7 +83,7 @@ catalog/        Service model, list / form / delete (or deactivate), pricelist.p
 orders/         Order, OrderItem, ArchivedOrder, ArchivedOrderItem, triggers, services.py (business logic),
                 rules.py (deadline rule), forms.py (order and items formset), order pages and archive
 stats/          statistics: SQL views and functions (migration 0001), queries.py, periods.py, page, explain_stats command
-preferences/    settings (one-row table): language, deletion rules, currency, auto-logout, change password; window
+preferences/    settings (one-row table): language, theme, currency, auto-logout, change password; window
 locale/         English translation (django.po, compiled django.mo)
 backup/         export / import of all data: codec.py (format, export, import), forms, page /backup/
 templates/      base layout and shared template parts
@@ -199,10 +199,11 @@ the button is hidden.
 `/stats/` shows, for a chosen period (default: this month; chips for ready-made periods or two dates):
 income for the period and for all time, average check, average completion time, share of orders
 finished in time, share of canceled orders, orders accepted / completed / canceled, income by month
-(chart + table) and the top services by revenue and by number of orders. Completed and canceled
-orders come from the working tables **and** the archive; orders deleted without saving are not counted.
+(chart + table) and the top services by revenue and by number of orders. The figures are built from the
+archive only: a completed or canceled order is counted after it has been moved to the archive. Orders that
+are still in the working tables and orders deleted without saving are not counted.
 
-The figures are calculated by PostgreSQL (migration `stats/migrations/0001_statistics_views.py`):
+The figures are calculated by PostgreSQL (migrations `stats/migrations/0001_statistics_views.py` and `0002_archive_only.py`):
 
 | Object | Purpose |
 |---|---|
@@ -233,11 +234,14 @@ without them (the indexes are dropped inside a transaction that is rolled back).
 
 The settings (the window of the gear button; they have no page of their own: `/settings/` opens only inside that window and answers 404 in a tab) hold the preferences of the owner (the app `preferences`, one row in the table `preferences`, `CHECK (id = 1)`):
 
-- **What to do when something is deleted** - for a completed order, a canceled order and a client whose orders are all closed: *ask* (the dialog offers the choice, as before), *save to statistics* or *delete without saving*. A fixed rule removes the choice from the dialog, but the confirmation page stays. An accepted order (and a client with accepted orders) is always deleted without saving.
 - **Currency** - a sign from a list or no sign at all, its position and the decimal mark. It is only a label: amounts are never converted.
 - **Language** - Russian or English (see *Language* above).
-- **Automatic logout** - 5 minutes to 8 hours of inactivity, or never.
-- **Change password** and **change the code phrase** - forms in the section *Вход* (the current password is required; changing the password ends the other sessions). A strength bar and a hint show what a new password still lacks. Every other setting is saved as soon as it is changed.
+- **Theme** - light or dark.
+- **Automatic logout** - after 5, 15 or 30 minutes, 1 or 2 hours of inactivity (30 minutes by default).
+- **Change password** and **change the code phrase** - forms in the section *Безопасность* (the current password is required; changing the password ends the other sessions). A strength bar and a hint show what a new password still lacks. Every other setting is saved as soon as it is changed.
+
+Deletion has no settings: for a completed or canceled order the dialog always asks whether to move it to the archive
+or to delete it. An accepted order is always deleted without saving.
 
 The settings are part of the backup file. An older backup without settings leaves the current settings untouched; an older backup without the language keeps the current language.
 
