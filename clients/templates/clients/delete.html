@@ -13,7 +13,7 @@
     {% else %}
       <p class="text-center">
         {% if accepted %}{% blocktrans count n=accepted %}У клиента есть {{ n }} незавершённый заказ — он будет удалён{% plural %}У клиента есть {{ n }} незавершённых заказов — они будут удалены{% endblocktrans %}{% endif %}
-        {% if closed %}{% if accepted %}<br>{% endif %}
+        {% if closed %}{% if accepted %}. {% endif %}
           {% if fixed_mode == "archive" %}{% trans "Завершённые и отменённые заказы попадут в архив" %}
           {% elif fixed_mode == "discard" %}{% trans "Завершённые и отменённые заказы будут удалены навсегда" %}
           {% elif accepted %}{% trans "Что делать с остальными?" %}
@@ -23,14 +23,14 @@
     {% endif %}
 
     {% if closed and not fixed_mode %}
-      <div class="form-actions d-grid gap-2">
+      <div class="form-actions dialog-actions is-reversed">
         {# "to the archive" goes first in the page: Enter must never delete without saving #}
         <button type="submit" class="btn btn-primary" name="mode" value="archive">{% trans "В архив" %}</button>
         <button type="submit" class="btn btn-danger" name="mode" value="discard">{% trans "Удалить" %}</button>
       </div>
     {% else %}
       {% if fixed_mode %}<input type="hidden" name="mode" value="{{ fixed_mode }}">{% endif %}
-      <div class="form-actions d-grid gap-2">
+      <div class="form-actions dialog-actions">
         {% if fixed_mode == "archive" and not accepted %}<button type="submit" class="btn btn-primary">{% trans "В архив" %}</button>{% else %}<button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>{% endif %}
       </div>
     {% endif %}

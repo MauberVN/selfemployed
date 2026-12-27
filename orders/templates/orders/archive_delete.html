@@ -9,7 +9,7 @@
   <form method="post" class="form-narrow mx-auto">
     {% csrf_token %}
     <p class="text-center">{% trans "Запись исчезнет из статистики" %}</p>
-    <div class="form-actions d-grid gap-2">
+    <div class="form-actions dialog-actions">
       <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
     </div>
   </form>

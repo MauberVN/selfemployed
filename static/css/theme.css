@@ -179,7 +179,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
   display: inline-block;
   border: 1px solid transparent;
   padding: 0.2em 0.6em;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
@@ -261,7 +261,9 @@ button:disabled, .form-check-input:disabled, .form-check-input:disabled ~ label,
 [data-bs-theme="dark"] .alert-warning { --bs-alert-bg: #2C2616; --bs-alert-color: #E4D3A0; --bs-alert-border-color: #51441F; }
 [data-bs-theme="dark"] .status-completed { background: #14432A; color: #BBF7D0; }
 [data-bs-theme="dark"] .status-canceled { background: #33325A; color: #CBD5E1; }
-[data-bs-theme="dark"] .form-check-input:checked { background-color: #9B87FF; border-color: #9B87FF; --bs-form-check-bg-image: none; box-shadow: inset 0 0 0 3px #1E1D38; }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: #9B87FF; border-color: #9B87FF; }
+[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%2316152A' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-check-input:checked[type="radio"] { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3ccircle cx='10' cy='10' r='4' fill='%2316152A'/%3e%3c/svg%3e"); }
 
 /* ---------- Формы и кнопки ---------- */
 :root { --se-radius: 5px; --se-radius-card: 8px; --se-ease: cubic-bezier(.4, 0, .2, 1); }

@@ -9,7 +9,7 @@
   <div class="form-narrow mx-auto">
     {% if used_in %}
       <p class="text-center">{% if service.is_active %}{% trans "Удалить услугу нельзя, так как она есть в заказах. Вы можете скрыть её, и она станет недоступна для добавления в новые заказы" %}{% else %}{% trans "Услуга уже неактивна" %}{% endif %}</p>
-      <div class="form-actions d-grid gap-2">
+      <div class="form-actions dialog-actions is-reversed">
         {% if service.is_active %}
           <form method="post" action="{% url 'catalog:toggle' service.pk %}" class="d-grid">
             {% csrf_token %}
@@ -20,7 +20,7 @@
       </div>
     {% else %}
       <p class="text-center">{% trans "Услуга будет удалена навсегда" %}</p>
-      <form method="post" class="form-actions d-grid gap-2">
+      <form method="post" class="form-actions dialog-actions">
         {% csrf_token %}
         <button type="submit" class="btn btn-danger">{% trans "Удалить" %}</button>
       </form>
