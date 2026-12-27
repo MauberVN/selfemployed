@@ -437,18 +437,6 @@ msgstr "The data has been added"
 msgid "Данные заменены"
 msgstr "The data has been replaced"
 
-#: catalog/forms.py:15
-msgid "Дней"
-msgstr "Days"
-
-#: catalog/forms.py:19
-msgid "Часов"
-msgstr "Hours"
-
-#: catalog/forms.py:23
-msgid "Минут"
-msgstr "Minutes"
-
 #: catalog/forms.py:30 catalog/pricelist.py:113
 #: catalog/templates/catalog/list.html:33
 msgid "Название"

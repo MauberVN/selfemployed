@@ -13,7 +13,7 @@
     {% endif %}
 
     {% if closed and not fixed_mode %}
-      <div class="form-actions dialog-actions is-reversed">
+      <div class="form-actions dialog-actions">
         {# "to the archive" goes first in the page: Enter must never delete without saving #}
         <button type="submit" class="btn btn-primary" name="mode" value="archive">{% trans "В архив" %}</button>
         <button type="submit" class="btn btn-danger" name="mode" value="discard">{% trans "Удалить" %}</button>
