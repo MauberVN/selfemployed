@@ -820,3 +820,7 @@ body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-conten
 .table.table-archive tr > .col-total { padding-right: 0.25rem !important; }
 .table .col-actions a.row-delete { color: var(--se-text-muted); background: none; border: 0; }
 .table .col-actions a.row-delete:hover, .table .col-actions a.row-delete:focus-visible { color: var(--se-text); }
+
+/* ---------- Шапка всегда на виду ---------- */
+.app-navbar { position: sticky; top: 0; z-index: 1030; }
+html { scroll-padding-top: 4.5rem; }

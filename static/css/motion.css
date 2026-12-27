@@ -1,0 +1,24 @@
+/* Плавные движения: появление списков и окон, переезд подчёркивания раздела, мягкая смена цвета.
+   Выключаются настройкой системы «уменьшить движение». */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --se-move: cubic-bezier(.4, 0, .2, 1); }
+  @keyframes se-drop { from { opacity: 0; translate: 0 -10px; } }
+  @keyframes se-rise { from { opacity: 0; translate: 0 12px; scale: .97; } }
+  @keyframes se-fade { from { opacity: 0; } }
+  .col-filter[open] > .col-filter-panel, .sel-list, .day-list { animation: se-drop .22s var(--se-move); }
+  .col-filter.is-still > .col-filter-panel { animation: none; }
+  dialog[open] { animation: se-rise .22s var(--se-move); }
+  dialog[open]::backdrop { animation: se-fade .22s var(--se-move); }
+  .settings-content > * { animation: se-fade .22s var(--se-move); }
+  .nav-link, .settings-tab, .chip, .row-title, .state-toggle, .date-button, .form-control, .table > tbody > tr > *, .fc-event, .fc-daygrid-day {
+    transition: color .16s var(--se-move), background-color .16s var(--se-move), border-color .16s var(--se-move), opacity .16s var(--se-move);
+  }
+  .chip:active, .sel-option:active { scale: .96; }
+  /* подчёркивание текущего раздела переезжает при переходе */
+  .navbar .nav-link[aria-current="page"] { view-transition-name: se-section; }
+  ::view-transition-group(se-section) { animation-duration: .26s; animation-timing-function: var(--se-move); }
+  /* блок «Даты заказа» раскрывается, а не выскакивает */
+  :root { interpolate-size: allow-keywords; }
+  details:not(.col-filter)::details-content { height: 0; overflow: clip; transition: height .22s var(--se-move), content-visibility .22s allow-discrete; }
+  details:not(.col-filter)[open]::details-content { height: auto; }
+}
