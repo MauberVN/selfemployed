@@ -850,7 +850,7 @@ html { scroll-padding-top: 4.5rem; }
 /* ---------- Фильтр правого столбца: окно строго под стрелкой ---------- */
 /* At the edge of the page a centred panel would leave the window. The column steps inwards only as
    far as needed: in a wide window (about 1380px and more) it stays at the edge of the table. */
-@media (min-width: 576px) {
+@media (min-width: 600px) {
   .table-services { --se-filter-room: max(0.125rem, calc(3.3125rem - max(0px, (100vw - 80rem) / 2))); }
   .table.table-services thead tr > th.col-end { padding-right: var(--se-filter-room); }
   .table.table-services tbody tr > td.col-end { padding-right: calc(var(--se-filter-room) + 0.75rem) !important; }
@@ -859,4 +859,22 @@ html { scroll-padding-top: 4.5rem; }
 /* the moved heading needs a slightly wider column in a narrow window */
 @media (min-width: 768px) and (max-width: 991.98px) {
   .table-services thead th.col-end { width: 9.5rem; }
+}
+
+/* ---------- Заказы: между "№" и "Клиент" тот же промежуток, что между "№" и "Статус" в архиве ---------- */
+/* "Клиент" takes what is left, the other columns stay where they were. */
+@media (min-width: 768px) {
+  .table-orders .col-id { width: 6.1875rem; }
+  .table-orders thead th:nth-child(2) { width: auto; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .table-orders .col-id { width: 6.4375rem; }
+}
+
+/* ---------- Услуги: без пустой горизонтальной прокрутки ---------- */
+/* a closed filter panel takes no place */
+.col-filter:not([open]) > .col-filter-panel { display: none; }
+/* from 768px the table is exactly as wide as its frame, so there is nothing to scroll to */
+@media (min-width: 768px) {
+  .table-surface:has(> .table-services):not(:has(.col-filter[open])) { overflow: clip; }
 }
