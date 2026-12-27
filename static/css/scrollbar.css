@@ -15,3 +15,7 @@
 .sbar.on { opacity: 1; pointer-events: auto; }
 .sbar i { position: absolute; left: 0; right: 0; top: 0; border-radius: 2px; background: color-mix(in srgb, var(--se-text-muted) 45%, var(--se-surface)); }
 .sbar:hover i, .sbar.drag i { background: color-mix(in srgb, var(--se-text-muted) 75%, transparent); }
+
+/* Пока открыто окно, прокручивается только оно: страница под ним стоит на месте. */
+html:has(dialog[open]) { overflow: hidden; }
+body.is-embedded:has(dialog[open]) .settings-content { overflow: hidden; }
