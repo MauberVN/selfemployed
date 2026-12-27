@@ -787,12 +787,18 @@ textarea.form-control { resize: none; }
 .cal-surface .fc .fc-event.is-overdue { --fc-event-bg-color: var(--se-overdue-bg); --fc-event-border-color: var(--se-overdue-fg); --fc-event-text-color: var(--se-overdue-fg); background-color: var(--se-overdue-bg); border-color: var(--se-overdue-fg); color: var(--se-overdue-fg); }
 .day-list { margin-inline: -0.5rem; padding-inline: 0.5rem; }
 .day-item { position: relative; isolation: isolate; }
-.day-item.is-overdue::before { content: ""; position: absolute; inset: 0.25rem -0.5rem; z-index: -1; border-radius: var(--se-radius); background: color-mix(in srgb, var(--se-overdue-fg) 12%, transparent); }
+.day-item.is-overdue::before { content: ""; position: absolute; inset: 0.25rem -0.5rem; z-index: -1; border-radius: var(--se-radius); background: color-mix(in srgb, var(--se-overdue-fg) 7%, transparent); }
+[data-bs-theme="dark"] .day-item.is-overdue::before { background: color-mix(in srgb, var(--se-overdue-fg) 18%, transparent); }
 .input-group-text { background-color: var(--se-bg); }
 
 .table th.col-mid, .table td.col-mid { text-align: center; }
 /* центр окна фильтра — под центром стрелки */
 .col-filter-panel { left: calc(100% - 0.5rem); transform: translateX(-50%); min-width: 9rem; }
 .col-mid .col-filter-panel { left: calc(100% + 0.75rem); }
-/* у крайнего столбца услуг стрелка отступает от края, чтобы окно поместилось */
-.table.table-services tr > :last-child:not([colspan]) { padding-right: 5rem !important; }
+
+/* заказы клиента: № и «Сумма» равны, три средних столбца равны между собой */
+@media (min-width: 768px) {
+  .table-client-orders th:first-child, .table-client-orders th:last-child { width: 11%; }
+  .table-client-orders th.col-mid { width: 26%; }
+}
+body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-content: flex-end; }

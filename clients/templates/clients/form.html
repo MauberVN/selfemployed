@@ -17,7 +17,7 @@
     {% endif %}
     {% include "includes/phone_field.html" with code=form.phone_code field=form.phone link_url=existing_url link_text=existing_text %}
     {% include "includes/field.html" with field=form.name %}
-    <div class="form-actions">
+    <div class="form-actions justify-content-end">
       <button type="submit" class="btn btn-primary">{% if client %}{% trans "Сохранить" %}{% else %}{% trans "Добавить" %}{% endif %}</button>
     </div>
   </form>
