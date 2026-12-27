@@ -26,52 +26,54 @@ from orders.services import delete_order
 
 # name, price (Br), estimated duration of one unit (every service has one: it is required)
 SERVICES = [
-    ("Диагностика", "25.00", timedelta(hours=1)),
-    ("Чистка от пыли", "60.00", timedelta(hours=2)),
-    ("Замена термопасты", "45.00", timedelta(hours=1, minutes=30)),
-    ("Установка операционной системы", "80.00", timedelta(hours=4)),
-    ("Удаление вирусов", "70.00", timedelta(hours=3)),
-    ("Замена SSD", "55.00", timedelta(hours=2)),
-    ("Замена клавиатуры", "90.00", timedelta(days=1)),
-    ("Ремонт блока питания", "120.00", timedelta(days=2)),
-    ("Настройка сети", "50.00", timedelta(hours=2)),
-    ("Восстановление данных", "200.00", timedelta(days=3)),
-    ("Сборка компьютера", "250.00", timedelta(days=2)),
-    ("Консультация", "20.00", timedelta(minutes=30)),
+    ("Диагностика ноутбука", "30.00", timedelta(hours=1)),
+    ("Профилактика и чистка", "65.00", timedelta(hours=2)),
+    ("Замена экрана", "140.00", timedelta(days=1)),
+    ("Замена аккумулятора", "40.00", timedelta(hours=1)),
+    ("Установка Windows и программ", "85.00", timedelta(hours=3)),
+    ("Лечение от вирусов", "75.00", timedelta(hours=3)),
+    ("Увеличение оперативной памяти", "35.00", timedelta(minutes=45)),
+    ("Перенос данных на SSD", "70.00", timedelta(hours=2, minutes=30)),
+    ("Ремонт разъёма питания", "95.00", timedelta(days=2)),
+    ("Настройка роутера", "45.00", timedelta(hours=1, minutes=30)),
+    ("Восстановление файлов", "180.00", timedelta(days=3)),
+    ("Выезд на дом", "25.00", timedelta(hours=1)),
 ]
 
-FIRST_NAMES = ["Алексей", "Анна", "Борис", "Виктория", "Глеб", "Дарья", "Евгений", "Ирина", "Кирилл",
-               "Лариса", "Максим", "Наталья", "Олег", "Полина", "Роман", "Светлана", "Тимур", "Юлия",
-               "Артём", "Вероника", "Денис", "Ксения", "Павел", "Маргарита"]
-LAST_NAMES = ["Иванов", "Петрова", "Сидоров", "Ковалёва", "Новик", "Лукашевич", "Мазуров", "Шевченко",
-              "Козлов", "Романова", "Гринёв", "Захарова", "Орлова",
-              "Жук", "Савицкий", "Бельская", "Мельник", "Корень"]
+FIRST_NAMES = ["Андрей", "Алина", "Владислав", "Елизавета", "Игорь", "Инна", "Никита", "Ольга", "Сергей",
+               "Татьяна", "Илья", "Марина", "Антон", "Екатерина", "Михаил", "Яна", "Дмитрий", "Надежда"]
+LAST_NAMES = ["Абрамов", "Климова", "Фёдоров", "Соколова", "Зайцев", "Морозова", "Данилевич", "Кравец",
+              "Левченко", "Островский", "Тарасов", "Громов", "Гайдук", "Ярошевич", "Богданов", "Кузьмич"]
+
+# what the client said when handing the job over
+DESCRIPTIONS = ["", "Не включается", "Сильно шумит и греется", "Быстро разряжается", "Разбит экран после падения",
+                "Медленно загружается", "Пропадает Wi-Fi", "Нужно к выходным", "Позвонить перед выдачей"]
+DESCRIPTIONS_EN = ["", "Does not turn on", "Loud fan and overheating", "Battery drains fast", "Screen cracked after a fall",
+                   "Boots slowly", "Wi-Fi keeps dropping", "Needed by the weekend", "Call before pickup"]
 
 
 # The same demo set in English (--lang en): names of services and people are data, not interface
 # texts, so they are not in the translation catalog.
 SERVICES_EN = [
-    ("Diagnostics", "25.00", timedelta(hours=1)),
-    ("Dust cleaning", "60.00", timedelta(hours=2)),
-    ("Thermal paste replacement", "45.00", timedelta(hours=1, minutes=30)),
-    ("Operating system installation", "80.00", timedelta(hours=4)),
-    ("Virus removal", "70.00", timedelta(hours=3)),
-    ("SSD replacement", "55.00", timedelta(hours=2)),
-    ("Keyboard replacement", "90.00", timedelta(days=1)),
-    ("Power supply repair", "120.00", timedelta(days=2)),
-    ("Network setup", "50.00", timedelta(hours=2)),
-    ("Data recovery", "200.00", timedelta(days=3)),
-    ("Computer build", "250.00", timedelta(days=2)),
-    ("Consultation", "20.00", timedelta(minutes=30)),
+    ("Laptop diagnostics", "30.00", timedelta(hours=1)),
+    ("Cleaning and maintenance", "65.00", timedelta(hours=2)),
+    ("Screen replacement", "140.00", timedelta(days=1)),
+    ("Battery replacement", "40.00", timedelta(hours=1)),
+    ("Windows and software setup", "85.00", timedelta(hours=3)),
+    ("Malware removal", "75.00", timedelta(hours=3)),
+    ("Memory upgrade", "35.00", timedelta(minutes=45)),
+    ("Migration to SSD", "70.00", timedelta(hours=2, minutes=30)),
+    ("Power jack repair", "95.00", timedelta(days=2)),
+    ("Router setup", "45.00", timedelta(hours=1, minutes=30)),
+    ("File recovery", "180.00", timedelta(days=3)),
+    ("Home visit", "25.00", timedelta(hours=1)),
 ]
-FIRST_NAMES_EN = ["Alex", "Anna", "Boris", "Victoria", "Glen", "Daria", "Eugene", "Irene", "Kyle",
-                  "Laura", "Max", "Natalie", "Oliver", "Paula", "Roman", "Sophie", "Tim", "Julia"]
-LAST_NAMES_EN = ["Ivanov", "Petrova", "Sidorov", "Kovalev", "Novik", "Lukas", "Mazur", "Shevchenko",
-                 "Kozlov", "Romanova", "Grin", "Zakharova"]
+FIRST_NAMES_EN = ["Andrew", "Alice", "Vlad", "Elizabeth", "Igor", "Inna", "Nick", "Olga", "Serge",
+                  "Tanya", "Ilya", "Marina", "Anton", "Kate", "Michael", "Yana"]
+LAST_NAMES_EN = ["Abramov", "Klimova", "Fedorov", "Sokolova", "Zaitsev", "Morozova", "Kravets", "Gromov",
+                 "Tarasov", "Bogdanov"]
 
-
-FEMALE_NAMES = {"Анна", "Виктория", "Дарья", "Ирина", "Лариса", "Наталья", "Полина", "Светлана", "Юлия",
-                "Вероника", "Ксения", "Маргарита"}
+FEMALE_NAMES = {"Алина", "Елизавета", "Инна", "Ольга", "Татьяна", "Марина", "Екатерина", "Яна", "Надежда"}
 
 
 def _agree(name):
@@ -94,7 +96,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--orders", type=int, default=300, help="number of orders (default 300)")
         parser.add_argument("--months", type=int, default=14, help="how many months back they are spread (default 14)")
-        parser.add_argument("--seed", type=int, default=2027, help="random seed (default 2027)")
+        parser.add_argument("--seed", type=int, default=2028, help="random seed (default 2028)")
         parser.add_argument("--lang", choices=["ru", "en"], default=None, help="language of the demo names (default: the interface language of the settings)")
         parser.add_argument("--reset", action="store_true", help="DELETE all clients, services, orders and the archive, then add the demo data")
         parser.add_argument("--force", action="store_true", help="add data even if the database is not empty")
@@ -113,6 +115,7 @@ class Command(BaseCommand):
         self.services_data = SERVICES_EN if lang == "en" else SERVICES
         self.first_names = FIRST_NAMES_EN if lang == "en" else FIRST_NAMES
         self.last_names = LAST_NAMES_EN if lang == "en" else LAST_NAMES
+        self.descriptions = DESCRIPTIONS_EN if lang == "en" else DESCRIPTIONS
         rng = random.Random(options["seed"])
         now = timezone.now()
         with transaction.atomic():
@@ -206,7 +209,7 @@ class Command(BaseCommand):
 
             order = Order(
                 client=rng.choice(clients),
-                description="",
+                description=rng.choice(self.descriptions),
                 status=status,
                 accepted_at=accepted,
                 completed_at=completed,
@@ -229,6 +232,9 @@ class Command(BaseCommand):
             planned = timezone.localtime(now + timedelta(days=rng.randint(0, 14)))
             planned = planned.replace(hour=rng.randint(10, 18), minute=rng.choice([0, 30]), second=0, microsecond=0)
             Order.objects.filter(pk=order.pk).update(planned_at=max(planned, now + timedelta(hours=1)))
+        # three of the fresh orders are already late, so the overdue marks can be shown
+        for order in orders[: min(total // 12, 3)]:
+            Order.objects.filter(pk=order.pk).update(planned_at=order.accepted_at + timedelta(hours=1))
         return counts
 
     def _archive(self, rng, now, closed_ids):
