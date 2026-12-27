@@ -19,3 +19,11 @@
 /* Пока открыто окно, прокручивается только оно: страница под ним стоит на месте. */
 html:has(dialog[open]) { overflow: hidden; }
 body.is-embedded:has(dialog[open]) .settings-content { overflow: hidden; }
+
+/* The areas that get their own scrollbar from scrollbar.js hide the ordinary one from the first
+   frame. If the script did it later, the content would widen after it is already on the screen.
+   The selectors repeat AREAS of the script. */
+html.js:not(:has(> body.is-embedded:not(.is-form))),
+.js :is(.settings-content, .table-surface.scroll-y, .day-list, textarea) { scrollbar-width: none; scrollbar-gutter: auto !important; }
+html.js:not(:has(> body.is-embedded:not(.is-form)))::-webkit-scrollbar,
+.js :is(.settings-content, .table-surface.scroll-y, .day-list, textarea)::-webkit-scrollbar { display: none; }

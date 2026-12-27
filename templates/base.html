@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} — {% trans "Учёт заказов" %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  {# the fonts are fetched before the first frame: the text is not redrawn when they arrive #}
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-cyrillic-400-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-latin-400-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-cyrillic-500-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-latin-500-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-cyrillic-600-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/onest-latin-600-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/unbounded-cyrillic-600-normal.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/unbounded-latin-600-normal.woff2' %}" crossorigin>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">

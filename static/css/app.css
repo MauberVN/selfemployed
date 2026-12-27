@@ -703,14 +703,9 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 .data-card .table th:first-child { width: 36%; }
 .data-card .table th:nth-child(2) { width: 27%; }
 .data-card .table td, .data-card .table thead th { padding-left: 0.25rem; }
-@media (min-width: 992px) {
-  .table-archive { table-layout: fixed; }
-  .table-archive th:nth-child(1) { width: 5%; }
-  .table-archive th:nth-child(2) { width: 10%; }
-  .table-archive th:nth-child(3), .table-archive th:nth-child(4) { width: 13%; }
-  .table-archive th:nth-child(6) { width: 12%; }
-  .table-archive th:nth-child(7) { width: 3rem; }
-}
+
+/* the tables sorted in the browser get their arrows from a script: the place is kept for them */
+.js table[data-sortable] th:is([data-sort], [data-filter]):not(:has(.sort-link))::after { content: ""; display: inline-block; width: 0.625rem; margin-left: 0.125rem; }
 
 /* the state of a service is a quiet button */
 .state-toggle { margin: 0; padding: 0; font: inherit; font-weight: 500; color: var(--se-primary); background: none; border: 0; }
@@ -830,13 +825,24 @@ body.is-embedded .form-actions:not(.split):not(.dialog-actions) { justify-conten
 html { scroll-padding-top: 4.5rem; }
 .count-tiles > div { text-align: center; }
 
-/* ---------- Архив: между первыми столбцами тот же промежуток, что и перед «Услугами» ---------- */
+/* ---------- Архив: ширины столбцов не зависят от содержимого ---------- */
+/* Every page of the archive has the same columns; "Услуги" takes the rest of the width. */
 @media (min-width: 768px) {
-  .table.table-archive { table-layout: auto; }
-  .table.table-archive tr > :nth-child(-n+4) { width: 1%; white-space: nowrap; padding-left: 1rem; padding-right: 1rem; }
+  .table.table-archive { table-layout: fixed; min-width: 46rem; }
+  .table.table-archive tr > :nth-child(-n+4) { white-space: nowrap; padding-left: 1rem; padding-right: 1rem; }
   .table.table-archive tr > :first-child { padding-left: 0.25rem; padding-right: 0; }
   .table.table-archive tr > :nth-child(2) { padding-left: 0.5rem; }
-  .table.table-archive tr > :nth-child(5):not(:last-child) { width: auto; padding-left: 1rem; }
-  .table.table-archive tr > .col-total { width: 1%; white-space: nowrap; }
-  .table.table-archive tr > .col-actions { width: 1%; }
+  .table.table-archive tr > :nth-child(5):not(:last-child) { padding-left: 1rem; }
+  .table.table-archive thead th:nth-child(1) { width: 3.5rem; }
+  .table.table-archive thead th:nth-child(2) { width: 7rem; }
+  .table.table-archive thead th:nth-child(3), .table.table-archive thead th:nth-child(4) { width: 10rem; }
+  .table.table-archive thead th:nth-child(5) { width: auto; }
+  .table.table-archive thead th:nth-child(6) { width: 8rem; }
+  .table.table-archive thead th:nth-child(7) { width: 3rem; }
+}
+/* a narrower window: smaller gaps leave room for "Услуги" */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .table.table-archive tr > :nth-child(-n+4):not(:first-child) { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .table.table-archive thead th:nth-child(3), .table.table-archive thead th:nth-child(4) { width: 9rem; }
+  .table.table-archive thead th:nth-child(6) { width: 7rem; }
 }
