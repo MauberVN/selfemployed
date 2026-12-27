@@ -691,13 +691,6 @@ form.client-fields { max-width: none; }
 .cal-surface .fc .cal-ev-time { margin-right: 0.25rem; }
 .cal-surface .fc .cal-ev-name { overflow: visible; }
 
-/* ---------- Узкий скроллбар без стрелок ---------- */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--se-scroll); border-radius: 4px; }
-::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--se-scroll) transparent; } }
-.table-surface.scroll-y, .day-list { scrollbar-gutter: stable; }
 /* a window has one scrolling part of its own: no second reserved place around it */
 html:has(> body.is-embedded) { scrollbar-gutter: auto; }
 html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
@@ -756,3 +749,16 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 .settings-content > :last-child > :last-child { margin-bottom: 0 !important; }
 .settings-tab, .settings-card, .drop-zone { border-radius: var(--se-radius); }
 .settings-dialog { border-radius: var(--se-radius-card); }
+
+/* ---------- График: строка кнопок шага занята всегда, холст не сдвигается ---------- */
+.chart-head { display: grid; grid-template-rows: auto minmax(2.5rem, auto); gap: 0.5rem; margin-bottom: 0.5rem; }
+
+/* ---------- Содержимое столбца выравнивается по тексту заголовка, стрелка не в счёт ---------- */
+.table thead th.col-mid .sort-link, .table thead th.text-center .sort-link { margin-right: -1.25rem; }
+.table:has(thead th:is(.num, .col-end):nth-child(1) .sort-arrow) > :not(thead) > tr > :nth-child(1):not([colspan]),
+.table:has(thead th:is(.num, .col-end):nth-child(2) .sort-arrow) > :not(thead) > tr > :nth-child(2):not([colspan]),
+.table:has(thead th:is(.num, .col-end):nth-child(3) .sort-arrow) > :not(thead) > tr > :nth-child(3):not([colspan]),
+.table:has(thead th:is(.num, .col-end):nth-child(4) .sort-arrow) > :not(thead) > tr > :nth-child(4):not([colspan]),
+.table:has(thead th:is(.num, .col-end):nth-child(5) .sort-arrow) > :not(thead) > tr > :nth-child(5):not([colspan]),
+.table:has(thead th:is(.num, .col-end):nth-child(6) .sort-arrow) > :not(thead) > tr > :nth-child(6):not([colspan]),
+.table:has(thead th:is(.num, .col-end):last-child .sort-arrow) > tfoot > tr > td:last-child { padding-right: 1.5rem; }

@@ -74,15 +74,15 @@
       <div class="col-12{% if has_chart_data %} col-lg-7{% endif %}">
         <section class="card h-100" aria-labelledby="chart-title">
           <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="chart-head">
               <h2 class="h6 mb-0" id="chart-title">{{ chart_title }}</h2>
-              {% if unit_choices %}
+              <div>{% if unit_choices %}
                 <ul class="chip-list" aria-label="{% trans 'Шаг графика' %}">
                   {% for key, label in unit_choices %}
                     <li><a class="chip{% if key == unit %} is-selected{% endif %}" href="?from={{ period.start|date:'Y-m-d' }}&amp;to={{ period.end|date:'Y-m-d' }}&amp;g={{ key }}"{% if key == unit %} aria-current="true"{% endif %}>{{ label }}</a></li>
                   {% endfor %}
                 </ul>
-              {% endif %}
+              {% endif %}</div>
             </div>
             {% if has_chart_data %}
               {% blocktrans asvar chart_label with best=chart_summary.best_label income=chart_summary.best_income|money %}Больше всего заработано: {{ best }}, {{ income }}. Те же данные приведены в таблице рядом.{% endblocktrans %}
