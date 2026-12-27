@@ -90,6 +90,7 @@
 
   function select(day) {
     selected = day;
+    window.seCalendarDay = day;  // kept when the page behind a window is refreshed
     mark();
     renderDay();
   }
@@ -97,6 +98,7 @@
   var calendar = new FullCalendar.Calendar(host, {
     locale: config.locale || "ru",
     firstDay: 1,
+    initialDate: window.seCalendarDay,
     timeZone: "UTC",
     now: appNow,
     initialView: "dayGridMonth",
@@ -150,7 +152,9 @@
       // another month: today if it is in it, else its first day
       var today = key(appNow());
       var first = key(info.view.currentStart);
-      var day = today.slice(0, 7) === first.slice(0, 7) ? today : first;
+      var kept = window.seCalendarDay;
+      var day = kept && kept.slice(0, 7) === first.slice(0, 7) ? kept
+        : today.slice(0, 7) === first.slice(0, 7) ? today : first;
       setTimeout(function () {
         var heading = host.querySelector(".fc-toolbar-title");
         if (heading) {
