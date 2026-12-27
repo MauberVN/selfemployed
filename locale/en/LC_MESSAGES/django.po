@@ -1911,3 +1911,7 @@ msgstr "Next page"
 #
 msgid "Последняя страница"
 msgstr "Last page"
+
+#: orders/templates/orders/list.html
+msgid "срок прошёл"
+msgstr "the deadline has passed"

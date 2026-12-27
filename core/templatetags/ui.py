@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy
 
 from clients.phone import apply_template, split_phone
 from core import navigation
-from orders.rules import has_no_deadline
+from orders.rules import has_no_deadline, is_overdue
 from preferences.currency import NBSP, format_amount
 from preferences.store import get_preferences
 
@@ -120,6 +120,12 @@ def status_pill(order):
     """A coloured pill with the status of an order (the text carries the meaning).
     Works for archived orders too."""
     return format_html('<span class="status status-{}">{}</span>', order.status, _STATUS_LABELS[order.status])
+
+
+@register.filter
+def overdue(order):
+    """Has the deadline of an accepted order passed? (the rule lives in orders/rules.py)"""
+    return is_overdue(order.status, getattr(order, "accepted_at", None), order.planned_at)
 
 
 @register.filter

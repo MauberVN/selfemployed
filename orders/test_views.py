@@ -92,7 +92,7 @@ class OrderListTests(OrdersTestCase):
         self.assertEqual(set(self.numbers(self.client.get(url, {"s": "accepted"}))), {accepted.pk, overdue.pk})
         self.assertEqual(self.numbers(self.client.get(url, {"s": "completed"})), [done.pk])
         self.assertEqual(self.numbers(self.client.get(url, {"s": "canceled"})), [gone.pk])
-        self.assertNotContains(self.client.get(url), "row-overdue")
+        self.assertContains(self.client.get(url), 'class="row-overdue"', count=1)
 
     def test_an_order_without_a_deadline_is_due_at_the_end_of_its_day(self):
         now = timezone.now()
@@ -602,10 +602,12 @@ class InterfaceRequirementsTests(OrdersTestCase):
         self.assertNotIn('id="sort"', html)
         self.assertNotIn("Новые сверху", html)
 
-    def test_there_is_no_overdue_status(self):
+    def test_an_overdue_row_is_marked_without_a_status_of_its_own(self):
         self.order(accepted_at=timezone.now() - timedelta(days=5))
         html = self.client.get(reverse("orders:index")).content.decode()
-        self.assertNotIn("row-overdue", html)
+        self.assertIn('class="row-overdue"', html)
+        self.assertIn("срок прошёл", html)
+        self.assertIn("status-accepted", html)
         self.assertNotIn("Просрочен", html)
 
     def test_the_detail_header_has_the_number_and_the_status_on_one_line(self):
