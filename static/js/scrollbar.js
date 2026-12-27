@@ -23,10 +23,13 @@
     el.classList.add("nsb");
 
     function sizes() {
-      var view = page ? el.clientHeight : el.offsetHeight;
+      // nothing of a header shows through: the track starts under it
+      var header = page ? document.querySelector(".app-navbar") : el.querySelector(":scope > table > thead");
+      var cut = !header ? 0 : page ? Math.max(0, header.getBoundingClientRect().bottom) : header.offsetHeight;
+      var view = (page ? el.clientHeight : el.offsetHeight) - cut;
       var track = view + 2 * OVER;
       var height = Math.max(28, (el.clientHeight / el.scrollHeight) * track);
-      return { view: view, track: track, height: height, range: el.scrollHeight - el.clientHeight };
+      return { cut: cut, view: view, track: track, height: height, range: el.scrollHeight - el.clientHeight };
     }
     function sync() {
       var s = sizes();
@@ -39,7 +42,7 @@
       if (s.range <= 1) return;
       if (page) { clip.style.position = "fixed"; clip.style.zIndex = "1040"; }
       clip.style.left = (page ? 0 : el.offsetLeft) + "px";
-      clip.style.top = (page ? 0 : el.offsetTop) + "px";
+      clip.style.top = (page ? s.cut : el.offsetTop + s.cut) + "px";
       clip.style.width = (page ? el.clientWidth : el.offsetWidth) + "px";
       clip.style.height = s.view + "px";
       if (!page) clip.style.borderRadius = getComputedStyle(el).borderRadius;

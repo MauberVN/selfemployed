@@ -196,6 +196,11 @@
     minuteInput.value = pad(value.min);
     render();
     dialog.showModal();
+    var around = window.frameElement && window.frameElement.closest("dialog");
+    if (around) {
+      around.classList.add("is-dimmed");
+      dialog.addEventListener("close", function () { around.classList.remove("is-dimmed"); }, { once: true });
+    }
     var selected = grid.querySelector(".picker-day.is-selected") || grid.querySelector('.picker-day[tabindex="0"]');
     if (selected) selected.focus();
   }

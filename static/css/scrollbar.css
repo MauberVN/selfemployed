@@ -13,5 +13,5 @@
 .sbclip { position: absolute; overflow: hidden; pointer-events: none; z-index: 5; }
 .sbar { position: absolute; right: 0; width: 4px; opacity: 0; pointer-events: none; z-index: 5; touch-action: none; transition: opacity .38s cubic-bezier(.4, 0, .2, 1); }
 .sbar.on { opacity: 1; pointer-events: auto; }
-.sbar i { position: absolute; left: 0; right: 0; top: 0; border-radius: 2px; background: color-mix(in srgb, var(--se-text-muted) 45%, transparent); }
+.sbar i { position: absolute; left: 0; right: 0; top: 0; border-radius: 2px; background: color-mix(in srgb, var(--se-text-muted) 45%, var(--se-surface)); }
 .sbar:hover i, .sbar.drag i { background: color-mix(in srgb, var(--se-text-muted) 75%, transparent); }

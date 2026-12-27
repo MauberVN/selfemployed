@@ -82,9 +82,6 @@
     });
     panel.addEventListener("change", function () {
       var on = Array.prototype.map.call(panel.querySelectorAll("input:checked"), function (box) { return box.value; });
-      if (!on.length) {
-        panel.querySelectorAll("input").forEach(function (box) { box.checked = true; });
-      }
       Array.prototype.forEach.call(body.rows, function (row) {
         row.hidden = on.length > 0 && on.indexOf(row.dataset.status) === -1;
       });
@@ -103,6 +100,15 @@
   "use strict";
   if (window.seFilters) return;
   window.seFilters = true;
+
+  // at least one box stays ticked
+  document.addEventListener("change", function (event) {
+    var panel = event.target.closest(".col-filter-panel");
+    if (panel && !panel.querySelector("input:checked")) {
+      event.target.checked = true;
+      event.stopImmediatePropagation();
+    }
+  }, true);
 
   document.addEventListener("change", function (event) {
     var form = event.target.closest("form.col-filter-panel");
