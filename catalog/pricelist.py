@@ -29,10 +29,10 @@ from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, 
 from core.templatetags.ui import duration, money
 
 # Colours of the design system (docs/design.md, section 3).
-PRIMARY = HexColor("#1E40AF")
-TEXT = HexColor("#0F172A")
-TEXT_MUTED = HexColor("#475569")
-BORDER = HexColor("#DBEAFE")
+PRIMARY = HexColor("#5B3FD6")
+TEXT = HexColor("#23223A")
+TEXT_MUTED = HexColor("#5F5E7A")
+BORDER = HexColor("#B9BDD8")
 
 # Fira Sans with tabular digits (built by scripts/make_pdf_fonts.py from the original files).
 FONT_REGULAR = "FiraSansTnum"
