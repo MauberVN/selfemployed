@@ -19,7 +19,7 @@
       <h2 class="h6 mb-2" id="period-title">{% trans "Период" %}</h2>
       <ul class="chip-list">
         {% for p in presets %}
-          <li><a class="chip{% if p.selected %} is-selected{% endif %}" href="?from={{ p.from }}&amp;to={{ p.to }}"{% if p.selected %} aria-current="true"{% endif %}>{% if p.selected %}{% icon "check-lg" %}{% endif %}{{ p.label }}</a></li>
+          <li><a class="chip{% if p.selected %} is-selected{% endif %}" href="?from={{ p.from }}&amp;to={{ p.to }}"{% if p.selected %} aria-current="true"{% endif %}>{{ p.label }}</a></li>
         {% endfor %}
       </ul>
       <div class="period-fields">

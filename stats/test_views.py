@@ -213,14 +213,14 @@ class FilterTests(StatsTestCase):
         self.assertEqual(response.context["period"].start, first)
         html = response.content.decode()
         self.assertIn(f'name="from" value="{first:%d.%m.%Y}"', html)
-        self.assertRegex(html, r'<a class="chip is-selected" href="[^"]+" aria-current="true"><svg[^>]*>.*?</svg>Этот месяц</a>')
+        self.assertRegex(html, r'<a class="chip is-selected" href="[^"]+" aria-current="true">Этот месяц</a>')
 
     def test_a_preset_is_selected_only_when_the_dates_match(self):
         today = timezone.localdate()
         year = self.get(**{"from": f"{today.year}-01-01", "to": f"{today.year}-12-31"}).content.decode()
         year = year.split('class="period-fields"')[0]  # the chips of the period
         self.assertEqual(year.count("is-selected"), 1)
-        self.assertRegex(year, r'is-selected" href="[^"]+" aria-current="true"><svg[^>]*>.*?</svg>Этот год')
+        self.assertRegex(year, r'is-selected" href="[^"]+" aria-current="true">Этот год')
         custom = self.get(**{"from": "2026-11-02", "to": "2026-11-30"}).content.decode()
         self.assertNotIn("is-selected", custom.split('class="period-fields"')[0])
         self.assertNotIn("aria-current=\"true\"><svg", custom)

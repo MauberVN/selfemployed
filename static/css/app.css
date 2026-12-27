@@ -106,7 +106,8 @@ tr.is-inactive td { color: var(--se-text-muted); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 .form-text { color: var(--se-text-muted); }
 .duration-row { display: flex; gap: 0.75rem; }
-.duration-row > div { flex: 0 0 3.75rem; }
+.duration-row > div { flex: 0 0 5rem; text-align: center; }
+.duration-row .form-label { display: block; }
 .duration-row .form-control { padding-inline: 0.5rem; text-align: center; }
 /* no arrows that change the number */
 .duration-row input::-webkit-outer-spin-button, .duration-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -511,9 +512,8 @@ select.form-select { width: auto; max-width: 100%; }
 }
 .sel-list[hidden] { display: none; }
 .sel-option { padding: 0.4375rem 0.625rem; border-radius: 0.375rem; cursor: pointer; white-space: nowrap; }
-.sel-option.is-active { background: var(--se-border); color: var(--se-primary); }
-.sel-option.is-selected { font-weight: 600; }
-.sel-option.is-selected::after { content: "\2713"; float: right; margin-left: 0.5rem; color: var(--se-primary); }
+.sel-option.is-active { background: color-mix(in srgb, var(--se-primary) 12%, var(--se-surface)); }
+.sel-option.is-selected { font-weight: 600; color: var(--se-primary); }
 .sel-option[aria-disabled="true"] { color: var(--se-text-muted); cursor: not-allowed; }
 .sel-sm .sel-option { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
 @media (forced-colors: active) {
@@ -608,7 +608,7 @@ a:focus-visible, summary:focus-visible, .sort-link:focus-visible { background-co
 .sort-link:hover, .sort-link.is-filtered { color: var(--se-primary); }
 .col-filter { position: relative; display: inline-block; text-align: left; font-weight: 400; }
 .col-filter-panel { position: absolute; top: calc(100% + 0.375rem); left: 0; z-index: 20; display: grid; gap: 0.375rem; min-width: 11rem; padding: 0.625rem 0.75rem; color: var(--se-text); background: var(--se-surface); border: 1px solid var(--se-field-border); border-radius: 0.5rem; }
-.col-end .col-filter-panel { left: auto; right: 0; }
+
 .col-filter-panel .form-check { margin: 0; white-space: nowrap; }
 /* the open list must not be cut off by the frame of the table */
 .table-surface:has(.col-filter[open]) { overflow: visible; }
@@ -714,8 +714,8 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 }
 
 /* the state of a service is a quiet button */
-.state-toggle { margin: 0; padding: 0.125rem 0.625rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--se-border); border-radius: 999px; }
-.state-toggle:hover, .state-toggle:focus-visible { color: var(--se-on-fill); background: var(--se-fill-hover); border-color: var(--se-fill-hover); }
+.state-toggle { margin: 0; padding: 0; font: inherit; font-weight: 500; color: var(--se-primary); background: none; border: 0; }
+.state-toggle:hover, .state-toggle:focus-visible { color: var(--se-primary-lit); }
 
 /* ---------- Резервная копия ---------- */
 .count-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
@@ -770,8 +770,7 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 textarea.form-control { resize: none; }
 
 /* ---------- Окна подтверждения: кнопки в ряд ---------- */
-.dialog-actions { display: flex; gap: 0.5rem; }
-.dialog-actions.is-reversed { flex-direction: row-reverse; }
+.dialog-actions { display: flex; flex-direction: row-reverse; gap: 0.5rem; }
 .dialog-actions > * { flex: 1 1 0; }
 .dialog-actions > form { display: grid; }
 
@@ -786,7 +785,14 @@ textarea.form-control { resize: none; }
 
 /* ---------- Календарь: просроченные заказы ---------- */
 .cal-surface .fc .fc-event.is-overdue { --fc-event-bg-color: var(--se-overdue-bg); --fc-event-border-color: var(--se-overdue-fg); --fc-event-text-color: var(--se-overdue-fg); background-color: var(--se-overdue-bg); border-color: var(--se-overdue-fg); color: var(--se-overdue-fg); }
-.day-item.is-overdue { background: var(--se-overdue-bg); border-radius: var(--se-radius); }
-.day-item.is-overdue, .day-item.is-overdue * { color: var(--se-overdue-fg); }
-.day-item.is-overdue { padding-inline: 0.5rem; }
+.day-list { margin-inline: -0.5rem; padding-inline: 0.5rem; }
+.day-item { position: relative; isolation: isolate; }
+.day-item.is-overdue::before { content: ""; position: absolute; inset: 0.25rem -0.5rem; z-index: -1; border-radius: var(--se-radius); background: color-mix(in srgb, var(--se-overdue-fg) 12%, transparent); }
 .input-group-text { background-color: var(--se-bg); }
+
+.table th.col-mid, .table td.col-mid { text-align: center; }
+/* центр окна фильтра — под центром стрелки */
+.col-filter-panel { left: calc(100% - 0.5rem); transform: translateX(-50%); min-width: 9rem; }
+.col-mid .col-filter-panel { left: calc(100% + 0.75rem); }
+/* у крайнего столбца услуг стрелка отступает от края, чтобы окно поместилось */
+.table.table-services tr > :last-child:not([colspan]) { padding-right: 5rem !important; }
