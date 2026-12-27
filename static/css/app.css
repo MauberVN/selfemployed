@@ -697,30 +697,13 @@ form.client-fields { max-width: none; }
 ::-webkit-scrollbar-thumb { background: var(--se-scroll); border-radius: 4px; }
 ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--se-scroll) transparent; } }
-.table-surface.scroll-y, .day-list, .settings-content { scrollbar-gutter: stable; }
+.table-surface.scroll-y, .day-list { scrollbar-gutter: stable; }
 /* a window has one scrolling part of its own: no second reserved place around it */
 html:has(> body.is-embedded) { scrollbar-gutter: auto; }
 html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 
-/* ---------- Сортировка и фильтр: стрелка в своём месте у правого края столбца ----------
-   Every cell of a column with an arrow keeps that place free, so nothing goes under the arrow
-   and nothing moves when the order or the filter changes. */
-.table thead th { position: relative; }
-.table .sort-arrow { position: absolute; top: 50%; right: 0.375rem; width: 1rem; text-align: center; transform: translateY(-50%); }
-.table .col-filter { position: static; }
-.table:has(thead th:nth-child(1) .sort-arrow) tr > :nth-child(1):not([colspan]),
-.table:has(thead th:nth-child(2) .sort-arrow) tr > :nth-child(2):not([colspan]),
-.table:has(thead th:nth-child(3) .sort-arrow) tr > :nth-child(3):not([colspan]),
-.table:has(thead th:nth-child(4) .sort-arrow) tr > :nth-child(4):not([colspan]),
-.table:has(thead th:nth-child(5) .sort-arrow) tr > :nth-child(5):not([colspan]),
-.table:has(thead th:nth-child(6) .sort-arrow) tr > :nth-child(6):not([colspan]) { padding-right: 1.75rem; }
-.table tfoot tr > td:last-child { padding-right: 1.75rem; }
-/* the list of a filter: its middle stands under the middle of the arrow */
-.table .col-filter-panel, .table .col-end .col-filter-panel { left: auto; right: 0.875rem; width: 9rem; min-width: 0; transform: translateX(50%); }
-/* the last column of the services: its arrow stands further from the edge, to leave room for the list */
-.table-services thead th:last-child .sort-arrow { right: 3.75rem; }
-.table-services tr > :last-child:not([colspan]) { padding-right: 5.25rem !important; }
-.table-services .col-filter-panel { right: 4.25rem !important; }
+/* ---------- Сортировка и фильтр: стрелка рядом с названием столбца ---------- */
+.table .sort-arrow { display: inline-block; flex: none; width: 1rem; text-align: center; }
 /* widths do not depend on the content: sorting and filtering do not move the columns */
 .table[data-sortable], .rank-table { table-layout: fixed; }
 .table[data-sortable] td, .table[data-sortable] th[scope="row"] { overflow-wrap: anywhere; }
@@ -765,3 +748,11 @@ html:has(> body.is-form) { scrollbar-gutter: stable both-edges; }
 .cal-surface .fc .fc-event .cal-ev { display: flex; align-items: baseline; }
 .cal-surface .fc .cal-ev-time { flex: none; }
 .cal-surface .fc .cal-ev-name { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Импорт: вся область открывает выбор файла ---------- */
+.drop-zone { position: relative; cursor: pointer; }
+.drop-zone:hover, .drop-zone:focus-within { border-color: var(--se-primary); background: var(--se-tint); }
+#panel-backup .card, [data-extra="backup"] .card { margin-bottom: 0.75rem !important; }
+.settings-content > :last-child > :last-child { margin-bottom: 0 !important; }
+.settings-tab, .settings-card, .drop-zone { border-radius: var(--se-radius); }
+.settings-dialog { border-radius: var(--se-radius-card); }

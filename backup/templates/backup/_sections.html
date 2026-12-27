@@ -23,14 +23,12 @@
         {% csrf_token %}
         {% include "includes/form_errors.html" with form=import_form %}
         <div class="mb-3">
-          {# the whole area takes a dropped file; the field itself lies invisibly over the button #}
-          <div class="drop-zone{% if import_form.file.errors %} is-invalid{% endif %}" data-drop-zone>
-            <p class="drop-hint">{% trans "Перетащите файл резервной копии сюда" %}</p>
-            <label class="btn btn-primary drop-button">{% trans "Выберите файл" %}
-              <input class="drop-input" type="file" name="{{ import_form.file.html_name }}" id="{{ import_form.file.auto_id }}" accept=".sebak" aria-label="{% trans 'Файл резервной копии' %}">
-            </label>
-            <p class="drop-name" data-drop-name aria-live="polite"></p>
-          </div>
+          {# the whole area takes a dropped file; the field itself lies invisibly over the area #}
+          <label class="drop-zone{% if import_form.file.errors %} is-invalid{% endif %}" data-drop-zone>
+            <span class="drop-hint">{% trans "Перетащите файл сюда или нажмите на эту область" %}</span>
+            <input class="drop-input" type="file" name="{{ import_form.file.html_name }}" id="{{ import_form.file.auto_id }}" accept=".sebak" aria-label="{% trans 'Файл резервной копии' %}">
+            <span class="drop-name" data-drop-name aria-live="polite"></span>
+          </label>
           {% include "includes/errors.html" with errors=import_form.file.errors error_id=import_form.file.auto_id %}
         </div>
         <fieldset class="mb-3">

@@ -55,7 +55,6 @@
         <div class="stat">
           <dt>{% trans "Среднее время выполнения" %}</dt>
           <dd class="stat-value">{{ summary.avg_duration|duration_avg }}</dd>
-          {% if not all_time %}<dd class="stat-note">{% trans "От приёма до завершения" %}</dd>{% endif %}
         </div>
         <div class="stat">
           <dt>{% trans "Доля заказов в срок" %}</dt>

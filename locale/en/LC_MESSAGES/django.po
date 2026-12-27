@@ -425,13 +425,8 @@ msgstr "Data import"
 
 #: backup/templates/backup/_sections.html:28
 #
-msgid "Перетащите файл резервной копии сюда"
-msgstr "Drop a backup file here"
-
-#: backup/templates/backup/_sections.html:29
-#
-msgid "Выберите файл"
-msgstr "Choose a file"
+msgid "Перетащите файл сюда или нажмите на эту область"
+msgstr "Drop the file here or click this area"
 
 #: backup/templates/backup/_sections.html:45
 msgid "Восстановить"
@@ -1719,10 +1714,6 @@ msgstr "There are no completed orders"
 #: stats/templates/stats/index.html:56
 msgid "Среднее время выполнения"
 msgstr "Average completion time"
-
-#: stats/templates/stats/index.html:58
-msgid "От приёма до завершения"
-msgstr "From acceptance to completion"
 
 #: stats/templates/stats/index.html:61
 msgid "Доля заказов в срок"
