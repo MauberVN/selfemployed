@@ -215,10 +215,16 @@ Periods are half-open `[from, to)` in the local time zone; months are cut in `Eu
 ### Demo data and query plans
 
 ```powershell
-python manage.py seed_demo                                  # ~300 orders over 14 months (refuses a non-empty database)
+python manage.py seed_demo --reset                          # replace all records with the demo set
+python manage.py seed_demo                                  # 1200 orders over 30 months (refuses a non-empty database)
 python manage.py seed_demo --orders 10000 --months 36 --force   # a big set for the plans
 python manage.py explain_stats --from 2026-03-01 --to 2026-03-31
 ```
+
+The demo set has 31 services (some inactive), about 60 clients, at most 90 working orders (overdue,
+a busy day, closed but not archived) and the archive with all the other orders.
+Dates are counted from the moment
+of the run, so run it on the day of the demonstration. Settings and the user are not touched.
 
 `explain_stats` prints `EXPLAIN (ANALYZE, BUFFERS)` of the three functions with the indexes and then
 without them (the indexes are dropped inside a transaction that is rolled back).

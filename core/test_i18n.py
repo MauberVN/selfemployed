@@ -100,6 +100,7 @@ class NoUnwrappedRussianTests(SimpleTestCase):
     # Demo data, test fixtures and the language names are data, not interface texts.
     PYTHON_EXEMPT = {
         "core/management/commands/seed_demo.py",
+        "core/demo_data.py",
         "stats/sample_data.py",
         "selfemployed/settings.py",
         "preferences/models.py",  # Language.choices: language names in their own language

@@ -1,11 +1,15 @@
+from datetime import timedelta
 from io import StringIO
 
 from django.core.management import CommandError, call_command
 from django.db import connection
+from django.db.models import F
 from django.test import TestCase
+from django.utils import timezone
 
 from catalog.models import Service
 from clients.models import Client
+from orders import rules
 from orders.models import ArchivedOrder, ArchivedOrderItem, Order
 
 
@@ -69,3 +73,38 @@ class SeedDemoTests(TestCase):
 
     def test_quiet_mode_prints_nothing(self):
         self.assertEqual(run(orders=5, months=2, verbosity=0), "")
+
+    def test_default_set_shows_every_state(self):
+        run(seed=7)
+        self.assertEqual(Order.objects.count(), 90)
+        self.assertEqual(ArchivedOrder.objects.count(), 1110)
+        # the working orders are numbered without gaps
+        self.assertEqual(sorted(Order.objects.values_list("pk", flat=True)), list(range(1, 91)))
+        for status in Order.Status.values:  # also closed ones that are not archived yet
+            self.assertTrue(Order.objects.filter(status=status).exists(), status)
+        self.assertGreaterEqual(Order.objects.filter(rules.overdue_q()).count(), 3)
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        self.assertGreaterEqual(Order.objects.filter(status="accepted", planned_at__date=tomorrow).count(), 5)
+        self.assertGreater(Client.objects.count(), 25)  # the lists have several pages
+        self.assertGreater(Service.objects.count(), 25)
+        self.assertTrue(Service.objects.filter(is_active=False, order_items__isnull=False).exists())
+        self.assertTrue(Service.objects.filter(is_active=True, order_items__isnull=True).exists())
+        self.assertTrue(Client.objects.filter(orders__isnull=True).exists())
+        # a name that is left only in the archive
+        names = set(Service.objects.values_list("name", flat=True))
+        self.assertTrue(ArchivedOrderItem.objects.exclude(service_name__in=names).exists())
+
+    def test_every_order_has_a_deadline(self):
+        run(seed=7)
+        for model in (Order, ArchivedOrder):
+            self.assertFalse(model.objects.filter(planned_at__lte=F("accepted_at")).exists())
+
+    def test_english_names(self):
+        run(orders=60, months=6, lang="en", reset=True)
+        self.assertTrue(Service.objects.filter(name="Screen replacement").exists())
+        self.assertTrue(Client.objects.filter(name="Anna Kovalevsky").exists())
+
+    def test_reset_replaces_the_data(self):
+        run(orders=40, months=3)
+        run(orders=30, months=3, reset=True)
+        self.assertEqual(Order.objects.count() + ArchivedOrder.objects.count(), 30)
