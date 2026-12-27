@@ -95,7 +95,7 @@
     renderDay();
   }
 
-  var calendar = new FullCalendar.Calendar(host, {
+  var calendar = window.seCalendar = new FullCalendar.Calendar(host, {
     locale: config.locale || "ru",
     firstDay: 1,
     initialDate: window.seCalendarDay,

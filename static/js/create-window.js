@@ -92,6 +92,11 @@
   dialog.addEventListener("cancel", function (event) { event.preventDefault(); close(); });
   dialog.addEventListener("click", function (event) { if (event.target === dialog) close(); });
   dialog.addEventListener("close", function () { frame.contentWindow.location.replace("about:blank");
-    if (stale) { stale = false; window.seRefresh(); }
+    if (!stale) return;
+    stale = false;
+    // the calendar takes the new order by itself: nothing on the page is drawn anew
+    var calendar = window.seCalendar;
+    if (dialog.dataset.kind === "order" && calendar && calendar.el.isConnected) calendar.refetchEvents();
+    else window.seRefresh();
   });
 })();
