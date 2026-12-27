@@ -6,7 +6,7 @@
       {% for value, text, checked in options %}
         <label class="form-check"><input class="form-check-input" type="checkbox" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}> <span class="form-check-label">{{ text }}</span></label>
       {% endfor %}
-      <button type="submit" class="btn btn-primary btn-sm">{% trans "Показать" %}</button>
+      <noscript><button type="submit" class="btn btn-primary btn-sm">{% trans "Показать" %}</button></noscript>
     </form>
   </details>
 </th>

@@ -93,3 +93,37 @@
     head.appendChild(details);
   });
 })();
+
+/* The filter of a column acts as soon as a box is ticked: the page is brought up to date in place
+   and the filter stays open. A filter at the edge of the page is moved inside it. */
+(function () {
+  "use strict";
+  if (window.seFilters) return;
+  window.seFilters = true;
+
+  document.addEventListener("change", function (event) {
+    var form = event.target.closest("form.col-filter-panel");
+    if (!form) return;
+    if (!window.seRefresh) { form.submit(); return; }
+    var all = Array.prototype.slice.call(document.querySelectorAll("details.col-filter"));
+    var column = all.indexOf(form.closest("details"));
+    var value = event.target.value;
+    window.history.replaceState(null, "", "?" + new URLSearchParams(new FormData(form)).toString());
+    window.seRefresh().then(function () {
+      var details = document.querySelectorAll("details.col-filter")[column];
+      if (!details) return;
+      details.open = true;
+      var box = details.querySelector('input[value="' + value + '"]');
+      if (box) box.focus();
+    });
+  });
+
+  document.addEventListener("toggle", function (event) {
+    var details = event.target;
+    if (!details.matches || !details.matches("details.col-filter") || !details.open) return;
+    var panel = details.querySelector(".col-filter-panel");
+    panel.style.marginLeft = "";
+    var over = panel.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (over > 0) panel.style.marginLeft = -over + "px";
+  }, true);
+})();
