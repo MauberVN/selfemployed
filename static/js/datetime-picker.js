@@ -231,6 +231,14 @@
     button.setAttribute("aria-haspopup", "dialog");
     button.innerHTML = '<svg class="bi" aria-hidden="true" focusable="false"><use href="' + spriteBase + '#calendar-event"></use></svg>';
     wrap.appendChild(button);
+    // the whole field is one button: no caret, a click anywhere opens the window
+    button.tabIndex = -1;
+    input.setAttribute("aria-haspopup", "dialog");
+    input.addEventListener("mousedown", function (event) { event.preventDefault(); input.focus(); });
+    input.addEventListener("click", function () { open(input); });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(input); }
+    });
     button.addEventListener("click", function () { open(input); });
     input.readOnly = true;
     input.addEventListener("keydown", function (event) {

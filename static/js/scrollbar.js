@@ -2,32 +2,43 @@
    to scroll. Without this script the ordinary (also thin) scrollbar stays. */
 (function () {
   "use strict";
-  var AREAS = ".settings-content, .table-surface.scroll-y, .day-list";
+  var AREAS = ".settings-content, .table-surface.scroll-y, .day-list, textarea";
+  var OVER = 3;  // how far the track runs past each edge
 
   function attach(el) {
     if (el.seBar && el.seBar.isConnected) return;
-    var host = el.parentElement;
+    var page = el === document.scrollingElement;  // the form inside a window scrolls as a page
+    var host = page ? document.body : el.parentElement;
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
     var bar = document.createElement("div");
     var thumb = document.createElement("i");
     bar.className = "sbar";
     bar.setAttribute("aria-hidden", "true");
     bar.appendChild(thumb);
-    host.appendChild(bar);
+    var clip = document.createElement("div");
+    clip.className = "sbclip";
+    clip.appendChild(bar);
+    host.appendChild(clip);
     el.seBar = bar;
     el.classList.add("nsb");
 
     function sizes() {
-      var track = el.offsetHeight - 4;
+      var view = page ? el.clientHeight : el.offsetHeight;
+      var track = view + 2 * OVER;
       var height = Math.max(28, (el.clientHeight / el.scrollHeight) * track);
-      return { track: track, height: height, range: el.scrollHeight - el.clientHeight };
+      return { view: view, track: track, height: height, range: el.scrollHeight - el.clientHeight };
     }
     function sync() {
       var s = sizes();
       bar.classList.toggle("on", s.range > 1);
       if (s.range <= 1) return;
-      bar.style.left = (el.offsetLeft + el.offsetWidth - 6) + "px";
-      bar.style.top = (el.offsetTop + 2) + "px";
+      if (page) clip.style.position = "fixed";
+      clip.style.left = (page ? 0 : el.offsetLeft) + "px";
+      clip.style.top = (page ? 0 : el.offsetTop) + "px";
+      clip.style.width = (page ? el.clientWidth : el.offsetWidth) + "px";
+      clip.style.height = s.view + "px";
+      if (!page) clip.style.borderRadius = getComputedStyle(el).borderRadius;
+      bar.style.top = -OVER + "px";
       bar.style.height = s.track + "px";
       thumb.style.height = s.height + "px";
       thumb.style.transform = "translateY(" + (el.scrollTop / s.range) * (s.track - s.height) + "px)";
@@ -48,14 +59,18 @@
       if (bar.classList.contains("drag")) drag(event);
     });
     bar.addEventListener("lostpointercapture", function () { bar.classList.remove("drag"); });
-    el.addEventListener("scroll", sync, { passive: true });
+    (page ? window : el).addEventListener("scroll", sync, { passive: true });
+    if (page) window.addEventListener("resize", sync);
     var observer = new ResizeObserver(sync);
     observer.observe(el);
-    Array.prototype.forEach.call(el.children, function (child) { observer.observe(child); });
+    Array.prototype.forEach.call((page ? document.body : el).children, function (child) { observer.observe(child); });
     sync();
   }
 
-  function scan() { document.querySelectorAll(AREAS).forEach(attach); }
+  function scan() {
+    document.querySelectorAll(AREAS).forEach(attach);
+    if (document.body.classList.contains("is-form")) attach(document.scrollingElement);
+  }
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
 })();
